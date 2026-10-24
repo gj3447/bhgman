@@ -12,6 +12,23 @@
 
 [연구 지도](docs/RESEARCH_ATLAS.md) · [원문 전체](sources/SYMPOSIUM/METAHUMOTONIC/BHGMAN/INDEX.md) · [그래프](graph/research-atlas.json) · [라이선스](LICENSE-NOTICE.md)
 
+## HSWM 기반으로 사용하기
+
+[발표의 일곱 모델링 기법과 스킬 상세 정리](docs/HSWM_SKILLS.md)는
+2026-10-21 발표 32–39쪽을 기존 7군단장 역할과 대조한다.
+[비행기맨 진입점](skills/bhgman/SKILL.md)과 일곱 역할 스킬은 필요한 작업만 선택해
+실행·검증·피드백·다음 사용으로 연결한다. 역할 대응과 스킬 설계는 AI의 공학적 해석이다.
+
+```sh
+python3 scripts/skills.py check
+python3 scripts/skills.py install --dest ~/.agents/skills
+python3 scripts/skills.py check --dest ~/.agents/skills
+```
+
+새 세션에서 `$bhgman` 또는 `$bhgman-eureka`처럼 호출한다.
+스킬 설치와 native HSWM 실행·W 학습 통합은 별도이며, 실제 통합의 완료 조건은
+[공통 HSWM 규약](skills/bhgman/references/hswm-contract.md)에 있다.
+
 ## 무엇이 들어 있나
 
 | 읽기 시작점 | 내용 |

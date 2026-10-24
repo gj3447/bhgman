@@ -1,0 +1,4 @@
+interface:
+  display_name: "프로메테우스 · 지식 증강"
+  short_description: "외부 근거의 출처와 적용 조건을 보존해 HSWM 작업에 필요한 지식을 연결합니다"
+  default_prompt: "Use $bhgman-prometheus to complete the relevant HSWM work and report actual evidence and remaining gaps."

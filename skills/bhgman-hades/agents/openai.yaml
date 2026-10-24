@@ -1,0 +1,4 @@
+interface:
+  display_name: "하데스 · 실행과 실현"
+  short_description: "HSWM 도구와 하네스 설계를 구현하고 실제 실행·피드백·다음 사용을 확인합니다"
+  default_prompt: "Use $bhgman-hades to complete the relevant HSWM work and report actual evidence and remaining gaps."

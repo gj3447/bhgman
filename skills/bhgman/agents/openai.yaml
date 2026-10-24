@@ -1,0 +1,4 @@
+interface:
+  display_name: "비행기맨 · HSWM"
+  short_description: "HSWM 과제에 필요한 군단장 역할을 선택하고 결과와 다음 사용을 연결합니다"
+  default_prompt: "Use $bhgman to complete the relevant HSWM work and report actual evidence and remaining gaps."

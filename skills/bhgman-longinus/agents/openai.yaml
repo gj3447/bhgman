@@ -1,0 +1,4 @@
+interface:
+  display_name: "롱기누스 · 의미 연결"
+  short_description: "HSWM 대상과 실제 데이터·도구·사용법을 판본과 역할을 보존하며 연결합니다"
+  default_prompt: "Use $bhgman-longinus to complete the relevant HSWM work and report actual evidence and remaining gaps."

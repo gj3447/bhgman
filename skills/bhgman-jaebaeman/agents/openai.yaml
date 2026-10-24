@@ -1,0 +1,4 @@
+interface:
+  display_name: "재배맨 · 작업 계획"
+  short_description: "HSWM 과제를 국소 문맥·입출력·완료 조건이 있는 실행 단위로 계획합니다"
+  default_prompt: "Use $bhgman-jaebaeman to complete the relevant HSWM work and report actual evidence and remaining gaps."

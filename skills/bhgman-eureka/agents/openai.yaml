@@ -1,0 +1,4 @@
+interface:
+  display_name: "유레카 · 구조 발견"
+  short_description: "구체 사례의 공통 구조를 찾아 차이와 반례를 보존한 HSWM 추상화를 제안합니다"
+  default_prompt: "Use $bhgman-eureka to complete the relevant HSWM work and report actual evidence and remaining gaps."

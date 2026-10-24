@@ -1,0 +1,4 @@
+interface:
+  display_name: "오캄 · 규칙 최적화"
+  short_description: "과제의 조건과 예외를 보존하며 HSWM 규칙 활성화와 중복 연결을 최적화합니다"
+  default_prompt: "Use $bhgman-occam to complete the relevant HSWM work and report actual evidence and remaining gaps."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "나생문 · 적대적 검증"
+  short_description: "HSWM 변경과 평가 체계를 실제 반례로 검사하고 근거에 따라 수정 판단합니다"
+  default_prompt: "Use $bhgman-naesengmoon to complete the relevant HSWM work and report actual evidence and remaining gaps."
