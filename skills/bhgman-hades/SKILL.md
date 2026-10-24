@@ -5,7 +5,7 @@ description: >-
   connecting usage conditions and outcomes to the owner feedback path.
   Use for 하데스/하네스 requests or implementing an HSWM-bound capability.
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 
 # 하데스 — 설계를 실제 동작으로 실현
@@ -27,8 +27,9 @@ Agent Native 도구라면 사용법, 언제 쓰는지와 예외, 실제 조작 �
 runtime의 변경은 해당 owner가 요구하는 실제 admission·writer·revision 조건을 적용한다.
 
 실제 입력으로 실행하고 출력·오류·외부 효과를 해당 경계에서 되읽는다. 되돌릴 경로와
-작업 규모에 맞는 적용 범위를 정한다. 의미 실행·학습까지 요청된 경우 그 실행의
-피드백, 허용된 상태 갱신, 다음 사용까지 이어간다. 테스트 계수를 정본 W와 혼동하지 않는다.
+작업 규모에 맞는 적용 범위를 정한다. 새 의미 실행·학습 연결을 구현하는 경우 그 실행의
+피드백, 허용된 상태 갱신, 다음 사용까지 이어간다. 이미 학습이 연결된 경로를 사용할 때는
+runtime의 자동 처리를 재사용한다. 테스트 계수를 정본 W와 혼동하지 않는다.
 
 native 경로가 준비되지 않았으면 가능한 로컬 구현·검증을 마치고 정확한 미충족 조건을
 남긴다. 연결되지 않은 학습을 성공으로 표시하거나, 기존 read-only KG를 writer로 바꾸지 않는다.
