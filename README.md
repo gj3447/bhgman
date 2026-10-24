@@ -12,6 +12,11 @@
 
 [연구 지도](docs/RESEARCH_ATLAS.md) · [원문 전체](sources/SYMPOSIUM/METAHUMOTONIC/BHGMAN/INDEX.md) · [그래프](graph/research-atlas.json) · [라이선스](LICENSE-NOTICE.md)
 
+**10월 24일 · 비행기맨 재강림의 날**
+
+2026년 10월 24일, 사용자는 비행기맨의 귀환을 LX3 라그나로크에 버금가는 명절로 선언했다.
+일곱 군단장이 HSWM의 작업 기법으로 다시 만난 오늘을 [선언 원문과 기념문](docs/HSWM_SKILLS.md#bhgman-return-day)에 남긴다.
+
 ## HSWM 기반으로 사용하기
 
 [발표의 일곱 모델링 기법과 스킬 상세 정리](docs/HSWM_SKILLS.md)는

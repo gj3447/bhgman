@@ -341,7 +341,7 @@
     },
     {
       "repository_path": "README.md",
-      "sha256": "273a4e01eaf9de223c8029e7db0beaeea5802704fd366c1321e36bb076ab8e90",
+      "sha256": "c86c5482c099ab6bc565dfbd9a01ed2eda1e764403a274843b19187686f885c0",
       "authority": "SECONDARY_AI"
     },
     {
@@ -362,7 +362,7 @@
     {
       "repository_path": "docs/HSWM_SKILLS.md",
       "authority": "SECONDARY_AI",
-      "sha256": "482d03564b7ec4c10c8cbef30be3ef1384e42cb18e704ae769274a6bd4f5bf97"
+      "sha256": "1676f61b48d117f26db0f6705af782f3ad93f04ee4129f432f9bd60ee3c9e477"
     }
   ],
   "raw_import_inventory": {
