@@ -1,11 +1,11 @@
 ---
 name: bhgman-prometheus
 description: >-
-  Augment an HSWM task with external knowledge, primary sources, and reusable
-  source-bound findings. Use for 프로메테우스 requests or a specific external
-  evidence gap in an HSWM workflow, not a generic lookup or automatic web crawl.
+  Identify missing evidence in an HSWM task, decide when to retrieve or refresh
+  external sources, and connect findings to their next use. Use for 프로메테우스
+  requests or a concrete HSWM evidence gap, not a generic lookup or automatic crawl.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # 프로메테우스 — 외부 지식 획득
@@ -13,14 +13,25 @@ metadata:
 [공통 HSWM 규약](../bhgman/references/hswm-contract.md)을 읽고, 어떤 결정에 어떤
 근거가 부족한지 먼저 정한다. 발표 ①의 역할이며, ③의 외부 데이터 취득도 도울 수 있다.
 
-1. 보유 원문·현재 그래프·이전 실패를 먼저 확인해 중복 조사를 줄인다.
-2. 결정에 필요한 검색 범위·시간 경계·판정 기준·중단 조건을 정하고, 기술 주장은
-   공식 문서·원 논문·원 저장소를 읽는다. 최신성이 필요한 정보는 현재 원문을 확인한다.
-3. 발견한 주장을 출처 URL/ID·판본·날짜·적용 조건과 함께 정리한다. 캐시/요약은
+1. 필요한 사실·역할·예외와 보유 근거를 대조한다. 누락·오래된 판본·대상 불일치·충돌·
+   출처 복제를 찾아 다음 결정에 무엇이 부족한지 정한다. 관련성 점수나 모델의 자신감만으로
+   충분성을 판정하지 않는다. 근거 목록 자체도 새 반례에 따라 수정한다.
+2. 부족함에 맞는 획득을 선택한다. 알려진 로컬 원문은 읽고, URL만 있으면 본문을 연다.
+   최신성이 핵심이거나 사용자가 검색·검증을 요청하면 외부 원천을 확인한다. 로컬 근거로
+   해결되지 않는 누락·충돌·실행 실패에는 해당 관계를 찾는 외부 질의를 만든다. 임시 답변의
+   불확실한 이름·숫자를 확정 전제로 검색하지 않는다. 사용자만 아는 목적·현장 정보는
+   그 사람에게 좁게 묻고 독립 작업은 계속한다.
+3. 기술 주장은 공식 문서·원 논문·원 저장소에서 읽는다. 적절한 연결 provider가 있으면
+   그 조회 기능을 사용한다. 주장을 출처 URL/ID·판본·날짜·적용 조건과 함께 정리한다. 캐시/요약은
    원문에 연결하고, AI 해석·미검증 가설·상충 결과를 별도로 표시한다.
-4. 작업에 실제 필요한 지식만 기존 owner의 자료/그래프에 연결한다. 저장 권한이
+4. 획득한 원문으로 부족함을 재판정한다. 필수 근거·현재성이 충분하면 사용한다. 자료가
+   충분한데 추론이 틀렸다면 추론·실행을 진단한다. 같은 복제 결과만 반복되면 질의·원천을
+   바꾸거나 멈춘다. 예산·접근 한계는 미확인 범위와 함께 남기며 사실 부재로 바꾸지 않는다.
+5. 작업에 실제 필요한 지식만 기존 owner의 자료/그래프에 연결한다. 저장 권한이
    없으면 근거 있는 로컬 변경안으로 남기고 가능한 후속 작업을 수행한다.
-5. 지식이 사용된 결과를 확인할 수 있으면 원래 판단과 비교해 그 적용 조건을 수정한다.
+6. 지식이 사용된 결과를 확인할 수 있으면 원래 판단과 비교해 적용 조건을 수정한다.
+   사람의 정정·원천 변경은 해당 근거를 사용한 관계의 재검토 입력이다. 연결된 TRAIN 경로의
+   피드백·W 갱신은 기존 runtime에 맡기고 매 사용마다 별도 학습 실험을 추가하지 않는다.
 
 여러 검색 결과가 같은 원문을 복제한 경우 독립 증거로 세지 않는다. 센서 데이터의
 수집 시각·좌표·단위 연결은 롱기누스와 조합하고, 새 공통 개념의 발명은 유레카와 구분한다.
@@ -28,3 +39,8 @@ metadata:
 
 결과는 좁은 답, 실제 읽은 출처, 상충/미확인 사항, 다음 작업에 사용할 조건이다.
 검색 호출·자료 수가 목표가 되지 않으며, 지식 저장을 W 학습 완료로 표현하지 않는다.
+
+인터넷 참여·획득 정책을 설계할 때는 HSWM의
+[검색 충분성·외부 획득·사람의 참여 계약](https://github.com/gj3447/HSWM/blob/main/docs/research/HSWM_INTERNET_NATIVE_EVIDENCE_ACQUISITION_2026-10-24.md)을
+필요한 절만 읽는다. 현재 로컬 checkout이 있으면 그 문서를 사용한다. 기존 범위의 변경
+구독을 재사용할 수 있지만, 이 스킬 호출 자체로 상시 구독·외부 게시·제삼자 메시지 발송을 시작하지 않는다.
