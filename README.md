@@ -14,6 +14,8 @@
 
 이 개발 환경에서 `python3 cli.py harness-tools`를 실행하면 하네스 도구의 용도·근거·연구 사용 여부와 전용 연구 홈 경로를 조회할 수 있다. [도구 조회와 복구 실험 재현](docs/RESEARCH_ATLAS.md#개발-환경에서-하네스-도구-찾기)
 
+작업 목적을 넘기면 등록된 도구를 선택해 실행한다. 예를 들어 `python3 cli.py harness-run 'TODO 찾기' --input-file README.md`는 입력에서 TODO 줄과 줄 번호를 찾는다. [개발 작업 목록과 입력 형식](docs/RESEARCH_ATLAS.md#개발-목적으로-도구-실행하기)
+
 [연구 지도](docs/RESEARCH_ATLAS.md) · [원문 전체](sources/SYMPOSIUM/METAHUMOTONIC/BHGMAN/INDEX.md) · [그래프](graph/research-atlas.json) · [라이선스](LICENSE-NOTICE.md)
 
 **10월 24일 · 비행기맨 재강림의 날**

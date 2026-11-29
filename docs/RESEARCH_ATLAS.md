@@ -54,6 +54,25 @@ harness_home=$(python3 cli.py harness-tools | jq -er '.module_path') &&
 인역강 위치가 다르면 조회 명령에 `--flow-repo 경로`를, 하네스 체크아웃을 옮겼으면 `--harness-repo 경로`를 붙인다. 조회에는 `river-graph`의 Oxigraph 엔진을 사용한다.
 도구 목록은 출력된 `revision`의 Git 바이트에서 읽고, 재현 명령은 `module_path`의 작업 사본을 사용한다.
 
+### 개발 목적으로 도구 실행하기
+
+`harness-run`은 작업 키, 한국어 이름 또는 등록된 별칭을 RDF에서 조회한다. 진입점은 인역강이 등록하고 아틀라스가 고정한 `development_revision`에서 질의·실행기·의존성 파일을 함께 읽는다. 출력에는 선택한 관계, 실행 판본과 실제 결과가 담긴다. `--plan`으로 입력을 읽기 전에 선택 경로를 확인할 수 있다.
+
+`python3 cli.py harness-tools --check-env`로 현재 Python, 기존 복구 프로필, 새 개발 프로필의 패키지 버전을 같은 도구 UID로 조회한다. `null`은 해당 인터프리터에서 배포 패키지를 찾지 못했다는 뜻이다. 조회 시각과 Temporal CLI 경로를 함께 반환한다. 실제 기능 판정은 각 작업의 실행 결과에서 읽는다.
+
+```sh
+python3 cli.py harness-run '파일 복구' --plan
+python3 cli.py harness-run '파일 복구'
+python3 cli.py harness-run 'TODO 찾기' --input-file README.md
+printf '%s' '{"name":"unit","passed":2,"failed":0}' | python3 cli.py harness-run '구조화 출력 검증'
+printf '%s' '{"actual":"OK","expected":"OK"}' | python3 cli.py harness-run '기대 출력 비교'
+printf 'alpha\nbeta' | python3 cli.py harness-run '워크플로 왕복'
+```
+
+텍스트·JSON 입력은 표준 입력이나 UTF-8 일반 파일로 전달하며 한도는 64 KiB다. 복구는 고정 사례를 재현한다. TODO 검색은 입력 사본, 보고서 검증은 Pydantic AI TestModel, 점수 비교는 Inspect AI의 exact 스코어러를 사용한다. 워크플로 왕복은 로컬 `temporal` CLI로 임시 루프백 서버와 워커를 실행한 뒤 종료한다.
+
+개발 프로필은 Linux, Python 3.13과 `uv`를 사용한다. 이 머신에서는 설치된 캐시로 오프라인 실행한다. 새 머신은 연구 홈의 등록된 개발 판본에서 `uv run --no-project --python 3.13 --with-requirements dev-requirements.txt python -B test_dev_tasks.py`로 의존성 준비와 검사를 할 수 있다. 최초 파일 복구 실험의 `used_in_study`와 개발 프로필의 실행 판정은 별도로 조회한다.
+
 ### CHU에서 이전 판단을 이어 쓰기
 
 인역강 체크아웃에서 다음 명령으로 다섯 재생 사례의 조건·결과·원문 줄을 읽는다. 각 판단에 붙은 후속 명령은 같은 허브 커밋에서 다음 질문을 연다.

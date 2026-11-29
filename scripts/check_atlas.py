@@ -41,6 +41,10 @@ def verify_research_home(module, flow_repo, module_repo):
     if not any(b["module_uid"] == module["module_uid"] and b["head"] == module["manifest_revision"]
                and b["manifest_sha256"] == module["manifest_sha256"] for b in bindings):
         fail("research module revision or digest does not match a registered observation")
+    if "development_revision" in module and not any(
+        b["module_uid"] == module["module_uid"] and b["head"] == module["development_revision"] for b in bindings
+    ):
+        fail("development release is not a registered revision of the selected module")
     repo = module_repo or active[0]["path"]
     for revision, expected_hash in {(module["manifest_revision"], module["manifest_sha256"]),
                                     (active[0]["head"], active[0]["manifest_sha256"])}:
@@ -70,7 +74,12 @@ def harness_home(nodes, edges, query):
     if any(record.get("sources") != [pin] or record.get("authority") != "SECONDARY_AI"
            for record in (home, links[0])):
         fail("harness research home attribution mismatch")
-    if home.get("tool_catalog") != {"graph": "graph/evidence.ttl", "query": "graph/tools.rq"}:
+    expected = {"graph": "graph/evidence.ttl", "query": "graph/tools.rq"}
+    if "development_revision" in home:
+        if not REVISION.fullmatch(home["development_revision"]):
+            fail("invalid development release revision")
+        expected["development_query"] = "graph/dev-tasks.rq"
+    if home.get("tool_catalog") != expected:
         fail("invalid harness tool catalog paths")
     return home
 
@@ -234,8 +243,9 @@ def validate(root, atlas, *, flow_repo=None, module_repo=None, harness_repo=None
         home = harness_home(nodes, atlas["edges"], cqs.get(HARNESS_CQ))
         if not atlas_only:
             repo, head = verify_research_home(home, flow_repo or root.parent / "THE_GREAT_FLOW", harness_repo)
-            for path in home["tool_catalog"].values():
-                if not git_blob(repo, head, path):
+            for key, path in home["tool_catalog"].items():
+                version = home["development_revision"] if key == "development_query" else head
+                if not git_blob(repo, version, path):
                     fail("empty harness catalog resource: " + path)
 
 def self_test(**options):

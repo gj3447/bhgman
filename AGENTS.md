@@ -13,3 +13,8 @@ provenance record separate from these source copies.
 For agent OS research, resume the existing `bhgman-agent-os` HOW_TO module.
 Use the [CHU research queries](docs/RESEARCH_ATLAS.md#chu에서-이전-판단을-이어-쓰기)
 to recover the previous condition, observed result, evidence and follow-up.
+
+For development tasks covered by the harness catalog, match the user's purpose
+to the registered task key or Korean name in `python3 cli.py harness-tools`.
+Use `python3 cli.py harness-run <task>` with the task input; `--plan` reads the
+route. Supported tasks and input examples are in `docs/RESEARCH_ATLAS.md`.

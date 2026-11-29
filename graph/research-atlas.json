@@ -630,9 +630,20 @@
       "manifest_path": "RESEARCH_MODULE.json",
       "manifest_revision": "bf5d7da7971201b7a8565e2a8e48da72e451a488",
       "manifest_sha256": "e55a415640c48c7b514948658c9dd3c9b73cb9fdd53ddc4db9a9ca4c54e03081",
+      "development_revision": "2a535780434cb60a4c0af8f5f2c89063fdeed843",
+      "python_distributions": {
+        "urn:harness-engineering:LangGraph": "langgraph",
+        "urn:harness-engineering:SqliteSaver": "langgraph-checkpoint-sqlite",
+        "urn:harness-engineering:Inotify": "inotify-simple",
+        "urn:harness-engineering:Temporal": "temporalio",
+        "urn:harness-engineering:PydanticAI": "pydantic-ai-slim",
+        "urn:harness-engineering:DeepAgents": "deepagents",
+        "urn:harness-engineering:InspectAI": "inspect-ai"
+      },
       "tool_catalog": {
         "graph": "graph/evidence.ttl",
-        "query": "graph/tools.rq"
+        "query": "graph/tools.rq",
+        "development_query": "graph/dev-tasks.rq"
       }
     }
   ],
