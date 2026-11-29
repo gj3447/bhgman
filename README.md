@@ -12,6 +12,8 @@
 
 사용자는 비행기맨을 **입체운행구름과 인역강을 기반으로 동작하는 에이전트 OS**로 정의하고, **하네스·루프·그래프 엔지니어링**을 핵심으로 지정했다. 세 분야를 함께 다루는 인역강 연구 홈과 사용자 발화는 [에이전트 OS 연구 그래프](docs/RESEARCH_ATLAS.md#비행기맨은-어떤-시스템인가)에서 찾을 수 있다.
 
+이 개발 환경에서 `python3 cli.py harness-tools`를 실행하면 하네스 도구의 용도·근거·연구 사용 여부와 전용 연구 홈 경로를 조회할 수 있다. [도구 조회와 복구 실험 재현](docs/RESEARCH_ATLAS.md#개발-환경에서-하네스-도구-찾기)
+
 [연구 지도](docs/RESEARCH_ATLAS.md) · [원문 전체](sources/SYMPOSIUM/METAHUMOTONIC/BHGMAN/INDEX.md) · [그래프](graph/research-atlas.json) · [라이선스](LICENSE-NOTICE.md)
 
 **10월 24일 · 비행기맨 재강림의 날**

@@ -1,5 +1,5 @@
 {
-  "schema": "bhgman-research-atlas/3",
+  "schema": "bhgman-research-atlas/4",
   "scope": "Repository-local reading map; not a shared-KG write or runtime declaration.",
   "repository": "gj3447/bhgman",
   "generated_by": {
@@ -419,6 +419,17 @@
       "bytes": 242,
       "artifact_authority": "SOURCE_DOCUMENT",
       "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:user:harness-research-home",
+      "local_path": "provenance/20261129-harness-home-user.txt",
+      "original_repository": "https://github.com/gj3447/the-great-flow",
+      "original_revision": "c61ad124f5d44c29a0fb756c2533817d17b14028",
+      "original_path": "data/research-organization/harness-engineering-home-20261129/user.txt",
+      "sha256": "89ec42992d08f8931c5d711db64003a08ebec93965505a30d100e38d96f2123f",
+      "bytes": 89,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
     }
   ],
   "nodes": [
@@ -603,6 +614,26 @@
       "manifest_path": "RESEARCH_MODULE.json",
       "manifest_revision": "eb544e0dadd9eacb89811e3ab09360b00b8aeba7",
       "manifest_sha256": "ac73b176955e95ab491be9587c2cf0e722273348f477bfa3b3fd9ec64abe1855"
+    },
+    {
+      "uid": "bhgman:research:harness-engineering",
+      "type": "ResearchModule",
+      "label": "하네스 엔지니어링 전용 연구 홈",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:harness-research-home"
+      ],
+      "owner_repository": "gj3447/the-great-flow",
+      "topic_uid": "research:topic:harness-engineering",
+      "module_uid": "research:module:56fee77d-e079-445a-806b-63cedc62c701",
+      "kind": "HOW_TO",
+      "manifest_path": "RESEARCH_MODULE.json",
+      "manifest_revision": "bf5d7da7971201b7a8565e2a8e48da72e451a488",
+      "manifest_sha256": "e55a415640c48c7b514948658c9dd3c9b73cb9fdd53ddc4db9a9ca4c54e03081",
+      "tool_catalog": {
+        "graph": "graph/evidence.ttl",
+        "query": "graph/tools.rq"
+      }
     }
   ],
   "edges": [
@@ -785,6 +816,16 @@
       "sources": [
         "source:user:core-engineering"
       ]
+    },
+    {
+      "uid": "bhgman:edge:harness-dedicated-research",
+      "type": "STUDIED_IN",
+      "source": "bhgman:discipline:harness-engineering",
+      "target": "bhgman:research:harness-engineering",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:harness-research-home"
+      ]
     }
   ],
   "claims": [
@@ -889,6 +930,14 @@
       "answer_uid": "bhgman:research:agent-os",
       "source_pins": [
         "source:user:core-engineering"
+      ]
+    },
+    {
+      "uid": "bhgman:cq:harness-tools",
+      "question": "하네스 도구별 용도와 원문, 복구 연구에서 실제 사용한 도구는 어디에서 조회하는가?",
+      "answer_uid": "bhgman:research:harness-engineering",
+      "source_pins": [
+        "source:user:harness-research-home"
       ]
     }
   ]

@@ -27,6 +27,7 @@ jq '
      core: [.edges[] as $edge
             | select($edge.source == $definition and $edge.type == "HAS_CORE_DISCIPLINE")
             | .edges[] | select(.source == $edge.target and .type == "STUDIED_IN")
+            | select($nodes[.target].topic_uid == "research:topic:bhgman-agent-os")
             | {field: $nodes[.source].label, research_home: $nodes[.target].module_uid,
                source: $sources[$edge.sources[0]].local_path}]}
 ' graph/research-atlas.json
@@ -34,6 +35,24 @@ jq '
 
 인역강 저장소에서 `python3 scripts/research_modules.py show bhgman-agent-os`를 실행하면
 현재 연구 홈의 경로와 Git 판본을 찾을 수 있다. 첫 연구는 근거 관계가 빠진 판본과 이를 바로잡은 판본을 같은 검증기에 넣어, 하네스의 관측과 루프의 재시도·중단 결정을 대조한다.
+
+### 개발 환경에서 하네스 도구 찾기
+
+하네스 분야의 두 번째 `STUDIED_IN` 관계는 하네스 전용 연구 홈으로 이어진다. 비행기맨 루트에서 아래 명령을 실행하면 인역강의 활성 모듈 UID와 Git 판본을 확인한 뒤, 그 판본의 RDF 그래프를 조회한다. 각 행에서 도구의 용도, 공식 문서, 고정 소스코드, 파일 복구 연구에서 사용했는지를 읽을 수 있다. [전용 연구 홈 개설 요청](../provenance/20261129-harness-home-user.txt)
+
+```sh
+python3 cli.py harness-tools
+```
+
+`used_in_study`는 등록된 연구에서의 사용 여부다. 현재 환경에서 다시 실행하려면 출력의 `module_path`로 이동해 다음 명령을 사용한다. Python 3.13과 Linux inotify가 필요하다. 이 개발 환경의 `uv` 캐시를 사용하는 명령이다. 새 환경에서는 첫 실행 시 `--offline`을 생략하여 의존성을 받는다.
+
+```sh
+harness_home=$(python3 cli.py harness-tools | jq -er '.module_path') &&
+  (cd "$harness_home" && uv run --offline --no-project --python 3.13 --with-requirements requirements.txt python -B verify.py --replay)
+```
+
+인역강 위치가 다르면 조회 명령에 `--flow-repo 경로`를, 하네스 체크아웃을 옮겼으면 `--harness-repo 경로`를 붙인다. 조회에는 `river-graph`의 Oxigraph 엔진을 사용한다.
+도구 목록은 출력된 `revision`의 Git 바이트에서 읽고, 재현 명령은 `module_path`의 작업 사본을 사용한다.
 
 ### CHU에서 이전 판단을 이어 쓰기
 

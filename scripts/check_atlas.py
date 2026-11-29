@@ -11,6 +11,7 @@ ATLAS = ROOT / "graph" / "research-atlas.json"
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 REVISION = re.compile(r"[0-9a-f]{40}\Z")
 SCOPE = "Repository-local reading map; not a shared-KG write or runtime declaration."
+HARNESS_CQ = "bhgman:cq:harness-tools"
 
 def fail(msg): raise ValueError(msg)
 def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -50,6 +51,28 @@ def verify_research_home(module, flow_repo, module_repo):
         if (manifest["schema"], manifest["uid"], manifest["kind"]) != (
                 "research-module/1", module["module_uid"], module["kind"]):
             fail("committed research manifest identity mismatch")
+    return Path(repo), active[0]["head"]
+
+
+def harness_home(nodes, edges, query):
+    pin = "source:user:harness-research-home"
+    if not query or query.get("source_pins") != [pin]:
+        fail("missing harness tool catalog question or source")
+    home = nodes.get(query.get("answer_uid"), {})
+    links = [e for e in edges if e["type"] == "STUDIED_IN" and e["target"] == home.get("uid")]
+    if (home.get("type"), home.get("topic_uid"), home.get("kind")) != (
+            "ResearchModule", "research:topic:harness-engineering", "HOW_TO"):
+        fail("harness catalog question must resolve to the dedicated HOW_TO home")
+    if not REVISION.fullmatch(home.get("manifest_revision", "")) or not SHA256.fullmatch(home.get("manifest_sha256", "")):
+        fail("harness module manifest lacks a revision or digest")
+    if len(links) != 1 or links[0]["source"] != "bhgman:discipline:harness-engineering":
+        fail("harness discipline does not lead to its dedicated home")
+    if any(record.get("sources") != [pin] or record.get("authority") != "SECONDARY_AI"
+           for record in (home, links[0])):
+        fail("harness research home attribution mismatch")
+    if home.get("tool_catalog") != {"graph": "graph/evidence.ttl", "query": "graph/tools.rq"}:
+        fail("invalid harness tool catalog paths")
+    return home
 
 def local_file(root, value):
     if not isinstance(value, str): fail("source artifact path is not a string")
@@ -125,9 +148,9 @@ def check_core_engineering(atlas, nodes, query, paths):
         if record["authority"] != "SECONDARY_AI" or record["sources"] != [pin]:
             fail("core engineering attribution or source mismatch")
 
-def validate(root, atlas, *, flow_repo=None, module_repo=None, atlas_only=False):
+def validate(root, atlas, *, flow_repo=None, module_repo=None, harness_repo=None, atlas_only=False):
     schema = atlas.get("schema")
-    if schema not in {"bhgman-research-atlas/1", "bhgman-research-atlas/2", "bhgman-research-atlas/3"} or atlas.get("scope") != SCOPE:
+    if schema not in {"bhgman-research-atlas/1", "bhgman-research-atlas/2", "bhgman-research-atlas/3", "bhgman-research-atlas/4"} or atlas.get("scope") != SCOPE:
         fail("schema or source-navigation scope invalid")
     contracts = {x.get("type"): x for x in atlas.get("predicate_contracts", [])}
     if len(contracts) != len(atlas.get("predicate_contracts", [])): fail("duplicate predicate contract")
@@ -200,13 +223,20 @@ def validate(root, atlas, *, flow_repo=None, module_repo=None, atlas_only=False)
         if any(pin not in ids for pin in pins) or not set(pins).intersection(answer.get("sources", [])): fail("CQ answer lacks matching source evidence")
     if schema != "bhgman-research-atlas/1":
         check_agent_os_definition(atlas, nodes, cqs.get("bhgman:cq:agent-os-definition"), paths)
-    if schema == "bhgman-research-atlas/3":
+    if schema in {"bhgman-research-atlas/3", "bhgman-research-atlas/4"}:
         check_core_engineering(atlas, nodes, cqs.get("bhgman:cq:core-engineering-research"), paths)
         if not atlas_only:
             query = cqs["bhgman:cq:core-engineering-research"]
             verify_research_home(nodes[query["answer_uid"]], flow_repo or root.parent / "THE_GREAT_FLOW", module_repo)
     elif any(node["type"] == "ResearchModule" for node in nodes.values()):
         fail("research home requires atlas schema 3")
+    if schema == "bhgman-research-atlas/4":
+        home = harness_home(nodes, atlas["edges"], cqs.get(HARNESS_CQ))
+        if not atlas_only:
+            repo, head = verify_research_home(home, flow_repo or root.parent / "THE_GREAT_FLOW", harness_repo)
+            for path in home["tool_catalog"].values():
+                if not git_blob(repo, head, path):
+                    fail("empty harness catalog resource: " + path)
 
 def self_test(**options):
     good = json.loads(ATLAS.read_text(encoding="utf-8")); validate(ROOT, good, **options)
@@ -226,7 +256,11 @@ def self_test(**options):
     broken_home["edges"] = [edge for edge in broken_home["edges"] if edge["uid"] != "bhgman:edge:loop-agent-os-research"]
     mistaken_source = copy.deepcopy(good)
     next(edge for edge in mistaken_source["edges"] if edge["type"] == "HAS_CORE_DISCIPLINE")["sources"] = ["source:user:agent-os-definition"]
-    for bad in (forged, endpoint, escaped, missing_basis, wrong_source, promoted, broken_home, mistaken_source):
+    wrong_harness = copy.deepcopy(good)
+    next(q for q in wrong_harness["competency_queries"] if q["uid"] == HARNESS_CQ)["answer_uid"] = "bhgman:research:agent-os"
+    missing_link = copy.deepcopy(good)
+    missing_link["edges"] = [e for e in missing_link["edges"] if e["uid"] != "bhgman:edge:harness-dedicated-research"]
+    for bad in (forged, endpoint, escaped, missing_basis, wrong_source, promoted, broken_home, mistaken_source, wrong_harness, missing_link):
         try: validate(ROOT, bad, **options)
         except ValueError: continue
         fail("counterexample unexpectedly passed")
@@ -246,18 +280,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--flow-repo", type=Path, help="THE_GREAT_FLOW checkout (default: sibling)")
-    parser.add_argument("--module-repo", type=Path, help="research module checkout (default: active registry path)")
+    parser.add_argument("--module-repo", type=Path, help="agent OS research checkout (default: active registry path)")
+    parser.add_argument("--harness-repo", type=Path, help="harness research checkout (default: active registry path)")
     parser.add_argument("--atlas-only", action="store_true", help="only check local atlas structure and sources")
     args = parser.parse_args()
-    if args.atlas_only and (args.flow_repo or args.module_repo):
+    if args.atlas_only and (args.flow_repo or args.module_repo or args.harness_repo):
         parser.error("--atlas-only conflicts with external verification options")
-    options = dict(flow_repo=args.flow_repo, module_repo=args.module_repo, atlas_only=args.atlas_only)
+    options = dict(flow_repo=args.flow_repo, module_repo=args.module_repo, harness_repo=args.harness_repo, atlas_only=args.atlas_only)
     atlas = json.loads(ATLAS.read_text(encoding="utf-8"))
     if args.self_test:
         self_test(**options)
     else:
         validate(ROOT, atlas, **options)
-    home_state = "NOT_CHECKED" if args.atlas_only or atlas["schema"] != "bhgman-research-atlas/3" else "VERIFIED_GIT_BYTES"
+    home_state = "VERIFIED_GIT_BYTES" if not args.atlas_only and atlas["schema"] in {"bhgman-research-atlas/3", "bhgman-research-atlas/4"} else "NOT_CHECKED"
     print(f"research-atlas check: PASS (research_home={home_state})")
 if __name__ == "__main__":
     try: main()
