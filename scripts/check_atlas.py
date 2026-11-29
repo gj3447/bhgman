@@ -2,6 +2,7 @@
 """Validate the repository-local BHGMAN source-navigation atlas."""
 from __future__ import annotations
 import argparse, copy, hashlib, json, re, sys
+import subprocess
 from datetime import date
 from pathlib import Path, PurePosixPath
 
@@ -13,6 +14,43 @@ SCOPE = "Repository-local reading map; not a shared-KG write or runtime declarat
 
 def fail(msg): raise ValueError(msg)
 def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def git_blob(repo, revision, path):
+    repo = Path(repo).resolve()
+    command = ["git", "--no-replace-objects", "--no-lazy-fetch", "-c",
+               f"safe.directory={repo}", "-C", str(repo), "cat-file", "blob", f"{revision}:{path}"]
+    try:
+        result = subprocess.run(command, capture_output=True, check=True, timeout=10)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ValueError(f"cannot read committed {path} at {revision} in {repo}") from exc
+    return result.stdout
+
+
+def verify_research_home(module, flow_repo, module_repo):
+    """Resolve the active owner binding and verify the historical manifest bytes."""
+    if module["owner_repository"] != "gj3447/the-great-flow" or module["manifest_path"] != "RESEARCH_MODULE.json":
+        fail("unexpected research registry owner or manifest path")
+    registry = json.loads(git_blob(flow_repo, "HEAD", "graph/research-modules.json"))
+    bindings = [b for b in registry["bindings"]
+                if b["topic_uid"] == module["topic_uid"] and b["kind"] == module["kind"]]
+    active = [b for b in bindings if b["status"] == "ACTIVE"]
+    if len(active) != 1 or active[0]["module_uid"] != module["module_uid"]:
+        fail("research module UID does not match the active owner binding")
+    if not any(b["module_uid"] == module["module_uid"] and b["head"] == module["manifest_revision"]
+               and b["manifest_sha256"] == module["manifest_sha256"] for b in bindings):
+        fail("research module revision or digest does not match a registered observation")
+    repo = module_repo or active[0]["path"]
+    for revision, expected_hash in {(module["manifest_revision"], module["manifest_sha256"]),
+                                    (active[0]["head"], active[0]["manifest_sha256"])}:
+        raw = git_blob(repo, revision, module["manifest_path"])
+        if hashlib.sha256(raw).hexdigest() != expected_hash:
+            fail("committed research manifest digest mismatch")
+        manifest = json.loads(raw)
+        if (manifest["schema"], manifest["uid"], manifest["kind"]) != (
+                "research-module/1", module["module_uid"], module["kind"]):
+            fail("committed research manifest identity mismatch")
+
 def local_file(root, value):
     if not isinstance(value, str): fail("source artifact path is not a string")
     rel = PurePosixPath(value)
@@ -87,7 +125,7 @@ def check_core_engineering(atlas, nodes, query, paths):
         if record["authority"] != "SECONDARY_AI" or record["sources"] != [pin]:
             fail("core engineering attribution or source mismatch")
 
-def validate(root, atlas):
+def validate(root, atlas, *, flow_repo=None, module_repo=None, atlas_only=False):
     schema = atlas.get("schema")
     if schema not in {"bhgman-research-atlas/1", "bhgman-research-atlas/2", "bhgman-research-atlas/3"} or atlas.get("scope") != SCOPE:
         fail("schema or source-navigation scope invalid")
@@ -164,9 +202,14 @@ def validate(root, atlas):
         check_agent_os_definition(atlas, nodes, cqs.get("bhgman:cq:agent-os-definition"), paths)
     if schema == "bhgman-research-atlas/3":
         check_core_engineering(atlas, nodes, cqs.get("bhgman:cq:core-engineering-research"), paths)
+        if not atlas_only:
+            query = cqs["bhgman:cq:core-engineering-research"]
+            verify_research_home(nodes[query["answer_uid"]], flow_repo or root.parent / "THE_GREAT_FLOW", module_repo)
+    elif any(node["type"] == "ResearchModule" for node in nodes.values()):
+        fail("research home requires atlas schema 3")
 
-def self_test():
-    good = json.loads(ATLAS.read_text(encoding="utf-8")); validate(ROOT, good)
+def self_test(**options):
+    good = json.loads(ATLAS.read_text(encoding="utf-8")); validate(ROOT, good, **options)
     forged = copy.deepcopy(good); forged["claims"][0]["source_quote"] = "__forged_quote__"
     endpoint = copy.deepcopy(good); endpoint["edges"][0]["target"] = "bhgman:persona:airplane-man"
     escaped = copy.deepcopy(good); escaped["source_artifacts"][0]["local_path"] = "../../etc/passwd"
@@ -184,15 +227,38 @@ def self_test():
     mistaken_source = copy.deepcopy(good)
     next(edge for edge in mistaken_source["edges"] if edge["type"] == "HAS_CORE_DISCIPLINE")["sources"] = ["source:user:agent-os-definition"]
     for bad in (forged, endpoint, escaped, missing_basis, wrong_source, promoted, broken_home, mistaken_source):
-        try: validate(ROOT, bad)
+        try: validate(ROOT, bad, **options)
         except ValueError: continue
         fail("counterexample unexpectedly passed")
+    if not options.get("atlas_only"):
+        for field, incorrect in (
+            ("module_uid", "research:module:00000000-0000-0000-0000-000000000000"),
+            ("manifest_revision", "0" * 40), ("manifest_sha256", "0" * 64),
+            ("manifest_path", "missing.json"),
+        ):
+            bad = copy.deepcopy(good)
+            next(n for n in bad["nodes"] if n["type"] == "ResearchModule")[field] = incorrect
+            try: validate(ROOT, bad, **options)
+            except ValueError: continue
+            fail(f"unverified research home field accepted: {field}")
 
 def main():
-    parser=argparse.ArgumentParser(); parser.add_argument("--self-test",action="store_true"); args=parser.parse_args()
-    validate(ROOT, json.loads(ATLAS.read_text(encoding="utf-8")))
-    if args.self_test: self_test()
-    print("research-atlas check: PASS")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--flow-repo", type=Path, help="THE_GREAT_FLOW checkout (default: sibling)")
+    parser.add_argument("--module-repo", type=Path, help="research module checkout (default: active registry path)")
+    parser.add_argument("--atlas-only", action="store_true", help="only check local atlas structure and sources")
+    args = parser.parse_args()
+    if args.atlas_only and (args.flow_repo or args.module_repo):
+        parser.error("--atlas-only conflicts with external verification options")
+    options = dict(flow_repo=args.flow_repo, module_repo=args.module_repo, atlas_only=args.atlas_only)
+    atlas = json.loads(ATLAS.read_text(encoding="utf-8"))
+    if args.self_test:
+        self_test(**options)
+    else:
+        validate(ROOT, atlas, **options)
+    home_state = "NOT_CHECKED" if args.atlas_only or atlas["schema"] != "bhgman-research-atlas/3" else "VERIFIED_GIT_BYTES"
+    print(f"research-atlas check: PASS (research_home={home_state})")
 if __name__ == "__main__":
     try: main()
     except (OSError,ValueError,KeyError,TypeError,json.JSONDecodeError) as exc:

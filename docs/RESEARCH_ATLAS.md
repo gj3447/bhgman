@@ -35,6 +35,18 @@ jq '
 인역강 저장소에서 `python3 scripts/research_modules.py show bhgman-agent-os`를 실행하면
 현재 연구 홈의 경로와 Git 판본을 찾을 수 있다. 첫 연구는 근거 관계가 빠진 판본과 이를 바로잡은 판본을 같은 검증기에 넣어, 하네스의 관측과 루프의 재시도·중단 결정을 대조한다.
 
+### CHU에서 이전 판단을 이어 쓰기
+
+인역강 체크아웃에서 다음 명령으로 다섯 재생 사례의 조건·결과·원문 줄을 읽는다. 각 판단에 붙은 후속 명령은 같은 허브 커밋에서 다음 질문을 연다.
+
+```sh
+python3 scripts/dev.py chu research:work:bhgman-agent-os-core-20261129:HOW_TO
+```
+
+`bhgman:study:binding`은 연구 홈 연결 오류 네 가지와 검증 결과를, `bhgman:study:retry`는 표시 순서 변경과 실제 관계 복원을 비교한 결과를 반환한다. `python3 scripts/dev.py chu research:work:bhgman-agent-os-chu-20261129:HOW_TO`로 세 질문의 목록과 판본을 고정한 상세 조회 명령을 볼 수 있다.
+
+본체에서 `python3 scripts/check_atlas.py --self-test`를 실행하면 인역강의 커밋된 레지스트리에서 주제·역할의 활성 모듈을 찾고, 아틀라스에 고정한 등록 당시 판과 현재 등록 판의 `RESEARCH_MODULE.json` 바이트를 각각 검사한다. 두 판의 모듈 UID와 역할도 대조한다. 체크아웃을 옮긴 경우 `--flow-repo 경로`와 `--module-repo 경로`를 지정할 수 있다. 본체만 가진 환경에서는 `--atlas-only`로 로컬 출처와 구조를 검사하며 외부 연구 홈은 `NOT_CHECKED`로 표시한다.
+
 ## 먼저 구분할 것
 
 | 층 | 읽는 대상 | 권위와 한계 |
