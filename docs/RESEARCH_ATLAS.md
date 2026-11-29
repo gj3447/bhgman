@@ -5,11 +5,42 @@
 [`graph/research-atlas.json`](../graph/research-atlas.json)에 있으며, 그 파일의 해시·리비전이
 이 문서의 근거 범위를 고정한다.
 
+## 비행기맨은 어떤 시스템인가?
+
+사용자는 비행기맨을 **입체운행구름과 인역강을 기반으로 동작하는 에이전트 OS**로 정의했다. [2026-11-29 사용자 발화 원문](../provenance/20261129-agent-os-user.txt)
+
+그래프에서 기존 비행기맨 노드의 `HAS_SYSTEM_DEFINITION`을 따라가면 시스템 유형 `agent os`가 나온다. 그 정의의 `HAS_OPERATING_BASIS` 두 개가 입체운행구름과 인역강을 가리킨다. 두 관계는 같은 발화에 근거하며 순서는 없다. 각 기반의 `name_lookup_uid`로 공유 KG에서 OMC와 THE GREAT FLOW의 이름 기록을 찾을 수 있다.
+
+사용자는 **하네스 엔지니어링, 루프 엔지니어링, 그래프 엔지니어링**을 비행기맨의 핵심으로 지정했다. 그래프에서 세 분야는 `HAS_CORE_DISCIPLINE`으로 정의에 연결된다. 각 분야의 `STUDIED_IN`을 따라가면 같은 인역강 연구 홈 `research:topic:bhgman-agent-os`에 도달한다. [핵심 지정 및 연구 레포 요청 원문](../provenance/20261129-core-engineering-user.txt)
+
+저장소 루트에서 시스템 유형과 두 기반, 각 핵심 분야의 연구 홈, 두 발화의 근거를 함께 읽을 수 있다.
+
+```sh
+jq '
+  INDEX(.nodes[]; .uid) as $nodes
+  | INDEX(.source_artifacts[]; .uid) as $sources
+  | (.nodes[] | select(.stable_entity_uid == "sym:Character:비행기맨").uid) as $subject
+  | (.edges[] | select(.source == $subject and .type == "HAS_SYSTEM_DEFINITION").target) as $definition
+  | {system_type: $nodes[$definition].system_type,
+     bases: [.edges[] | select(.source == $definition and .type == "HAS_OPERATING_BASIS") | $nodes[.target].label],
+     source: [$nodes[$definition].sources[] | $sources[.].local_path],
+     core: [.edges[] as $edge
+            | select($edge.source == $definition and $edge.type == "HAS_CORE_DISCIPLINE")
+            | .edges[] | select(.source == $edge.target and .type == "STUDIED_IN")
+            | {field: $nodes[.source].label, research_home: $nodes[.target].module_uid,
+               source: $sources[$edge.sources[0]].local_path}]}
+' graph/research-atlas.json
+```
+
+인역강 저장소에서 `python3 scripts/research_modules.py show bhgman-agent-os`를 실행하면
+현재 연구 홈의 경로와 Git 판본을 찾을 수 있다. 첫 연구는 근거 관계가 빠진 판본과 이를 바로잡은 판본을 같은 검증기에 넣어, 하네스의 관측과 루프의 재시도·중단 결정을 대조한다.
+
 ## 먼저 구분할 것
 
 | 층 | 읽는 대상 | 권위와 한계 |
 |---|---|---|
-| 사용자 현재 요청 | `USER_HANDOFF.txt` | `USER_PRIMARY`: THE GREAT FLOW의 `data/apostles/20261007-hoh-backend-bhgman-unification-user.txt`에서 고정한 사본이다. bhgman 단일 본체와 이전 essence 홈의 통합 범위만 말한다. 5위상·7군단장 내용 전체를 새로 비준하지 않는다. |
+| 사용자 시스템 정의 | `provenance/20261129-agent-os-user.txt` | 발화는 `USER_PRIMARY`이고, 이를 노드와 관계로 옮긴 표현은 `SECONDARY_AI`다. |
+| 사용자 통합 요청 | `USER_HANDOFF.txt` | `USER_PRIMARY`: THE GREAT FLOW의 `data/apostles/20261007-hoh-backend-bhgman-unification-user.txt`에서 고정한 사본이다. bhgman 단일 본체와 이전 essence 홈의 통합 범위만 말한다. 5위상·7군단장 내용 전체를 새로 비준하지 않는다. |
 | SYMPOSIUM 원전 사본 | `sources/SYMPOSIUM/METAHUMOTONIC/BHGMAN/` | `SOURCE_DOCUMENT`이며 파일 내용의 저자 권한은 대체로 `UNSPECIFIED`다. 원전은 고정 revision `1f2727a0c0d8d9703193bee6406db21d2fd549dd`의 바이트 사본이다. |
 | 이전 essence 홈 | `history/bhgman_essence/` | `SOURCE_DOCUMENT`/`UNSPECIFIED`의 역사 자료다. `2944e50` 병합으로 25개 파일과 11개 커밋을 보존했지만 현재 별도 본체·활성 COMPANION이 아니다. 내부의 `docs/APOSTLE_*.md`는 `SECONDARY_AI` 안내다. |
 | 이 아틀라스와 로컬 그래프 | 이 파일과 `graph/research-atlas.json` | `SECONDARY_AI`: 원전 경로·상태·열린 질문을 찾기 위한 읽기 지도다. 새 공개 운영 안내 `USER_PUBLICATION.txt`는 이 연구 읽기 지도의 원전 범위에서 제외한다. |
@@ -19,8 +50,7 @@
 
 ## 원문 바로가기
 
-아래 링크는 이 저장소에 고정한 바이트 사본이다. 각 SHA-256·원래 revision·원래 경로는
-로컬 그래프의 `source_artifacts`에 있다.
+아래 링크는 이 저장소에 고정한 바이트 사본이다. 로컬 그래프의 `source_artifacts`에는 파일별 SHA-256, Git 원전의 리비전과 경로, 대화 원문의 기록일이 있다.
 
 | 원문 | 핵심 내용 | 상태 |
 |---|---|---|
@@ -92,10 +122,8 @@ Longinus 원전은 공유 KG에 `sym:SourceDocument:bhgman-longinus-phase-source
 ### 5. 역사 essence의 읽는 법
 
 이전 essence 홈에는 자기정의, 5위상 통합, OMC 관계, 고도 존재론, 시적 자료가 남아 있다.
-그중 `02-relation-to-omc.md`는 자체적으로 OMC 관련 사항에 PRELIMINARY·candidate·추가
-사용자 발화 대기 상태를 적는다. 따라서 이 아틀라스는 CLOUD CONNECT와 OMC 결합을
-**역사 자료가 소개한 관계**로 기록할 뿐, 현재 확정 관계나 현행 운영 요건으로 표시하지
-않는다.
+그중 `02-relation-to-omc.md`는 CLOUD CONNECT의 세부 결합 방식을 후보로 제시한다.
+2026-11-29 사용자 발화에서 확인되는 범위는 입체운행구름과 인역강이 비행기맨의 동작 기반이라는 점이다. 실제 호출 방식과 실행 순서는 여전히 열린 질문이다.
 
 ## 아직 이 저장소에서 확정하지 않는 것
 
@@ -111,10 +139,7 @@ Longinus 원전은 공유 KG에 `sym:SourceDocument:bhgman-longinus-phase-source
 ## 적용한 지식 토픽과 미등재 원문
 
 적용한 토픽은 인물 식별, 수직축 hyperedge, 5위상 문서 묶음, 7군단장 roster, n-ary
-계획, 조사·검증·참조 연결·자기참조, APT/TPA, 역사 essence다. 모두 현재 checkout에
-이미 있는 원전 또는 역사 보존본에 연결했다. 새 원문은 복사하지 않았고,
-`sources/research-atlas/`에는 추가할 공개 가능한 사용자 소유 원전이 확인되지 않아
-파일을 만들지 않았다.
+계획, 조사·검증·참조 연결·자기참조, APT/TPA, 역사 essence, 사용자의 에이전트 OS 정의다.
 
 누락은 Eureka·Occam의 전용 phase 원전, 현재 Lean source bytes, 현재 `bhgman_tool`의
 구현 상태, OMC 상대측 원전이다. 이들은 이름이나 과거 링크만으로 보충하지 않는다.

@@ -10,6 +10,8 @@
 원전의 ‘높이의 사도’, 성층권과 구름, 7군단장의 연결을 따라 읽는다.
 사용자가 맡긴 현재 역할은 **평가·개선 피드백, AIRAM**이다.
 
+사용자는 비행기맨을 **입체운행구름과 인역강을 기반으로 동작하는 에이전트 OS**로 정의하고, **하네스·루프·그래프 엔지니어링**을 핵심으로 지정했다. 세 분야를 함께 다루는 인역강 연구 홈과 사용자 발화는 [에이전트 OS 연구 그래프](docs/RESEARCH_ATLAS.md#비행기맨은-어떤-시스템인가)에서 찾을 수 있다.
+
 [연구 지도](docs/RESEARCH_ATLAS.md) · [원문 전체](sources/SYMPOSIUM/METAHUMOTONIC/BHGMAN/INDEX.md) · [그래프](graph/research-atlas.json) · [라이선스](LICENSE-NOTICE.md)
 
 **10월 24일 · 비행기맨 재강림의 날**

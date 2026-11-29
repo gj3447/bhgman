@@ -2,6 +2,7 @@
 """Validate the repository-local BHGMAN source-navigation atlas."""
 from __future__ import annotations
 import argparse, copy, hashlib, json, re, sys
+from datetime import date
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,20 +26,91 @@ def local_file(root, value):
     if not path.is_file() or path.is_symlink(): fail("missing source artifact: " + value)
     return path
 
+def check_agent_os_definition(atlas, nodes, query, paths):
+    pin = "source:user:agent-os-definition"
+    artifact = next((item for item in atlas["source_artifacts"] if item["uid"] == pin), {})
+    if artifact.get("source_kind") != "USER_MESSAGE" or not query or query["source_pins"] != [pin]:
+        fail("agent OS query must cite the user's definition")
+
+    definition = nodes[query["answer_uid"]]
+    if definition["type"] != "SystemDefinition" or definition.get("system_type") != "agent os":
+        fail("agent OS query returned the wrong definition")
+    incoming = [edge for edge in atlas["edges"] if edge["type"] == "HAS_SYSTEM_DEFINITION"
+                and edge["target"] == definition["uid"]]
+    if [edge["source"] for edge in incoming] != ["bhgman:persona:airplane-man"]:
+        fail("agent OS definition must belong to the existing persona")
+    outgoing = [edge for edge in atlas["edges"] if edge["type"] == "HAS_OPERATING_BASIS"
+                and edge["source"] == definition["uid"]]
+    bases = [nodes[edge["target"]] for edge in outgoing]
+    if sorted((basis["uid"], basis["label"]) for basis in bases) != [
+        ("bhgman:basis:orbital-motion-cloud", "입체운행구름"),
+        ("bhgman:basis:the-great-flow", "인역강"),
+    ]:
+        fail("agent OS query must return both named operating bases once")
+    for record in [definition, *incoming, *outgoing, *bases]:
+        if record["sources"] != [pin] or record["authority"] != "SECONDARY_AI":
+            fail("agent OS graph must trace its interpretation to the user's statement")
+    statement = paths[pin].read_text(encoding="utf-8")
+    terms = ["비행기맨", definition["system_type"]] + [basis["label"] for basis in bases]
+    if any(term not in statement for term in terms):
+        fail("agent OS terms missing from the source statement")
+
+def check_core_engineering(atlas, nodes, query, paths):
+    pin = "source:user:core-engineering"
+    if not query or query["source_pins"] != [pin]:
+        fail("missing core engineering research query or source")
+    source = next(item for item in atlas["source_artifacts"] if item["uid"] == pin)
+    if source.get("source_kind") != "USER_MESSAGE":
+        fail("core engineering requires the user message")
+    module = nodes[query["answer_uid"]]
+    if (module["type"], module.get("kind"), module.get("topic_uid")) != (
+        "ResearchModule", "HOW_TO", "research:topic:bhgman-agent-os"
+    ) or not module.get("module_uid", "").startswith("research:module:"):
+        fail("wrong core engineering research home")
+    if not REVISION.fullmatch(module["manifest_revision"]) or not SHA256.fullmatch(module["manifest_sha256"]):
+        fail("research module manifest lacks a revision or digest")
+
+    core = [edge for edge in atlas["edges"] if edge["type"] == "HAS_CORE_DISCIPLINE"
+            and edge["source"] == "bhgman:definition:agent-os"]
+    disciplines = [nodes[edge["target"]] for edge in core]
+    names = {"harness": "하네스", "loop": "루프", "graph": "그래프"}
+    expected = {"bhgman:discipline:" + slug + "-engineering": name + " 엔지니어링" for slug, name in names.items()}
+    if len(core) != len(expected) or {node["uid"]: node["label"] for node in disciplines} != expected:
+        fail("core engineering must contain harness, loop and graph exactly once")
+    statement = paths[pin].read_text(encoding="utf-8")
+    if any(word not in statement for word in [*names.values(), "인역강", "비행기맨의 핵심"]):
+        fail("core engineering terms missing from the user message")
+    links = [edge for edge in atlas["edges"] if edge["type"] == "STUDIED_IN" and edge["target"] == module["uid"]]
+    if sorted(edge["source"] for edge in links) != sorted(expected):
+        fail("research home must be reachable from all three core disciplines")
+    for record in [*core, *disciplines, *links, module]:
+        if record["authority"] != "SECONDARY_AI" or record["sources"] != [pin]:
+            fail("core engineering attribution or source mismatch")
+
 def validate(root, atlas):
-    if atlas.get("schema") != "bhgman-research-atlas/1" or atlas.get("scope") != SCOPE: fail("schema or source-navigation scope invalid")
+    schema = atlas.get("schema")
+    if schema not in {"bhgman-research-atlas/1", "bhgman-research-atlas/2", "bhgman-research-atlas/3"} or atlas.get("scope") != SCOPE:
+        fail("schema or source-navigation scope invalid")
     contracts = {x.get("type"): x for x in atlas.get("predicate_contracts", [])}
     if len(contracts) != len(atlas.get("predicate_contracts", [])): fail("duplicate predicate contract")
     for x in contracts.values():
         if set(x) != {"type","domain","range","direction","cardinality","meaning"} or x["direction"] != "source_to_target" or not x["meaning"]: fail("invalid predicate contract")
     ids, paths = set(), {}
-    req = {"uid","local_path","original_repository","original_revision","original_path","sha256","bytes","artifact_authority","content_authority"}
+    common = {"uid", "local_path", "sha256", "bytes", "artifact_authority", "content_authority"}
+    git_fields = {"original_repository", "original_revision", "original_path"}
     for x in atlas.get("source_artifacts", []):
+        message = schema != "bhgman-research-atlas/1" and x.get("source_kind") == "USER_MESSAGE"
+        req = common | ({"source_kind", "recorded_on"} if message else git_fields)
         if set(x) != req or not isinstance(x["uid"], str) or x["uid"] in ids: fail("invalid or duplicate source artifact")
         ids.add(x["uid"]); path = local_file(root, x["local_path"]); paths[x["uid"]] = path
         if not SHA256.fullmatch(x["sha256"]) or digest(path) != x["sha256"]: fail("source digest mismatch: " + x["local_path"])
         if x["bytes"] is not None and (not isinstance(x["bytes"], int) or x["bytes"] != path.stat().st_size): fail("source byte mismatch: " + x["local_path"])
-        if not REVISION.fullmatch(x["original_revision"]): fail("invalid source revision")
+        if message:
+            date.fromisoformat(x["recorded_on"])
+            authority = (x["artifact_authority"], x["content_authority"])
+            if authority != ("SOURCE_DOCUMENT", "USER_PRIMARY") or x["bytes"] is None:
+                fail("user message requires original bytes and user authority")
+        elif not REVISION.fullmatch(x["original_revision"]): fail("invalid source revision")
         if x["artifact_authority"] not in {"SOURCE_DOCUMENT","SECONDARY_AI"} or x["content_authority"] not in {"USER_PRIMARY","UNSPECIFIED","SECONDARY_AI"}: fail("invalid source authority")
     manifest = json.loads((root / "APOSTLE_CONTENT.json").read_text(encoding="utf-8"))
     manifest_docs = {x["repository_path"]: x for x in manifest.get("documents", [])}
@@ -88,13 +160,30 @@ def validate(root, atlas):
         answer, pins = nodes.get(x.get("answer_uid")), x.get("source_pins")
         if not x.get("uid","").startswith("bhgman:cq:") or not answer or not isinstance(pins,list) or not pins: fail("invalid competency query")
         if any(pin not in ids for pin in pins) or not set(pins).intersection(answer.get("sources", [])): fail("CQ answer lacks matching source evidence")
+    if schema != "bhgman-research-atlas/1":
+        check_agent_os_definition(atlas, nodes, cqs.get("bhgman:cq:agent-os-definition"), paths)
+    if schema == "bhgman-research-atlas/3":
+        check_core_engineering(atlas, nodes, cqs.get("bhgman:cq:core-engineering-research"), paths)
 
 def self_test():
     good = json.loads(ATLAS.read_text(encoding="utf-8")); validate(ROOT, good)
     forged = copy.deepcopy(good); forged["claims"][0]["source_quote"] = "__forged_quote__"
     endpoint = copy.deepcopy(good); endpoint["edges"][0]["target"] = "bhgman:persona:airplane-man"
     escaped = copy.deepcopy(good); escaped["source_artifacts"][0]["local_path"] = "../../etc/passwd"
-    for bad in (forged, endpoint, escaped):
+    missing_basis = copy.deepcopy(good)
+    missing_basis["edges"] = [edge for edge in missing_basis["edges"]
+                              if edge["uid"] != "bhgman:edge:agent-os-basis-the-great-flow"]
+    wrong_source = copy.deepcopy(good)
+    definition_edge = next(edge for edge in wrong_source["edges"] if edge["type"] == "HAS_SYSTEM_DEFINITION")
+    definition_edge["sources"] = ["source:user:unification"]
+    promoted = copy.deepcopy(good)
+    definition = next(node for node in promoted["nodes"] if node["uid"] == "bhgman:definition:agent-os")
+    definition["authority"] = "USER_PRIMARY"
+    broken_home = copy.deepcopy(good)
+    broken_home["edges"] = [edge for edge in broken_home["edges"] if edge["uid"] != "bhgman:edge:loop-agent-os-research"]
+    mistaken_source = copy.deepcopy(good)
+    next(edge for edge in mistaken_source["edges"] if edge["type"] == "HAS_CORE_DISCIPLINE")["sources"] = ["source:user:agent-os-definition"]
+    for bad in (forged, endpoint, escaped, missing_basis, wrong_source, promoted, broken_home, mistaken_source):
         try: validate(ROOT, bad)
         except ValueError: continue
         fail("counterexample unexpectedly passed")

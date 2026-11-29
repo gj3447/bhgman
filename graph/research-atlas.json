@@ -1,5 +1,5 @@
 {
-  "schema": "bhgman-research-atlas/1",
+  "schema": "bhgman-research-atlas/3",
   "scope": "Repository-local reading map; not a shared-KG write or runtime declaration.",
   "repository": "gj3447/bhgman",
   "generated_by": {
@@ -46,6 +46,38 @@
       "direction": "source_to_target",
       "cardinality": "many_to_many",
       "meaning": "A locally authored navigation topic points to a read-only external KG record."
+    },
+    {
+      "type": "HAS_SYSTEM_DEFINITION",
+      "domain": "Persona",
+      "range": "SystemDefinition",
+      "direction": "source_to_target",
+      "cardinality": "one_to_many",
+      "meaning": "한 인물에 대해 특정 출처가 제시한 시스템 정의를 가리킨다. 각 정의의 주체는 하나다."
+    },
+    {
+      "type": "HAS_OPERATING_BASIS",
+      "domain": "SystemDefinition",
+      "range": "OperatingBasis",
+      "direction": "source_to_target",
+      "cardinality": "many_to_many",
+      "meaning": "해당 정의에서 함께 명시한 동작 기반 각각을 가리킨다. 기반 사이의 순서나 개별 기능은 지정하지 않는다."
+    },
+    {
+      "type": "HAS_CORE_DISCIPLINE",
+      "domain": "SystemDefinition",
+      "range": "EngineeringDiscipline",
+      "direction": "source_to_target",
+      "cardinality": "many_to_many",
+      "meaning": "사용자가 해당 시스템의 핵심으로 지정한 공학 분야를 가리킨다. 분야 사이의 선후 관계는 지정하지 않는다."
+    },
+    {
+      "type": "STUDIED_IN",
+      "domain": "EngineeringDiscipline",
+      "range": "ResearchModule",
+      "direction": "source_to_target",
+      "cardinality": "many_to_many",
+      "meaning": "해당 분야를 비행기맨에 적용하는 연구를 이어가는 인역강 모듈을 가리킨다."
     }
   ],
   "source_artifacts": [
@@ -367,6 +399,26 @@
       "bytes": null,
       "artifact_authority": "SECONDARY_AI",
       "content_authority": "SECONDARY_AI"
+    },
+    {
+      "uid": "source:user:agent-os-definition",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-11-29",
+      "local_path": "provenance/20261129-agent-os-user.txt",
+      "sha256": "fd42b4b7b948d247bd25f77843dabe3f92a99d8520c0a32926ff64687e576341",
+      "bytes": 95,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:user:core-engineering",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-11-29",
+      "local_path": "provenance/20261129-core-engineering-user.txt",
+      "sha256": "ff0341ad78bc436718e63596622a5422002784901acdf8df698bfd34d46b55a6",
+      "bytes": 242,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
     }
   ],
   "nodes": [
@@ -478,6 +530,79 @@
       "observed_at": "2026-10-07",
       "query": "sym:SourceDocument:bhgman-longinus-phase-sources-2026-04-29",
       "returned_authority": "SYSTEM_DERIVED"
+    },
+    {
+      "uid": "bhgman:definition:agent-os",
+      "type": "SystemDefinition",
+      "label": "비행기맨의 에이전트 OS 정의",
+      "system_type": "agent os",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:agent-os-definition"
+      ]
+    },
+    {
+      "uid": "bhgman:basis:orbital-motion-cloud",
+      "type": "OperatingBasis",
+      "label": "입체운행구름",
+      "name_lookup_uid": "sym:Note:omc-shortname-routing-2026-10-15",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:agent-os-definition"
+      ]
+    },
+    {
+      "uid": "bhgman:basis:the-great-flow",
+      "type": "OperatingBasis",
+      "label": "인역강",
+      "name_lookup_uid": "sym:Note:great-flow-shortname-routing-2026-10-15",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:agent-os-definition"
+      ]
+    },
+    {
+      "uid": "bhgman:discipline:harness-engineering",
+      "type": "EngineeringDiscipline",
+      "label": "하네스 엔지니어링",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:core-engineering"
+      ]
+    },
+    {
+      "uid": "bhgman:discipline:loop-engineering",
+      "type": "EngineeringDiscipline",
+      "label": "루프 엔지니어링",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:core-engineering"
+      ]
+    },
+    {
+      "uid": "bhgman:discipline:graph-engineering",
+      "type": "EngineeringDiscipline",
+      "label": "그래프 엔지니어링",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:core-engineering"
+      ]
+    },
+    {
+      "uid": "bhgman:research:agent-os",
+      "type": "ResearchModule",
+      "label": "비행기맨 에이전트 OS 통합 연구",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:core-engineering"
+      ],
+      "owner_repository": "gj3447/the-great-flow",
+      "topic_uid": "research:topic:bhgman-agent-os",
+      "module_uid": "research:module:7108d90c-ee59-4eb0-a6c8-e7433381c342",
+      "kind": "HOW_TO",
+      "manifest_path": "RESEARCH_MODULE.json",
+      "manifest_revision": "eb544e0dadd9eacb89811e3ab09360b00b8aeba7",
+      "manifest_sha256": "ac73b176955e95ab491be9587c2cf0e722273348f477bfa3b3fd9ec64abe1855"
     }
   ],
   "edges": [
@@ -570,6 +695,96 @@
       "sources": [
         "source:sym:longinus"
       ]
+    },
+    {
+      "uid": "bhgman:edge:persona-agent-os-definition",
+      "type": "HAS_SYSTEM_DEFINITION",
+      "source": "bhgman:persona:airplane-man",
+      "target": "bhgman:definition:agent-os",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:agent-os-definition"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:agent-os-basis-orbital-motion-cloud",
+      "type": "HAS_OPERATING_BASIS",
+      "source": "bhgman:definition:agent-os",
+      "target": "bhgman:basis:orbital-motion-cloud",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:agent-os-definition"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:agent-os-basis-the-great-flow",
+      "type": "HAS_OPERATING_BASIS",
+      "source": "bhgman:definition:agent-os",
+      "target": "bhgman:basis:the-great-flow",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:agent-os-definition"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:agent-os-core-harness",
+      "type": "HAS_CORE_DISCIPLINE",
+      "source": "bhgman:definition:agent-os",
+      "target": "bhgman:discipline:harness-engineering",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:core-engineering"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:harness-agent-os-research",
+      "type": "STUDIED_IN",
+      "source": "bhgman:discipline:harness-engineering",
+      "target": "bhgman:research:agent-os",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:core-engineering"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:agent-os-core-loop",
+      "type": "HAS_CORE_DISCIPLINE",
+      "source": "bhgman:definition:agent-os",
+      "target": "bhgman:discipline:loop-engineering",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:core-engineering"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:loop-agent-os-research",
+      "type": "STUDIED_IN",
+      "source": "bhgman:discipline:loop-engineering",
+      "target": "bhgman:research:agent-os",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:core-engineering"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:agent-os-core-graph",
+      "type": "HAS_CORE_DISCIPLINE",
+      "source": "bhgman:definition:agent-os",
+      "target": "bhgman:discipline:graph-engineering",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:core-engineering"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:graph-agent-os-research",
+      "type": "STUDIED_IN",
+      "source": "bhgman:discipline:graph-engineering",
+      "target": "bhgman:research:agent-os",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:core-engineering"
+      ]
     }
   ],
   "claims": [
@@ -658,6 +873,22 @@
       "answer_uid": "bhgman:topic:jaebaeman-nary-plan",
       "source_pins": [
         "source:sym:seedman"
+      ]
+    },
+    {
+      "uid": "bhgman:cq:agent-os-definition",
+      "question": "사용자는 비행기맨을 어떤 시스템으로 정의했고, 그 동작 기반으로 무엇을 함께 지정했는가?",
+      "answer_uid": "bhgman:definition:agent-os",
+      "source_pins": [
+        "source:user:agent-os-definition"
+      ]
+    },
+    {
+      "uid": "bhgman:cq:core-engineering-research",
+      "question": "비행기맨 에이전트 OS의 세 핵심 분야는 무엇이며 어디에서 함께 연구하는가?",
+      "answer_uid": "bhgman:research:agent-os",
+      "source_pins": [
+        "source:user:core-engineering"
       ]
     }
   ]
