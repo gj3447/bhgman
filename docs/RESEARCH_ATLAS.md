@@ -66,6 +66,47 @@ python3 scripts/dev.py chu research:work:bhgman-agent-os-core-20261129:HOW_TO
 
 본체에서 `python3 scripts/check_atlas.py --self-test`를 실행하면 인역강의 커밋된 레지스트리에서 주제·역할의 활성 모듈을 찾고, 아틀라스에 고정한 등록 당시 판과 현재 등록 판의 `RESEARCH_MODULE.json` 바이트를 각각 검사한다. 두 판의 모듈 UID와 역할도 대조한다. 체크아웃을 옮긴 경우 `--flow-repo 경로`와 `--module-repo 경로`를 지정할 수 있다. 본체만 가진 환경에서는 `--atlas-only`로 로컬 출처와 구조를 검사하며 외부 연구 홈은 `NOT_CHECKED`로 표시한다.
 
+<a id="chu-usl-hswm-resume"></a>
+
+### CHU의 판단을 USL로 넘겨 HSWM 규칙과 함께 읽기
+
+예를 들어 “중복 관측 뒤에 복구본이 오면 다시 검사할까?”라는 질문에는
+`bhgman:study:retry`의 **입력 조건과 검사 예산**이 중요하다. CHU 상세 조회는 고정 커밋의
+사례를 읽고, 연구 원장의 USL 내보내기는 현재 작업 사본을 읽는다. 두 결과를 함께 쓸 때는
+연구 모듈 UID·커밋·원문 SHA-256을 대조한다. 하나라도 다르면 각 원소유 판본을 다시 확인한다.
+
+아래 예제는 세 저장소가 비행기맨의 형제 디렉터리에 있는 개발 환경에서 실행한다.
+비행기맨 루트에서 시작하며 Python, jq와 USL 체크아웃에 설치된 Node 의존성을 사용한다.
+
+```bash
+(
+  set -eu
+  work_dir=$(mktemp -d)
+  trap 'rm -f "$work_dir/chu.json" "$work_dir/workflow.json"; rmdir "$work_dir"' EXIT
+  artifact='research:work:bhgman-agent-os-chu-20261129:HOW_TO'
+  (cd ../THE_GREAT_FLOW && python3 scripts/dev.py chu "$artifact/bhgman:study:retry" --format json) > "$work_dir/chu.json"
+  (cd ../THE_GREAT_FLOW && python3 scripts/research_workflow.py context --topic bhgman-agent-os) > "$work_dir/workflow.json"
+  module=$(jq -er '.module_uid' "$work_dir/chu.json")
+  relation=$(jq -er --arg a "$artifact" --arg m "$module" --slurpfile c "$work_dir/chu.json" '
+    . as $g | [$g.nodes[] | select(.uid == $a) | .properties] as $p
+    | select(($p | length) == 1 and $p[0].module_uid == $m
+             and $p[0].git_commit == $c[0].module_revision and $p[0].source_sha256 == $c[0].cases_sha256)
+    | [.relations[] | select(.type == "IN_MODULE" and .from_uid == $a and .to_uid == $m)]
+    | select(length == 1) | .[0].uid' "$work_dir/workflow.json")
+  jq '.findings[] | {condition, outcome, interpretation}' "$work_dir/chu.json"
+  (cd ../USL && node --import tsx src/cli.ts adapt --graph "$work_dir/workflow.json" \
+    --namespace research.workflow.bhgman --operation context --focus "$artifact" --target "$module" \
+    --via "$relation:source:target" --max-hops 1 --compact)
+  (cd ../HSWM && src/hswm/effect-runtime/bin/hswm-workspace query optimization-rules rules)
+)
+```
+
+USL 출력의 `source.digest`는 입력 그래프를, `receipt.resultDigest`는 전달한 결과를 식별한다.
+이 사례에서 HSWM의 R1(작업 조건부 규칙 활성화)을 적용하면 **뒤에 복구본이 이미 있는 유한 배치**에
+중복 건너뛰기 관측을 쓸 수 있다. 새 입력이 올지 모르는 실시간 작업에는 도착·대기 조건을 따로 확인한다.
+입체운행구름에 맡긴 작업의 실행 결과는 해당 실행 ID에서 확인한다. HSWM native 실행과 지속 학습은
+승인된 실행 경로의 결과와 다음 사용에서 확인한다. [공통 HSWM 규약](../skills/bhgman/references/hswm-contract.md)
+
 ## 먼저 구분할 것
 
 | 층 | 읽는 대상 | 권위와 한계 |

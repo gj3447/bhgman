@@ -4,10 +4,11 @@ description: >-
   Apply 비행기맨's seven commander methods to HSWM modeling work: choose the
   needed knowledge, binding, optimization, abstraction, validation, planning,
   or realization operation and connect its outcome to the next use.
-  Use for explicit 비행기맨/7군단장 requests or work on a persistent HSWM
-  tool-and-rule workflow; ordinary edits do not need this coordinator.
+  Use for explicit 비행기맨/7군단장 requests, resuming bhgman agent OS work
+  through CHU and USL, or a persistent HSWM tool-and-rule workflow.
+  Ordinary edits do not need this coordinator.
 metadata:
-  version: "2.0.1"
+  version: "2.1.0"
   authority: SECONDARY_AI_IMPLEMENTATION
 ---
 
@@ -39,6 +40,13 @@ HSWM의 지속 그래프와 현재 과제에서 필요한 국소 연산을 선�
 [멀티에이전트 협업](references/multi-agent.md)을 읽는다.
 
 ## 작업을 이어가는 법
+
+비행기맨 에이전트 OS 작업을 재개할 때는 인역강 CHU에서 해당 질문의 **조건·관측·근거·후속 판단**을 읽는다.
+다른 도구로 문맥을 전달할 때는 USL로 필요한 관계만 선택하고, 연구 모듈 UID·Git 판본·원문 해시가
+CHU와 일치하는지 확인한다. HSWM에서는 현재 조건에 적용되는 규칙과 예외를 골라 다음 행동을 정한다.
+예컨대 입체운행구름에 맡긴 작업의 응답이 끊겼다면 같은 요청을 재실행하기 전에 기존 실행 ID와
+결과를 조회한다. 조회 결과가 미상이라면 그 상태를 보존한다.
+실제 조회 명령과 원소유자별 작업 위치는 [연구 아틀라스의 재개 예제](../../docs/RESEARCH_ATLAS.md#chu-usl-hswm-resume)를 따른다.
 
 1. 바꿀 대상·판본·owner, 허용 효과, 완료 조건과 예산을 잡는다.
 2. 현재 선택에 필요한 원문·규칙·사용법만 읽되 역할·조건·예외·출처를 남긴다.
