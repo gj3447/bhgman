@@ -12,6 +12,13 @@ SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 REVISION = re.compile(r"[0-9a-f]{40}\Z")
 SCOPE = "Repository-local reading map; not a shared-KG write or runtime declaration."
 HARNESS_CQ = "bhgman:cq:harness-tools"
+SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 6)}
+READING_STATUS = {"SOURCE_DOCUMENT": {"SOURCE_OPEN_AXIS", "HISTORICAL_TRACE"},
+                  "SECONDARY_AI": {"AI_READING_NOT_CANON", "AI_HYPOTHESIS_NOT_CANON"}}
+OXYGEN_READINGS = {"bhgman:reading:resource-independent-cover": "SOURCE_DOCUMENT",
+                   "bhgman:reading:self-grounded": "SOURCE_DOCUMENT",
+                   "bhgman:reading:form-change-20261201": "SECONDARY_AI",
+                   "bhgman:reading:agent-king-apex-20261201": "SECONDARY_AI"}
 
 def fail(msg): raise ValueError(msg)
 def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -157,9 +164,137 @@ def check_core_engineering(atlas, nodes, query, paths):
         if record["authority"] != "SECONDARY_AI" or record["sources"] != [pin]:
             fail("core engineering attribution or source mismatch")
 
+def check_readings(atlas, nodes, cqs, paths):
+    """Readings stay attributed interpretations; a designation stays the user's wording."""
+    messages = {x["uid"] for x in atlas["source_artifacts"] if x.get("source_kind") == "USER_MESSAGE"}
+    text = {uid: path.read_text(encoding="utf-8") for uid, path in paths.items()}
+    edges = atlas["edges"]
+    poem = "source:history:faith-poem"
+    # The poem file also holds later commentary; only its quoted lines are the poem.
+    verse = "\n".join(line for line in text[poem].splitlines() if line.startswith("> "))
+    for node in nodes.values():
+        if node["type"] != "Reading": continue
+        ai = node.get("authority") == "SECONDARY_AI"
+        if node.get("reading_status") not in READING_STATUS.get(node.get("authority"), ()) or not node.get("text"):
+            fail("reading authority and status disagree: " + node["uid"])
+        if ai != ("requested_by" in node) or ai != ("recorded_on" in node):
+            fail("only an AI reading records the user request and date: " + node["uid"])
+        if ai:
+            date.fromisoformat(node["recorded_on"])
+            if node["requested_by"] not in messages or node["requested_by"] not in node["sources"]:
+                fail("AI reading lacks the user's request: " + node["uid"])
+        evidence = node.get("evidence")
+        if not isinstance(evidence, list) or not evidence: fail("reading lacks evidence: " + node["uid"])
+        for item in evidence:
+            if set(item) != {"source", "quote", "role"} or not item["quote"] or not item["role"]:
+                fail("invalid reading evidence: " + node["uid"])
+            if item["source"] not in node["sources"] or item["quote"] not in text[item["source"]]:
+                fail("reading quote absent from its source: " + node["uid"])
+            if ai and item["source"] == poem and item["quote"] not in verse:
+                fail("AI reading must quote the poem, not its commentary: " + node["uid"])
+        if not any(e["type"] == "INTERPRETS" and e["source"] == node["uid"] for e in edges):
+            fail("reading interprets no topic: " + node["uid"])
+    for edge in edges:
+        source = nodes[edge["source"]]
+        if source["type"] == "Reading" and source["authority"] == "SECONDARY_AI" and edge["authority"] != "SECONDARY_AI":
+            fail("an AI reading cannot assert a source-authority relation")
+
+    query = cqs.get("bhgman:cq:oxygenless-readings")
+    if not query or query["source_pins"] != [poem]: fail("missing oxygenless reading question or source")
+    topic = nodes[query["answer_uid"]]
+    quotes = topic.get("passage_quotes")
+    if topic["type"] != "Topic" or topic.get("authority") != "SOURCE_DOCUMENT" or topic["sources"] != [poem]:
+        fail("oxygenless reading question must return the poem passage")
+    if not quotes or any(quote not in verse for quote in quotes): fail("passage quote absent from the poem")
+    if not any(e["type"] == "HAS_READING_TOPIC" and (e["source"], e["target"]) == ("bhgman:persona:airplane-man", topic["uid"])
+               for e in edges):
+        fail("oxygenless passage is not a reading topic of the persona")
+    found = {e["source"]: nodes[e["source"]]["authority"] for e in edges
+             if e["type"] == "INTERPRETS" and e["target"] == topic["uid"]}
+    if found != OXYGEN_READINGS: fail("oxygenless passage must return each attributed reading once")
+
+    query = cqs.get("bhgman:cq:agent-king")
+    if not query or len(query["source_pins"]) != 1 or query["source_pins"][0] not in messages:
+        fail("agent king question must cite the user's message")
+    pin = query["source_pins"][0]
+    king = nodes[query["answer_uid"]]
+    naming = [e for e in edges if e["type"] == "HAS_DESIGNATION" and e["target"] == king["uid"]]
+    if king["type"] != "Designation" or [e["source"] for e in naming] != ["bhgman:persona:airplane-man"]:
+        fail("agent king must designate the existing persona")
+    if any(x["sources"] != [pin] or x["authority"] != "SECONDARY_AI" for x in (king, *naming)) or king["label"] not in text[pin]:
+        fail("designation must trace to the user's wording")
+    bearing = [e for e in edges if e["type"] == "BEARS_ON" and e["target"] == king["uid"]]
+    if not bearing or any(nodes[e["source"]].get("reading_status") != "AI_HYPOTHESIS_NOT_CANON" for e in bearing):
+        fail("only a labelled hypothesis may bear on the designation")
+    if any(nodes[e["source"]]["requested_by"] != pin or e["source"] not in found for e in bearing):
+        fail("agent king hypothesis must answer the user's request about the passage")
+    for e in bearing:
+        premises = [nodes[b["target"]] for b in edges if b["type"] == "BUILDS_ON" and b["source"] == e["source"]]
+        if not any(x.get("reading_status") == "AI_READING_NOT_CANON" for x in premises):
+            fail("agent king hypothesis must name the reading it builds on")
+        if not any(item["role"] == "limit" for item in nodes[e["source"]]["evidence"]):
+            fail("agent king hypothesis must keep the source evidence that limits it")
+
+RECORD_LISTS = ("source_artifacts", "nodes", "edges", "claims", "open_questions", "competency_queries")
+FIXED_FIELDS = ("type", "source", "target", "authority", "label", "text", "question", "reading_status",
+                "evidence", "passage_quotes", "source_quote", "answer_uid")
+
+
+def check_origins(root, atlas, flow_repo=None):
+    """Bind each Git pin to a known repository, its expected local path and, where readable, its bytes."""
+    module = json.loads((root / "APOSTLE_MODULE.json").read_text(encoding="utf-8"))
+    manifest = json.loads((root / "APOSTLE_CONTENT.json").read_text(encoding="utf-8"))
+    scope = module["repository_scope"]
+    own, merged, flow = scope["primary_repository"], scope["integrated_repository"], module["owner"]["repository"]
+    known = {own, merged, flow, manifest["source_repository"]}
+    has_git = (root / ".git").exists()
+    for x in atlas["source_artifacts"]:
+        repo = x.get("original_repository")
+        if repo is None: continue
+        if repo not in known: fail("source pin names an unknown repository: " + x["uid"])
+        prefix = {own: "", merged: "history/bhgman_essence/"}.get(repo)
+        if prefix is not None and x["local_path"] != prefix + x["original_path"]:
+            fail("source pin path does not match its local copy: " + x["uid"])
+        checkout = root if prefix is not None and has_git else flow_repo if repo == flow else None
+        if checkout is None: continue
+        if hashlib.sha256(git_blob(checkout, x["original_revision"], x["original_path"])).hexdigest() != x["sha256"]:
+            fail("source pin differs from the bytes at its revision: " + x["uid"])
+        if repo == merged and subprocess.run(
+                ["git", "-C", str(root), "merge-base", "--is-ancestor", x["original_revision"], scope["integration_commit"]],
+                capture_output=True, timeout=10).returncode:
+            fail("history pin is not part of the integrated repository: " + x["uid"])
+    return "VERIFIED_GIT_BYTES" if has_git else "NOT_CHECKED"
+
+
+def check_against_base(base, atlas):
+    """A committed record keeps its UID and wording; a revision is a new record and a removal is declared."""
+    current = {x["uid"]: x for name in RECORD_LISTS for x in atlas.get(name, [])}
+    retired = {}
+    for x in atlas.get("retired", []):
+        if set(x) - {"uid", "reason", "replaced_by"} or not x.get("reason") or x.get("uid") in retired or x.get("uid") in current:
+            fail("invalid retirement record")
+        if "replaced_by" in x and x["replaced_by"] not in current: fail("retired record names a missing replacement")
+        retired[x["uid"]] = x
+    for name in RECORD_LISTS:
+        for old in base.get(name, []):
+            new = current.get(old["uid"])
+            if new is None:
+                if old["uid"] not in retired: fail("committed record removed or renamed without retirement: " + old["uid"])
+                continue
+            changed = [key for key in FIXED_FIELDS if old.get(key) != new.get(key)]
+            if changed: fail(f"committed record reworded in place ({', '.join(changed)}): " + old["uid"])
+            if any(set(old.get(key, [])) - set(new.get(key, [])) for key in ("sources", "source_pins")):
+                fail("committed record lost a source: " + old["uid"])
+
+
+def committed_atlas(root, revision):
+    if not (root / ".git").exists(): return None
+    return json.loads(git_blob(root, revision, "graph/research-atlas.json"))
+
+
 def validate(root, atlas, *, flow_repo=None, module_repo=None, harness_repo=None, atlas_only=False):
-    schema = atlas.get("schema")
-    if schema not in {"bhgman-research-atlas/1", "bhgman-research-atlas/2", "bhgman-research-atlas/3", "bhgman-research-atlas/4"} or atlas.get("scope") != SCOPE:
+    version = SCHEMAS.get(atlas.get("schema"))
+    if not version or atlas.get("scope") != SCOPE:
         fail("schema or source-navigation scope invalid")
     contracts = {x.get("type"): x for x in atlas.get("predicate_contracts", [])}
     if len(contracts) != len(atlas.get("predicate_contracts", [])): fail("duplicate predicate contract")
@@ -169,7 +304,7 @@ def validate(root, atlas, *, flow_repo=None, module_repo=None, harness_repo=None
     common = {"uid", "local_path", "sha256", "bytes", "artifact_authority", "content_authority"}
     git_fields = {"original_repository", "original_revision", "original_path"}
     for x in atlas.get("source_artifacts", []):
-        message = schema != "bhgman-research-atlas/1" and x.get("source_kind") == "USER_MESSAGE"
+        message = version > 1 and x.get("source_kind") == "USER_MESSAGE"
         req = common | ({"source_kind", "recorded_on"} if message else git_fields)
         if set(x) != req or not isinstance(x["uid"], str) or x["uid"] in ids: fail("invalid or duplicate source artifact")
         ids.add(x["uid"]); path = local_file(root, x["local_path"]); paths[x["uid"]] = path
@@ -222,31 +357,36 @@ def validate(root, atlas, *, flow_repo=None, module_repo=None, harness_repo=None
         if not x["source_pins"] or any(pin not in ids for pin in x["source_pins"]): fail("claim source pins invalid")
         if not any(x["source_quote"] in paths[pin].read_text(encoding="utf-8") for pin in x["source_pins"]): fail("claim quote absent from pinned source")
     for x in atlas.get("open_questions", []):
-        if not x.get("uid","").startswith("bhgman:open:") or x.get("state") not in {"NOT_ASSERTED","SOURCE_NOT_PRESENT_IN_THIS_REPOSITORY"}: fail("invalid open question")
+        if not x.get("uid","").startswith("bhgman:open:") or not x.get("question") or x.get("state") not in {"NOT_ASSERTED","SOURCE_NOT_PRESENT_IN_THIS_REPOSITORY"}: fail("invalid open question")
         if not x.get("sources") or any(pin not in ids for pin in x["sources"]): fail("open question source pins invalid")
     cqs = {x.get("uid"):x for x in atlas.get("competency_queries", [])}
     if len(cqs) < 3 or len(cqs) != len(atlas.get("competency_queries", [])): fail("need three unique competency queries")
     for x in cqs.values():
         answer, pins = nodes.get(x.get("answer_uid")), x.get("source_pins")
-        if not x.get("uid","").startswith("bhgman:cq:") or not answer or not isinstance(pins,list) or not pins: fail("invalid competency query")
+        if not x.get("uid","").startswith("bhgman:cq:") or not x.get("question") or not answer or not isinstance(pins,list) or not pins: fail("invalid competency query")
         if any(pin not in ids for pin in pins) or not set(pins).intersection(answer.get("sources", [])): fail("CQ answer lacks matching source evidence")
-    if schema != "bhgman-research-atlas/1":
+    if version > 1:
         check_agent_os_definition(atlas, nodes, cqs.get("bhgman:cq:agent-os-definition"), paths)
-    if schema in {"bhgman-research-atlas/3", "bhgman-research-atlas/4"}:
+    if version >= 3:
         check_core_engineering(atlas, nodes, cqs.get("bhgman:cq:core-engineering-research"), paths)
         if not atlas_only:
             query = cqs["bhgman:cq:core-engineering-research"]
             verify_research_home(nodes[query["answer_uid"]], flow_repo or root.parent / "THE_GREAT_FLOW", module_repo)
     elif any(node["type"] == "ResearchModule" for node in nodes.values()):
         fail("research home requires atlas schema 3")
-    if schema == "bhgman-research-atlas/4":
+    if version >= 4:
         home = harness_home(nodes, atlas["edges"], cqs.get(HARNESS_CQ))
         if not atlas_only:
             repo, head = verify_research_home(home, flow_repo or root.parent / "THE_GREAT_FLOW", harness_repo)
             for key, path in home["tool_catalog"].items():
-                version = home["development_revision"] if key == "development_query" else head
-                if not git_blob(repo, version, path):
+                revision = home["development_revision"] if key == "development_query" else head
+                if not git_blob(repo, revision, path):
                     fail("empty harness catalog resource: " + path)
+    if version >= 5:
+        check_readings(atlas, nodes, cqs, paths)
+        check_origins(root, atlas, None if atlas_only else flow_repo or root.parent / "THE_GREAT_FLOW")
+    elif any(node["type"] in {"Reading", "Designation"} for node in nodes.values()):
+        fail("readings and designations require atlas schema 5")
 
 def self_test(**options):
     good = json.loads(ATLAS.read_text(encoding="utf-8")); validate(ROOT, good, **options)
@@ -270,10 +410,63 @@ def self_test(**options):
     next(q for q in wrong_harness["competency_queries"] if q["uid"] == HARNESS_CQ)["answer_uid"] = "bhgman:research:agent-os"
     missing_link = copy.deepcopy(good)
     missing_link["edges"] = [e for e in missing_link["edges"] if e["uid"] != "bhgman:edge:harness-dedicated-research"]
-    for bad in (forged, endpoint, escaped, missing_basis, wrong_source, promoted, broken_home, mistaken_source, wrong_harness, missing_link):
+    def changed(uid, **fields):
+        bad = copy.deepcopy(good)
+        next(x for x in bad["nodes"] + bad["edges"] if x["uid"] == uid).update(fields)
+        return bad
+    form, king_reading = "bhgman:reading:form-change-20261201", "bhgman:reading:agent-king-apex-20261201"
+    canonized = changed(form, authority="USER_PRIMARY")
+    unlabelled = changed(form, reading_status="SOURCE_OPEN_AXIS")
+    invented = changed(form, evidence=[{"source": "source:history:faith-poem", "quote": "__not_in_poem__", "role": "law"}])
+    misattributed = changed(form, evidence=[{"source": "source:user:oxygen-question", "quote": "transform 형상변환 해야 한다는것.", "role": "law"}])
+    unrequested = copy.deepcopy(good)
+    del next(n for n in unrequested["nodes"] if n["uid"] == form)["requested_by"]
+    reversed_reading = changed("bhgman:edge:form-change-interprets-breakthrough",
+                               source="bhgman:topic:oxygenless-stratosphere-breakthrough", target=form)
+    asserted_edge = changed("bhgman:edge:form-change-interprets-breakthrough", authority="SOURCE_DOCUMENT")
+    dropped_source_reading = copy.deepcopy(good)
+    dropped_source_reading["edges"] = [e for e in dropped_source_reading["edges"]
+                                       if e["uid"] != "bhgman:edge:self-grounded-interprets-breakthrough"]
+    reworded = changed("bhgman:designation:agent-king", label="agent emperor")
+    settled = changed(king_reading, reading_status="AI_READING_NOT_CANON")
+    old_schema = copy.deepcopy(good); old_schema["schema"] = "bhgman-research-atlas/4"
+    commentary = changed(form, evidence=[{"source": "source:history:faith-poem", "quote": "외부 정전 산소 없이도 self-grounded", "role": "law"}])
+    def without(uid):
+        bad = copy.deepcopy(good); bad["edges"] = [e for e in bad["edges"] if e["uid"] != uid]; return bad
+    orphan_topic = without("bhgman:edge:persona-reading-oxygenless-breakthrough")
+    no_premise = without("bhgman:edge:agent-king-apex-builds-on-form-change")
+    unlimited = copy.deepcopy(good)
+    apex = next(n for n in unlimited["nodes"] if n["uid"] == king_reading)
+    apex["evidence"] = [item for item in apex["evidence"] if item["role"] != "limit"]
+    for bad in (forged, endpoint, escaped, missing_basis, wrong_source, promoted, broken_home, mistaken_source, wrong_harness, missing_link,
+                canonized, unlabelled, invented, misattributed, unrequested, reversed_reading, asserted_edge,
+                dropped_source_reading, reworded, settled, old_schema, commentary, orphan_topic, no_premise, unlimited):
         try: validate(ROOT, bad, **options)
         except ValueError: continue
         fail("counterexample unexpectedly passed")
+    for field in ("original_repository", "original_path", "original_revision"):
+        bad = copy.deepcopy(good)
+        pin = next(x for x in bad["source_artifacts"] if x["uid"] == "source:history:faith-poem")
+        pin[field] = "0" * 40 if field == "original_revision" else pin[field] + "x"
+        try: validate(ROOT, bad, **options)
+        except ValueError: continue
+        if field != "original_revision" or (ROOT / ".git").exists(): fail("unverified source pin accepted: " + field)
+    reading = next(n for n in good["nodes"] if n["uid"] == form)
+    question = good["open_questions"][-1]
+    revised = copy.deepcopy(good)
+    revised["nodes"] = [n for n in revised["nodes"] if n["uid"] != "bhgman:designation:agent-king"] + [
+        {**next(n for n in good["nodes"] if n["uid"] == "bhgman:designation:agent-king"), "uid": "bhgman:designation:agent-king-2"}]
+    revised["retired"] = [{"uid": "bhgman:designation:agent-king", "reason": "self-test", "replaced_by": "bhgman:designation:agent-king-2"}]
+    check_against_base(good, good); check_against_base(good, revised)
+    removed = copy.deepcopy(good); removed["open_questions"] = removed["open_questions"][:-1]
+    renamed = copy.deepcopy(good); renamed["open_questions"][-1]["uid"] += "-renamed"
+    for bad in (changed(form, text=reading["text"] + " 따라서 정전이다."), changed(form, label="정설"),
+                changed(form, evidence=reading["evidence"][:1]), changed(form, sources=reading["sources"][:1]), removed, renamed,
+                {**good, "open_questions": good["open_questions"][:-1] + [{**question, "question": "다른 질문?"}]},
+                {**removed, "retired": [{"uid": question["uid"], "reason": ""}]}):
+        try: check_against_base(good, bad)
+        except ValueError: continue
+        fail("silent change to a committed record accepted")
     if not options.get("atlas_only"):
         for field, incorrect in (
             ("module_uid", "research:module:00000000-0000-0000-0000-000000000000"),
@@ -293,6 +486,7 @@ def main():
     parser.add_argument("--module-repo", type=Path, help="agent OS research checkout (default: active registry path)")
     parser.add_argument("--harness-repo", type=Path, help="harness research checkout (default: active registry path)")
     parser.add_argument("--atlas-only", action="store_true", help="only check local atlas structure and sources")
+    parser.add_argument("--base", default="HEAD", help="committed atlas whose records must persist (default: HEAD)")
     args = parser.parse_args()
     if args.atlas_only and (args.flow_repo or args.module_repo or args.harness_repo):
         parser.error("--atlas-only conflicts with external verification options")
@@ -302,8 +496,12 @@ def main():
         self_test(**options)
     else:
         validate(ROOT, atlas, **options)
-    home_state = "VERIFIED_GIT_BYTES" if not args.atlas_only and atlas["schema"] in {"bhgman-research-atlas/3", "bhgman-research-atlas/4"} else "NOT_CHECKED"
-    print(f"research-atlas check: PASS (research_home={home_state})")
+    home_state = "VERIFIED_GIT_BYTES" if not args.atlas_only and SCHEMAS.get(atlas["schema"], 0) >= 3 else "NOT_CHECKED"
+    base = committed_atlas(ROOT, args.base)
+    if base is not None: check_against_base(base, atlas)
+    origin_state = "VERIFIED_GIT_BYTES" if (ROOT / ".git").exists() else "NOT_CHECKED"
+    print(f"research-atlas check: PASS (research_home={home_state}, source_pins={origin_state}, "
+          f"base={args.base if base is not None else 'NOT_CHECKED'})")
 if __name__ == "__main__":
     try: main()
     except (OSError,ValueError,KeyError,TypeError,json.JSONDecodeError) as exc:

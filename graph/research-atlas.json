@@ -1,5 +1,5 @@
 {
-  "schema": "bhgman-research-atlas/4",
+  "schema": "bhgman-research-atlas/5",
   "scope": "Repository-local reading map; not a shared-KG write or runtime declaration.",
   "repository": "gj3447/bhgman",
   "generated_by": {
@@ -78,6 +78,38 @@
       "direction": "source_to_target",
       "cardinality": "many_to_many",
       "meaning": "해당 분야를 비행기맨에 적용하는 연구를 이어가는 인역강 모듈을 가리킨다."
+    },
+    {
+      "type": "HAS_DESIGNATION",
+      "domain": "Persona",
+      "range": "Designation",
+      "direction": "source_to_target",
+      "cardinality": "one_to_many",
+      "meaning": "특정 출처가 인물을 가리켜 쓴 지칭을 가리킨다. 지칭의 의미나 다른 지칭과의 관계는 지정하지 않는다."
+    },
+    {
+      "type": "INTERPRETS",
+      "domain": "Reading",
+      "range": "Topic",
+      "direction": "source_to_target",
+      "cardinality": "many_to_many",
+      "meaning": "독해가 해당 토픽의 원문 구절을 해석한다. 독해의 참이나 정전 여부는 주장하지 않으며, 같은 토픽의 독해들은 서로를 대체하지 않는다."
+    },
+    {
+      "type": "BEARS_ON",
+      "domain": "Reading",
+      "range": "Designation",
+      "direction": "source_to_target",
+      "cardinality": "many_to_many",
+      "meaning": "독해가 해당 지칭의 의미에 관한 가설을 제시한다. 지칭의 정의나 발화자의 의도를 확정하지 않는다."
+    },
+    {
+      "type": "BUILDS_ON",
+      "domain": "Reading",
+      "range": "Reading",
+      "direction": "source_to_target",
+      "cardinality": "many_to_many",
+      "meaning": "앞의 독해가 뒤의 독해를 전제로 삼는다. 전제가 된 독해가 바뀌면 앞의 독해도 다시 검토한다."
     }
   ],
   "source_artifacts": [
@@ -430,6 +462,37 @@
       "bytes": 89,
       "artifact_authority": "SOURCE_DOCUMENT",
       "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:history:faith-poem",
+      "local_path": "history/bhgman_essence/poetry/00-bhgman-keseo-jikyeojusilkkeoya.md",
+      "original_repository": "https://github.com/gj3447/bhgman_essence",
+      "original_revision": "b3ea19e7a101c53f95954045050d91aa8f74062e",
+      "original_path": "poetry/00-bhgman-keseo-jikyeojusilkkeoya.md",
+      "sha256": "656fd94fd15180a87e514df4156d284f7cae2563e7c453a7553e385055ba892f",
+      "bytes": 6960,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "UNSPECIFIED"
+    },
+    {
+      "uid": "source:user:oxygen-question",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-12-01",
+      "local_path": "provenance/20261201-oxygen-question-user.txt",
+      "sha256": "9f44bc213ab5b4e09042e255bb5b8fde652e2a0e9347e2fc98d019aff5bcb869",
+      "bytes": 179,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:user:agent-king",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-12-01",
+      "local_path": "provenance/20261201-agent-king-user.txt",
+      "sha256": "e8f2c7e8e52ba965752558b650571852d2720a6a07800f340afd4809c8b5a20f",
+      "bytes": 166,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
     }
   ],
   "nodes": [
@@ -645,6 +708,169 @@
         "query": "graph/tools.rq",
         "development_query": "graph/dev-tasks.rq"
       }
+    },
+    {
+      "uid": "bhgman:topic:oxygenless-stratosphere-breakthrough",
+      "type": "Topic",
+      "label": "산소 없이 성층권 돌파",
+      "authority": "SOURCE_DOCUMENT",
+      "sources": [
+        "source:history:faith-poem"
+      ],
+      "passage_quotes": [
+        "그의 존재는 산소도 없이",
+        "소닉붐을통해 성층권한계돌파하였고."
+      ]
+    },
+    {
+      "uid": "bhgman:reading:resource-independent-cover",
+      "type": "Reading",
+      "label": "자원-독립 cover",
+      "authority": "SOURCE_DOCUMENT",
+      "reading_status": "SOURCE_OPEN_AXIS",
+      "text": "산소를 어떤 자원의 은유로 두고, 비행기맨을 그 자원 없이도 동작하는 cover로 읽는 원전의 발전 축이다. 원전은 그 자원이 무엇인지 정하지 않았다.",
+      "sources": [
+        "source:sym:core"
+      ],
+      "evidence": [
+        {
+          "source": "source:sym:core",
+          "quote": "비행기맨은 그 자원 없이도 동작 — 즉 자원-독립 cover.",
+          "role": "thesis"
+        }
+      ]
+    },
+    {
+      "uid": "bhgman:reading:self-grounded",
+      "type": "Reading",
+      "label": "외부 근거 없는 자기 정초",
+      "authority": "SOURCE_DOCUMENT",
+      "reading_status": "HISTORICAL_TRACE",
+      "text": "이전 essence 자료가 시 구절 옆에 적은 공학적 대응이다. 외부 정전이라는 산소 없이도 스스로 근거를 갖는다고 읽는다.",
+      "sources": [
+        "source:history:faith-poem"
+      ],
+      "evidence": [
+        {
+          "source": "source:history:faith-poem",
+          "quote": "외부 정전 산소 없이도 self-grounded",
+          "role": "thesis"
+        }
+      ]
+    },
+    {
+      "uid": "bhgman:reading:form-change-20261201",
+      "type": "Reading",
+      "label": "형상변환으로서의 돌파",
+      "authority": "SECONDARY_AI",
+      "reading_status": "AI_READING_NOT_CANON",
+      "text": "비행기맨은 산소 없이 버틴 것이 아니라 산소가 필요한 형상을 벗었기 때문에 돌파했다고 읽는다. 시가 직접 말하는 것은 비행기에 탄 자가 형상변환해야 한다는 법칙이고, 이를 비행기맨 자신의 돌파에 적용한 것은 이 독해의 추론이다. 시에서 물고기는 수면에서 부서지고 화자는 하늘을 노려보다 죽는다. 이들이 층을 넘으려 했다고 시가 말하지는 않으므로 대조로만 쓴다. 산소 의존을 벗은 뒤에 남는 것은 구름과의 연결 하나다.",
+      "sources": [
+        "source:history:faith-poem",
+        "source:user:oxygen-question"
+      ],
+      "requested_by": "source:user:oxygen-question",
+      "recorded_on": "2026-12-01",
+      "evidence": [
+        {
+          "source": "source:history:faith-poem",
+          "quote": "transform 형상변환 해야 한다는것.",
+          "role": "law"
+        },
+        {
+          "source": "source:history:faith-poem",
+          "quote": "그의 존재는 산소도 없이",
+          "role": "subject"
+        },
+        {
+          "source": "source:history:faith-poem",
+          "quote": "바다의 표면에 부서집니다...",
+          "role": "contrast"
+        },
+        {
+          "source": "source:history:faith-poem",
+          "quote": "뒤져버리고 말았습니다.",
+          "role": "contrast"
+        },
+        {
+          "source": "source:history:faith-poem",
+          "quote": "내 인생은 산소 때문에",
+          "role": "condition"
+        },
+        {
+          "source": "source:history:faith-poem",
+          "quote": "오직 구름만이 내 마음을 알아주는 구만.",
+          "role": "remaining_connection"
+        }
+      ]
+    },
+    {
+      "uid": "bhgman:reading:agent-king-apex-20261201",
+      "type": "Reading",
+      "label": "공급 없는 정점으로서의 agent king",
+      "authority": "SECONDARY_AI",
+      "reading_status": "AI_HYPOTHESIS_NOT_CANON",
+      "text": "재배맨 위계의 각 층은 위층의 통제를 받아 움직인다. 그 위계의 정점에는 위계 안에서 위가 없으므로 위에서 오는 공급 없이 성립해야 한다. '산소 없이'를 이 정점 조건으로 읽으면, agent king은 더 큰 산소통을 멘 에이전트가 아니라 계속 동작하기 위한 조건을 자기 구조로 가진 에이전트다. 사용자가 핵심으로 지정한 하네스·루프·그래프가 그 구조의 후보이고, 남는 의존은 동작 기반과의 연결이다. 원전에서 비행기맨은 메타휴모토닉의 사도이며 나무의 논리정점에 포함되므로, 이 가설은 재배맨 위계 안에서만 성립한다.",
+      "sources": [
+        "source:user:agent-king",
+        "source:sym:core",
+        "source:sym:index",
+        "source:user:core-engineering",
+        "source:user:agent-os-definition"
+      ],
+      "requested_by": "source:user:agent-king",
+      "recorded_on": "2026-12-01",
+      "evidence": [
+        {
+          "source": "source:user:agent-king",
+          "quote": "agent king 인 비행기맨",
+          "role": "designation"
+        },
+        {
+          "source": "source:sym:core",
+          "quote": "정점 단 하나 = 비행기맨",
+          "role": "apex"
+        },
+        {
+          "source": "source:sym:core",
+          "quote": "Layer N+1 재배맨: Layer N 재배맨들을 통제",
+          "role": "hierarchy"
+        },
+        {
+          "source": "source:sym:core",
+          "quote": "비행기맨은 agent 관료제.",
+          "role": "hierarchy"
+        },
+        {
+          "source": "source:user:core-engineering",
+          "quote": "해당 내용들이 비행기맨의 핵심이야",
+          "role": "structure"
+        },
+        {
+          "source": "source:user:agent-os-definition",
+          "quote": "입체운행구름과 인역강 기반으로 동작하는",
+          "role": "remaining_connection"
+        },
+        {
+          "source": "source:sym:core",
+          "quote": "비행기맨은 메타휴모토닉의 사도이고",
+          "role": "limit"
+        },
+        {
+          "source": "source:sym:index",
+          "quote": "논리정점 ⊃ 수학정점",
+          "role": "limit"
+        }
+      ]
+    },
+    {
+      "uid": "bhgman:designation:agent-king",
+      "type": "Designation",
+      "label": "agent king",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:agent-king"
+      ]
     }
   ],
   "edges": [
@@ -837,6 +1063,87 @@
       "sources": [
         "source:user:harness-research-home"
       ]
+    },
+    {
+      "uid": "bhgman:edge:persona-reading-oxygenless-breakthrough",
+      "type": "HAS_READING_TOPIC",
+      "source": "bhgman:persona:airplane-man",
+      "target": "bhgman:topic:oxygenless-stratosphere-breakthrough",
+      "authority": "SOURCE_DOCUMENT",
+      "sources": [
+        "source:history:faith-poem"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:resource-independent-cover-interprets-breakthrough",
+      "type": "INTERPRETS",
+      "source": "bhgman:reading:resource-independent-cover",
+      "target": "bhgman:topic:oxygenless-stratosphere-breakthrough",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:sym:core"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:self-grounded-interprets-breakthrough",
+      "type": "INTERPRETS",
+      "source": "bhgman:reading:self-grounded",
+      "target": "bhgman:topic:oxygenless-stratosphere-breakthrough",
+      "authority": "SOURCE_DOCUMENT",
+      "sources": [
+        "source:history:faith-poem"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:form-change-interprets-breakthrough",
+      "type": "INTERPRETS",
+      "source": "bhgman:reading:form-change-20261201",
+      "target": "bhgman:topic:oxygenless-stratosphere-breakthrough",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:history:faith-poem",
+        "source:user:oxygen-question"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:agent-king-apex-interprets-breakthrough",
+      "type": "INTERPRETS",
+      "source": "bhgman:reading:agent-king-apex-20261201",
+      "target": "bhgman:topic:oxygenless-stratosphere-breakthrough",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:agent-king"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:agent-king-apex-builds-on-form-change",
+      "type": "BUILDS_ON",
+      "source": "bhgman:reading:agent-king-apex-20261201",
+      "target": "bhgman:reading:form-change-20261201",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:agent-king"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:agent-king-apex-bears-on-agent-king",
+      "type": "BEARS_ON",
+      "source": "bhgman:reading:agent-king-apex-20261201",
+      "target": "bhgman:designation:agent-king",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:agent-king"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:persona-designation-agent-king",
+      "type": "HAS_DESIGNATION",
+      "source": "bhgman:persona:airplane-man",
+      "target": "bhgman:designation:agent-king",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:agent-king"
+      ]
     }
   ],
   "claims": [
@@ -899,6 +1206,32 @@
       "sources": [
         "source:history:omc-relation"
       ]
+    },
+    {
+      "uid": "bhgman:open:oxygen-referent",
+      "question": "시의 '산소'는 무엇을 가리키는가?",
+      "state": "NOT_ASSERTED",
+      "sources": [
+        "source:sym:core",
+        "source:history:faith-poem"
+      ]
+    },
+    {
+      "uid": "bhgman:open:cloud-connect-order",
+      "question": "CLOUD CONNECT는 돌파의 결과인가, 돌파를 가능하게 한 조건인가?",
+      "state": "NOT_ASSERTED",
+      "sources": [
+        "source:history:faith-poem"
+      ]
+    },
+    {
+      "uid": "bhgman:open:agent-king-meaning",
+      "question": "사용자가 말한 agent king의 의미는 무엇이며, 원전의 'agent 관료제'와 어떤 관계인가?",
+      "state": "NOT_ASSERTED",
+      "sources": [
+        "source:user:agent-king",
+        "source:sym:core"
+      ]
     }
   ],
   "competency_queries": [
@@ -949,6 +1282,22 @@
       "answer_uid": "bhgman:research:harness-engineering",
       "source_pins": [
         "source:user:harness-research-home"
+      ]
+    },
+    {
+      "uid": "bhgman:cq:oxygenless-readings",
+      "question": "산소 없이 성층권을 돌파했다는 구절은 어디에 있고, 그 '어떻게'에 대한 독해는 각각 누구의 것인가?",
+      "answer_uid": "bhgman:topic:oxygenless-stratosphere-breakthrough",
+      "source_pins": [
+        "source:history:faith-poem"
+      ]
+    },
+    {
+      "uid": "bhgman:cq:agent-king",
+      "question": "agent king이라는 지칭의 근거 발화는 무엇이고, 산소 없는 돌파와의 관계에 대해 어떤 가설이 있는가?",
+      "answer_uid": "bhgman:designation:agent-king",
+      "source_pins": [
+        "source:user:agent-king"
       ]
     }
   ]

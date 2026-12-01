@@ -85,6 +85,15 @@ python3 scripts/dev.py chu research:work:bhgman-agent-os-core-20261129:HOW_TO
 
 본체에서 `python3 scripts/check_atlas.py --self-test`를 실행하면 인역강의 커밋된 레지스트리에서 주제·역할의 활성 모듈을 찾고, 아틀라스에 고정한 등록 당시 판과 현재 등록 판의 `RESEARCH_MODULE.json` 바이트를 각각 검사한다. 두 판의 모듈 UID와 역할도 대조한다. 체크아웃을 옮긴 경우 `--flow-repo 경로`와 `--module-repo 경로`를 지정할 수 있다. 본체만 가진 환경에서는 `--atlas-only`로 로컬 출처와 구조를 검사하며 외부 연구 홈은 `NOT_CHECKED`로 표시한다.
 
+기본 검사는 세 가지 대조를 함께 수행하고 결과 줄에 각각의 상태를 적는다.
+
+- `source_pins`: Git 원전 핀이 알려진 저장소를 가리키는지, 로컬 사본 경로와 맞는지, 그 판본의 실제 바이트와 해시가 같은지 본다.
+- `base`: 커밋된 아틀라스(`--base`, 기본 `HEAD`)에 있던 레코드가 UID·문장·근거·출처를 그대로 유지하는지 본다.
+- 독해나 질문을 고칠 때는 기존 레코드를 고쳐 쓰지 않는다. 새 UID로 추가하고, 없앨 레코드는 `retired`에 `uid`·`reason`(필요하면 `replaced_by`)을 적는다.
+
+Git 이력이 없는 사본에서는 두 대조가 `NOT_CHECKED`로 표시된다. `base` 대조는 이미 커밋된 변경을 되돌아보지 않으므로, 검토할 때는 병합 대상 판본을 `--base`로 준다.
+문장이 근거 인용의 뜻을 넘어서는지는 이 검사가 판정하지 않는다.
+
 <a id="chu-usl-hswm-resume"></a>
 
 ### CHU의 판단을 USL로 넘겨 HSWM 규칙과 함께 읽기
@@ -125,6 +134,55 @@ USL 출력의 `source.digest`는 입력 그래프를, `receipt.resultDigest`는 
 중복 건너뛰기 관측을 쓸 수 있다. 새 입력이 올지 모르는 실시간 작업에는 도착·대기 조건을 따로 확인한다.
 입체운행구름에 맡긴 작업의 실행 결과는 해당 실행 ID에서 확인한다. HSWM native 실행과 지속 학습은
 승인된 실행 경로의 결과와 다음 사용에서 확인한다. [공통 HSWM 규약](../skills/bhgman/references/hswm-contract.md)
+
+## 산소 없이 성층권을 돌파했다는 구절
+
+원작 시는 비행기맨이 “산소도 없이” 성층권 한계를 돌파했다고 말하고, 어떻게 그랬는지는 설명하지 않는다. [시 원문](../history/bhgman_essence/poetry/00-bhgman-keseo-jikyeojusilkkeoya.md)
+그래프는 이 구절을 토픽 하나로 두고, ‘어떻게’에 대한 독해를 저자별로 따로 기록한다. 독해끼리는 서로를 대체하지 않는다.
+
+| 독해 | 누구의 것인가 | 상태 |
+|---|---|---|
+| 자원-독립 cover: 산소를 어떤 자원의 은유로 보고, 그 자원 없이도 동작한다고 읽는다 | SYMPOSIUM 원전의 발전 축 | `SOURCE_OPEN_AXIS` |
+| 외부 근거 없는 자기 정초 | 이전 essence 자료가 시 옆에 적은 대응 | `HISTORICAL_TRACE` |
+| 형상변환으로서의 돌파: 산소 없이 버틴 것이 아니라 산소가 필요한 형상을 벗었다 | AI, 2026-12-01 | `AI_READING_NOT_CANON` |
+| 공급 없는 정점으로서의 agent king | AI, 2026-12-01 | `AI_HYPOTHESIS_NOT_CANON` |
+
+아래 질의는 구절과 각 독해의 저자·상태·근거 인용을 함께 돌려준다.
+
+```sh
+jq '
+  INDEX(.nodes[]; .uid) as $nodes
+  | (.competency_queries[] | select(.uid == "bhgman:cq:oxygenless-readings").answer_uid) as $topic
+  | {passage: $nodes[$topic].passage_quotes,
+     readings: [.edges[] | select(.type == "INTERPRETS" and .target == $topic) | $nodes[.source]
+                | {label, authority, reading_status, text, evidence: [.evidence[] | {role, quote}]}]}
+' graph/research-atlas.json
+```
+
+이전 essence 저장소는 이 시의 권위 있는 해석을 원작자의 발화로 한정했다. 두 AI 독해는 사용자가 생각해 보라고 요청한 발화를 `requested_by`로 가리키며 정전이 아니다. [질문과 요청 원문](../provenance/20261201-oxygen-question-user.txt)
+
+사용자는 비행기맨을 **agent king**이라고 불렀고, 이 구절과 어떤 상관인지 생각해 보자고 했다. [발화 원문](../provenance/20261201-agent-king-user.txt)
+그래프는 그 말을 인물의 지칭으로만 기록하고 뜻을 정하지 않는다. AI 가설은 `BEARS_ON`으로 지칭에, `BUILDS_ON`으로 형상변환 독해에 연결된다.
+
+```sh
+jq '
+  INDEX(.nodes[]; .uid) as $nodes
+  | INDEX(.source_artifacts[]; .uid) as $sources
+  | (.competency_queries[] | select(.uid == "bhgman:cq:agent-king").answer_uid) as $king
+  | {designation: $nodes[$king].label,
+     user_message: [$nodes[$king].sources[] | $sources[.].local_path],
+     hypotheses: [.edges[] as $edge | select($edge.type == "BEARS_ON" and $edge.target == $king)
+                  | $nodes[$edge.source] as $reading
+                  | {label: $reading.label, reading_status: $reading.reading_status, text: $reading.text,
+                     builds_on: [.edges[] | select(.type == "BUILDS_ON" and .source == $reading.uid) | $nodes[.target].label]}]}
+' graph/research-atlas.json
+```
+
+가설의 요지는 다음과 같다. 재배맨 위계의 각 층은 위층의 통제를 받아 움직이는데, 그 위계의 정점에는 위가 없으므로 위에서 오는 공급 없이 성립해야 한다.
+이렇게 읽으면 agent king은 더 큰 산소통을 멘 에이전트가 아니라, 계속 동작하기 위한 조건을 하네스·루프·그래프라는 자기 구조로 가진 에이전트다.
+이 가설은 재배맨 위계 안에서만 성립한다. 원전에서 비행기맨은 메타휴모토닉의 사도이고 나무(#7)의 논리정점에 포함되며, 가설은 이 두 인용을 `limit` 근거로 함께 보존한다.
+형상변환 독해도 시가 말한 것보다 한 걸음 더 나간다. 시의 법칙은 비행기에 탄 자를 향한 것이고, 물고기와 화자가 층을 넘으려 했다고 시가 말하지는 않는다.
+원전은 비행기맨을 ‘agent 관료제’라고도 부른다. 두 지칭의 관계와 agent king의 뜻은 사용자가 정할 열린 질문이다.
 
 ## 먼저 구분할 것
 
@@ -223,6 +281,8 @@ Longinus 원전은 공유 KG에 `sym:SourceDocument:bhgman-longinus-phase-source
 - 5위상과 7군단장의 일대일 대응
 - OMC의 최종 구성·사도 관계, 후보 hyperedge의 분류
 - Lean 파일·정리 수, 외부 표준 준수, 도구 런타임 결과의 현재성
+- 시의 ‘산소’가 가리키는 것, CLOUD CONNECT가 돌파의 결과인지 조건인지
+- agent king의 뜻과 원전의 ‘agent 관료제’와의 관계
 
 이 항목들은 원전 안에서도 열린 질문·후보·역사적 서술로 나타난다. 새 증거가 생기면
 원전의 소유 위치와 revision을 먼저 고정하고, 그 뒤 이 읽기 지도만 갱신한다.
@@ -230,7 +290,8 @@ Longinus 원전은 공유 KG에 `sym:SourceDocument:bhgman-longinus-phase-source
 ## 적용한 지식 토픽과 미등재 원문
 
 적용한 토픽은 인물 식별, 수직축 hyperedge, 5위상 문서 묶음, 7군단장 roster, n-ary
-계획, 조사·검증·참조 연결·자기참조, APT/TPA, 역사 essence, 사용자의 에이전트 OS 정의다.
+계획, 조사·검증·참조 연결·자기참조, APT/TPA, 역사 essence, 사용자의 에이전트 OS 정의,
+산소 없는 돌파 구절의 독해와 agent king 지칭이다.
 
 누락은 Eureka·Occam의 전용 phase 원전, 현재 Lean source bytes, 현재 `bhgman_tool`의
 구현 상태, OMC 상대측 원전이다. 이들은 이름이나 과거 링크만으로 보충하지 않는다.
