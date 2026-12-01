@@ -50,6 +50,9 @@ jq '
 ' graph/research-atlas.json
 ```
 
+이 정의를 구현하는 작업에는 [기술 헌법](../CONSTITUTION.md)이 적용된다. 그래프에서는 정의의 `GOVERNED_BY`가 헌법 노드를 가리키고, 그 노드의 `declaration_path`가 조문별 문제·구현·완료 기준 선언이다. [헌법 작성 요청 원문](../provenance/20261201-constitution-user.txt)
+`python3 scripts/constitution.py list`로 10조의 구현·평가 상태를, `show N`으로 한 조문의 전체 내용을, `next`로 남은 일을 조회한다.
+
 ### 개발 환경에서 하네스 도구 찾기
 
 하네스 분야의 두 번째 `STUDIED_IN` 관계는 하네스 전용 연구 홈으로 이어진다. 비행기맨 루트에서 아래 명령을 실행하면 인역강의 활성 모듈 UID와 Git 판본을 확인한 뒤, 그 판본의 RDF 그래프를 조회한다. 각 행에서 도구의 용도, 공식 문서, 고정 소스코드, 파일 복구 연구에서 사용했는지를 읽을 수 있다. [전용 연구 홈 개설 요청](../provenance/20261129-harness-home-user.txt)

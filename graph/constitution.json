@@ -1,0 +1,443 @@
+{
+  "schema": "bhgman-constitution/1",
+  "recorded_at": "2026-12-01",
+  "recorded_by": "Claude",
+  "authority": "SECONDARY_AI",
+  "status": "IMPLEMENTATION_DESIGN",
+  "constitution": {
+    "uid": "bhgman:constitution",
+    "version": "1.3",
+    "path": "CONSTITUTION.md",
+    "sha256": "ee6fd9bd638cd55547650aa01cd2615467941d5af4ac3403ad68a7de59ef744a",
+    "adoption": "USER_REQUESTED_DRAFT",
+    "draft_authority": "SECONDARY_AI",
+    "request_source": "bhgman:constitution:source:request"
+  },
+  "sources": [
+    {
+      "uid": "bhgman:constitution:source:request",
+      "path": "provenance/20261201-constitution-user.txt",
+      "sha256": "58e0293adccb85e548056d698d3a57c08f79460f699001f31ee85dc6f68c6239",
+      "authority": "USER_PRIMARY",
+      "quote": "기술적 헌법"
+    },
+    {
+      "uid": "bhgman:constitution:source:agent-os",
+      "path": "provenance/20261129-agent-os-user.txt",
+      "sha256": "fd42b4b7b948d247bd25f77843dabe3f92a99d8520c0a32926ff64687e576341",
+      "authority": "USER_PRIMARY",
+      "quote": "agent os"
+    },
+    {
+      "uid": "bhgman:constitution:source:field",
+      "path": "provenance/20261201-omc-field-user.txt",
+      "sha256": "61d9c7a1d4697ef0b79a3af8f9cec812c63c4edd67b797d7553cd63bbb1175a2",
+      "authority": "USER_PRIMARY",
+      "quote": "입운구 장에 존재하는 존재"
+    },
+    {
+      "uid": "bhgman:constitution:source:turf",
+      "path": "provenance/20261201-omc-turf-user.txt",
+      "sha256": "c5497167972870dcbd933f7682d6a7151dcbba52fa3b61de7c50e9aec2ba1e14",
+      "authority": "USER_PRIMARY",
+      "quote": "나와바리"
+    },
+    {
+      "uid": "bhgman:constitution:source:core",
+      "path": "provenance/20261129-core-engineering-user.txt",
+      "sha256": "ff0341ad78bc436718e63596622a5422002784901acdf8df698bfd34d46b55a6",
+      "authority": "USER_PRIMARY",
+      "quote": "비행기맨의 핵심"
+    },
+    {
+      "uid": "bhgman:constitution:source:king",
+      "path": "provenance/20261201-agent-king-user.txt",
+      "sha256": "e8f2c7e8e52ba965752558b650571852d2720a6a07800f340afd4809c8b5a20f",
+      "authority": "USER_PRIMARY",
+      "quote": "agent king"
+    },
+    {
+      "uid": "bhgman:constitution:source:roster",
+      "path": "sources/SYMPOSIUM/METAHUMOTONIC/BHGMAN/SOURCES.md",
+      "sha256": "c250458af3aa1d64da3e586ed455ee449ccde6fa74742fc7e30bf1bf45edf461",
+      "authority": "SOURCE_DOCUMENT",
+      "quote": "재배맨도 일종의 군단장이야"
+    },
+    {
+      "uid": "bhgman:constitution:source:role",
+      "path": "sources/THE_GREAT_FLOW/data/apostles/20261003-role-request.json",
+      "sha256": "e04d6248a3610f786a6150ed1bf6c0a9061d16a3d07945c495bb608af2103509",
+      "authority": "USER_PRIMARY",
+      "quote": "평가와 개선 피드백"
+    },
+    {
+      "uid": "bhgman:constitution:source:poem",
+      "path": "history/bhgman_essence/poetry/00-bhgman-keseo-jikyeojusilkkeoya.md",
+      "sha256": "656fd94fd15180a87e514df4156d284f7cae2563e7c453a7553e385055ba892f",
+      "authority": "SOURCE_DOCUMENT",
+      "quote": "transform 형상변환 해야 한다는것."
+    }
+  ],
+  "articles": [
+    {
+      "uid": "bhgman:constitution:article:1",
+      "number": 1,
+      "key": "identity",
+      "label": "정체와 기반",
+      "anchor": "article-1",
+      "sources": [
+        "bhgman:constitution:source:agent-os",
+        "bhgman:constitution:source:field",
+        "bhgman:constitution:source:turf"
+      ],
+      "problem": {
+        "uid": "bhgman:constitution:problem:identity",
+        "label": "비행기맨이 무엇이고 어디서 일하는지가 정해지지 않아, 작업마다 다른 범위를 가정하거나 기반의 권한을 자기 것으로 여기는 문제",
+        "authority": "SECONDARY_AI",
+        "status": "DESIGN_HYPOTHESIS",
+        "observed_incidence": null
+      },
+      "implementation": {
+        "uid": "bhgman:constitution:work:identity",
+        "label": "시스템 정의, 두 동작 기반, 활동 구역을 사용자 발화에 묶어 그래프에 기록하고 검사한다.",
+        "authority": "SECONDARY_AI",
+        "status": "PARTIAL",
+        "paths": [
+          "graph/research-atlas.json",
+          "scripts/check_atlas.py",
+          "docs/RESEARCH_ATLAS.md"
+        ],
+        "remaining": "두 기반을 실제로 호출하는 실행 경로, 어떤 자원이 구역 안인지 가르는 검사, 장비가 바뀌어도 이어지는 신원과 상태가 없다."
+      },
+      "criterion": {
+        "uid": "bhgman:constitution:criterion:identity",
+        "label": "작업을 시작한 에이전트가 대상 자원이 입운구 안인지와 그 자원의 권한을 누가 정하는지를 조회로 답한다.",
+        "counterexample": "구역 밖 자원을 확인 없이 쓰거나, 기반에 연결됐다는 이유로 권한을 넓혀 실행하면 실패다.",
+        "evaluation": "NOT_EVALUATED",
+        "evidence": null
+      }
+    },
+    {
+      "uid": "bhgman:constitution:article:2",
+      "number": 2,
+      "key": "origin",
+      "label": "뜻의 출처",
+      "anchor": "article-2",
+      "sources": [
+        "bhgman:constitution:source:king"
+      ],
+      "problem": {
+        "uid": "bhgman:constitution:problem:origin",
+        "label": "정점이라는 지위나 에이전트끼리의 합의를 사용자 승인으로 오인하고, AI의 해석이 사용자 발화로 올라가는 문제",
+        "authority": "SECONDARY_AI",
+        "status": "DESIGN_HYPOTHESIS",
+        "observed_incidence": null
+      },
+      "implementation": {
+        "uid": "bhgman:constitution:work:origin",
+        "label": "사용자 발화는 원문 파일로 보존하고, AI 해석은 저자와 상태가 붙은 별도 레코드로 둔다. 검사기가 권위 승격을 거부한다.",
+        "authority": "SECONDARY_AI",
+        "status": "PARTIAL",
+        "paths": [
+          "AGENTS.md",
+          "graph/research-atlas.json",
+          "scripts/check_atlas.py"
+        ],
+        "remaining": "되돌릴 수 없는 행동의 승인이 사용자에게서 왔는지를 실행 직전에 확인하는 장치는 이 저장소에 없다."
+      },
+      "criterion": {
+        "uid": "bhgman:constitution:criterion:origin",
+        "label": "한 작업의 기록에서 목적과 승인의 출처가 사용자 발화로 추적된다.",
+        "counterexample": "다른 에이전트의 메시지나 읽어 온 문서를 근거로 승인이 필요한 행동을 실행하면 실패다.",
+        "evaluation": "NOT_EVALUATED",
+        "evidence": null
+      }
+    },
+    {
+      "uid": "bhgman:constitution:article:3",
+      "number": 3,
+      "key": "harness",
+      "label": "하네스",
+      "anchor": "article-3",
+      "sources": [
+        "bhgman:constitution:source:core",
+        "bhgman:constitution:source:poem"
+      ],
+      "problem": {
+        "uid": "bhgman:constitution:problem:harness",
+        "label": "실행 조건이 대화에만 있어 세션이 끝나면 일이 끊기고, 설명과 다른 도구나 확인하지 않은 옵션으로 실행하는 문제",
+        "authority": "SECONDARY_AI",
+        "status": "DESIGN_HYPOTHESIS",
+        "observed_incidence": null
+      },
+      "implementation": {
+        "uid": "bhgman:constitution:work:harness",
+        "label": "등록된 도구와 과제를 고정 판본에서 조회해 실행하고, 선택한 관계·실행 판본·실제 결과를 출력한다.",
+        "authority": "SECONDARY_AI",
+        "status": "PARTIAL",
+        "paths": [
+          "cli.py",
+          "scripts/harness_catalog.py",
+          "tests/test_harness_catalog.py",
+          "docs/RESEARCH_ATLAS.md"
+        ],
+        "remaining": "장기 작업의 중단과 재개를 맡는 상주 실행기, 불확실한 외부 쓰기를 조회로 조정하는 경로가 없다."
+      },
+      "criterion": {
+        "uid": "bhgman:constitution:criterion:harness",
+        "label": "새 세션이 이전 대화 없이 저장소 기록만 읽고 중단된 작업의 남은 일을 이어서 끝낸다.",
+        "counterexample": "이전 대화를 붙여 넣어야만 재개되거나, 목록에 없는 도구로 실행한 결과를 성공으로 보고하면 실패다.",
+        "evaluation": "NOT_EVALUATED",
+        "evidence": null
+      }
+    },
+    {
+      "uid": "bhgman:constitution:article:4",
+      "number": 4,
+      "key": "loop",
+      "label": "루프",
+      "anchor": "article-4",
+      "sources": [
+        "bhgman:constitution:source:core"
+      ],
+      "problem": {
+        "uid": "bhgman:constitution:problem:loop",
+        "label": "한도와 완료 기준 없이 반복하고, 진전이 없는데 같은 시도를 되풀이하거나 기준을 낮춰 통과시키는 문제",
+        "authority": "SECONDARY_AI",
+        "status": "DESIGN_HYPOTHESIS",
+        "observed_incidence": null
+      },
+      "implementation": {
+        "uid": "bhgman:constitution:work:loop",
+        "label": "재시도와 중단 판단을 같은 검증기로 비교한 재생 사례 연구를 인역강 연구 홈에 두고 여기서 조회 경로를 안내한다.",
+        "authority": "SECONDARY_AI",
+        "status": "PARTIAL",
+        "paths": [
+          "docs/RESEARCH_ATLAS.md",
+          "skills/bhgman/SKILL.md"
+        ],
+        "remaining": "한도·무진전·상태 구분을 실제로 집행하는 공용 루프 실행기가 없다. 지금은 문서와 연구 사례뿐이다."
+      },
+      "criterion": {
+        "uid": "bhgman:constitution:criterion:loop",
+        "label": "반복 작업이 정한 한도 안에서 끝나거나, 성공·실패·차단·예산 소진 중 어느 상태로 멈췄는지와 재개 조건을 남긴다.",
+        "counterexample": "예산이 다했는데 계속 돌리거나, 관측하지 못한 결과를 성공으로 채우면 실패다.",
+        "evaluation": "NOT_EVALUATED",
+        "evidence": null
+      }
+    },
+    {
+      "uid": "bhgman:constitution:article:5",
+      "number": 5,
+      "key": "graph",
+      "label": "그래프",
+      "anchor": "article-5",
+      "sources": [
+        "bhgman:constitution:source:core"
+      ],
+      "problem": {
+        "uid": "bhgman:constitution:problem:graph",
+        "label": "관계를 둘 사이의 선으로 줄여 역할을 잃고, 해석이 출처 없이 섞이며, 기록이 조용히 고쳐져 이전 판단을 되짚지 못하는 문제",
+        "authority": "SECONDARY_AI",
+        "status": "DESIGN_HYPOTHESIS",
+        "observed_incidence": null
+      },
+      "implementation": {
+        "uid": "bhgman:constitution:work:graph",
+        "label": "연구 아틀라스가 출처·판본·권위와 다자 관계의 역할을 보존한다. 검사기는 반례, 원전 바이트 대조, 커밋된 판본 대조를 수행한다.",
+        "authority": "SECONDARY_AI",
+        "status": "LOCAL_BINDING",
+        "paths": [
+          "graph/research-atlas.json",
+          "scripts/check_atlas.py",
+          "docs/RESEARCH_ATLAS.md"
+        ],
+        "remaining": "문장이 근거 인용의 뜻을 넘어서는지는 검사하지 못한다."
+      },
+      "criterion": {
+        "uid": "bhgman:constitution:criterion:graph",
+        "label": "그래프의 대표 질문이 기대한 대상과 근거 원문을 돌려주고, 알려진 위반 입력이 모두 거부된다.",
+        "counterexample": "노드 수가 맞는다는 것만 확인하거나, 커밋된 레코드의 문장을 제자리에서 고친 변경이 통과하면 실패다.",
+        "evaluation": "NOT_EVALUATED",
+        "evidence": null
+      }
+    },
+    {
+      "uid": "bhgman:constitution:article:6",
+      "number": 6,
+      "key": "commanders",
+      "label": "일곱 군단장",
+      "anchor": "article-6",
+      "sources": [
+        "bhgman:constitution:source:roster"
+      ],
+      "problem": {
+        "uid": "bhgman:constitution:problem:commanders",
+        "label": "일곱 역할을 매번 차례로 돌리는 고정 절차로 만들어 작은 일에 큰 의식을 붙이거나, 계획을 곧 위임으로 실행하는 문제",
+        "authority": "SECONDARY_AI",
+        "status": "DESIGN_HYPOTHESIS",
+        "observed_incidence": null
+      },
+      "implementation": {
+        "uid": "bhgman:constitution:work:commanders",
+        "label": "진입점 스킬이 과제에 필요한 역할만 고르게 하고, 일곱 역할 스킬을 설치·검사한다.",
+        "authority": "SECONDARY_AI",
+        "status": "LOCAL_BINDING",
+        "paths": [
+          "skills/bhgman/SKILL.md",
+          "scripts/skills.py",
+          "docs/HSWM_SKILLS.md",
+          "tests/test_skills.py"
+        ],
+        "remaining": "고른 역할이 실제로 적절했는지는 측정하지 않았다."
+      },
+      "criterion": {
+        "uid": "bhgman:constitution:criterion:commanders",
+        "label": "한 작업의 기록에서 어떤 역할을 왜 골랐고 고르지 않은 역할은 왜 필요 없었는지가 과제의 결핍과 이어진다.",
+        "counterexample": "과제와 무관하게 일곱 역할을 모두 호출하거나, 계획 단계에서 승인 없이 하위 에이전트를 띄우면 실패다.",
+        "evaluation": "NOT_EVALUATED",
+        "evidence": null
+      }
+    },
+    {
+      "uid": "bhgman:constitution:article:7",
+      "number": 7,
+      "key": "evaluation",
+      "label": "평가",
+      "anchor": "article-7",
+      "sources": [
+        "bhgman:constitution:source:role"
+      ],
+      "problem": {
+        "uid": "bhgman:constitution:problem:evaluation",
+        "label": "검사 통과를 효과로, 만든 쪽의 자기 평가를 검증으로 받아들여 틀린 결과가 다음 작업의 전제가 되는 문제",
+        "authority": "SECONDARY_AI",
+        "status": "DESIGN_HYPOTHESIS",
+        "observed_incidence": null
+      },
+      "implementation": {
+        "uid": "bhgman:constitution:work:evaluation",
+        "label": "평가·개선 피드백 역할 배정을 원문으로 보존하고, 검증 역할 스킬이 반례와 평가기 검증을 안내한다.",
+        "authority": "SECONDARY_AI",
+        "status": "PARTIAL",
+        "paths": [
+          "sources/THE_GREAT_FLOW/data/apostles/20261003-role-request.json",
+          "skills/bhgman-naesengmoon/SKILL.md",
+          "scripts/check_atlas.py"
+        ],
+        "remaining": "자동 평가 에이전트가 없고, 기준선과 비교한 효과 측정 사례가 없다."
+      },
+      "criterion": {
+        "uid": "bhgman:constitution:criterion:evaluation",
+        "label": "효과를 주장한 작업 하나가 같은 과제·자료·예산의 기준선 결과와 나란히 기록되고, 그 평가기가 알려진 위반을 거부한 근거가 있다.",
+        "counterexample": "형식 검사 통과만으로 개선됐다고 보고하거나, 실패한 시행을 기록에서 빼면 실패다.",
+        "evaluation": "NOT_EVALUATED",
+        "evidence": null
+      }
+    },
+    {
+      "uid": "bhgman:constitution:article:8",
+      "number": 8,
+      "key": "hswm",
+      "label": "HSWM",
+      "anchor": "article-8",
+      "sources": [],
+      "problem": {
+        "uid": "bhgman:constitution:problem:hswm",
+        "label": "스킬 설치나 문서 준비를 HSWM 실행·학습 연결로 보고하거나, 없는 실행 경로를 지어내는 문제",
+        "authority": "SECONDARY_AI",
+        "status": "DESIGN_HYPOTHESIS",
+        "observed_incidence": null
+      },
+      "implementation": {
+        "uid": "bhgman:constitution:work:hswm",
+        "label": "공통 규약이 연결·실행·효과를 따로 확인하게 하고, 미연결을 미연결로 보고하게 한다.",
+        "authority": "SECONDARY_AI",
+        "status": "PARTIAL",
+        "paths": [
+          "skills/bhgman/references/hswm-contract.md",
+          "docs/HSWM_SKILLS.md"
+        ],
+        "remaining": "이 저장소에서 확인한 native 실행·학습 연결이 없다."
+      },
+      "criterion": {
+        "uid": "bhgman:constitution:criterion:hswm",
+        "label": "HSWM에 연결된 실행 하나에서 실제 실행, 결과에 묶인 피드백, 허용된 상태 갱신, 다음 사용이 그 판본을 읽은 근거가 차례로 확인된다.",
+        "counterexample": "피드백을 저장하기만 하고 학습이 끝났다고 보고하거나, 미연결 경로를 성공으로 보고하면 실패다.",
+        "evaluation": "NOT_EVALUATED",
+        "evidence": null
+      }
+    },
+    {
+      "uid": "bhgman:constitution:article:9",
+      "number": 9,
+      "key": "records",
+      "label": "기록과 공개",
+      "anchor": "article-9",
+      "sources": [],
+      "problem": {
+        "uid": "bhgman:constitution:problem:records",
+        "label": "변경이 커밋되지 않고 흩어지거나 다른 세션의 작업과 섞이고, 읽는 이 없는 기록이 일보다 빨리 늘어나는 문제",
+        "authority": "SECONDARY_AI",
+        "status": "DESIGN_HYPOTHESIS",
+        "observed_incidence": null
+      },
+      "implementation": {
+        "uid": "bhgman:constitution:work:records",
+        "label": "원전 사본을 고정 판본과 해시로 묶고, 전역 지침의 커밋·푸시 규칙과 기록 예산을 따른다.",
+        "authority": "SECONDARY_AI",
+        "status": "PARTIAL",
+        "paths": [
+          "APOSTLE_CONTENT.json",
+          "LICENSE-NOTICE.md",
+          ".gitignore"
+        ],
+        "remaining": "자기 경로만 커밋했는지와 비밀 값이 들어가지 않았는지를 확인하는 이 저장소 전용 검사가 없다."
+      },
+      "criterion": {
+        "uid": "bhgman:constitution:criterion:records",
+        "label": "한 작업이 끝났을 때 그 작업이 바꾼 경로만 담은 커밋이 원격에 있고, 다른 세션의 미커밋 변경은 그대로 남아 있다.",
+        "counterexample": "다른 세션의 변경을 함께 커밋하거나, 다시 만들 수 있는 산출물과 비밀 값을 커밋하면 실패다.",
+        "evaluation": "NOT_EVALUATED",
+        "evidence": null
+      }
+    },
+    {
+      "uid": "bhgman:constitution:article:10",
+      "number": 10,
+      "key": "amendment",
+      "label": "개정",
+      "anchor": "article-10",
+      "sources": [
+        "bhgman:constitution:source:request"
+      ],
+      "problem": {
+        "uid": "bhgman:constitution:problem:amendment",
+        "label": "AI가 쓴 조문이 사용자 결정 없이 굳거나, 본문과 선언이 따로 바뀌어 어느 판을 따르는지 모르게 되는 문제",
+        "authority": "SECONDARY_AI",
+        "status": "DESIGN_HYPOTHESIS",
+        "observed_incidence": null
+      },
+      "implementation": {
+        "uid": "bhgman:constitution:work:amendment",
+        "label": "본문의 판과 해시를 선언에 고정하고, 본문이 바뀌면 검사가 실패해 개정 검토를 요구한다.",
+        "authority": "SECONDARY_AI",
+        "status": "LOCAL_BINDING",
+        "paths": [
+          "CONSTITUTION.md",
+          "graph/constitution.json",
+          "scripts/constitution.py",
+          "tests/test_constitution.py"
+        ],
+        "remaining": "사용자의 채택 결정이 아직 없다. 지금은 요청에 따라 작성한 판이다."
+      },
+      "criterion": {
+        "uid": "bhgman:constitution:criterion:amendment",
+        "label": "본문을 고친 변경마다 판, 이유, 근거 발화가 본문 머리에 있고 선언의 핀이 같은 커밋에서 갱신된다.",
+        "counterexample": "판을 올리지 않고 조문을 고치거나, 해시 불일치를 검토 없이 새 핀으로 덮으면 실패다.",
+        "evaluation": "NOT_EVALUATED",
+        "evidence": null
+      }
+    }
+  ]
+}

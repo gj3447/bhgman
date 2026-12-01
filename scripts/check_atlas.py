@@ -256,6 +256,7 @@ def check_territory(atlas, nodes, cqs, paths):
 
 RECORD_LISTS = ("source_artifacts", "nodes", "edges", "claims", "open_questions", "competency_queries")
 FIXED_FIELDS = ("type", "source", "target", "authority", "label", "text", "question", "reading_status", "source_terms",
+                "text_path", "declaration_path",
                 "evidence", "passage_quotes", "source_quote", "answer_uid")
 
 
@@ -404,12 +405,19 @@ def validate(root, atlas, *, flow_repo=None, module_repo=None, harness_repo=None
     if version >= 5:
         check_readings(atlas, nodes, cqs, paths)
         check_origins(root, atlas, None if atlas_only else flow_repo or root.parent / "THE_GREAT_FLOW")
+    elif any(node["type"] in {"Reading", "Designation"} for node in nodes.values()):
+        fail("readings and designations require atlas schema 5")
     if version >= 6:
         check_territory(atlas, nodes, cqs, paths)
     elif any(edge["type"] == "HAS_TERRITORY" for edge in atlas["edges"]):
         fail("territory requires atlas schema 6")
-    elif any(node["type"] in {"Reading", "Designation"} for node in nodes.values()):
-        fail("readings and designations require atlas schema 5")
+    for node in nodes.values():
+        if node["type"] != "Constitution": continue
+        declared = json.loads(local_file(root, node.get("declaration_path")).read_text(encoding="utf-8")).get("constitution") or {}
+        if (declared.get("uid"), declared.get("path")) != (node["uid"], node.get("text_path")) or node["authority"] != "SECONDARY_AI":
+            fail("constitution node disagrees with its declaration")
+        if [e["source"] for e in atlas["edges"] if e["type"] == "GOVERNED_BY" and e["target"] == node["uid"]] != ["bhgman:definition:agent-os"]:
+            fail("constitution must govern the agent OS definition once")
 
 def self_test(**options):
     good = json.loads(ATLAS.read_text(encoding="utf-8")); validate(ROOT, good, **options)
@@ -459,6 +467,13 @@ def self_test(**options):
     unsourced_turf = changed(turf, sources=["source:user:omc-field"])
     reworded_turf = changed(turf, source_terms=["입운구 장", "영토"])
     pre_turf = copy.deepcopy(good); pre_turf["schema"] = "bhgman-research-atlas/5"
+    earlier = copy.deepcopy(good); earlier["schema"] = "bhgman-research-atlas/5"
+    earlier["edges"] = [e for e in earlier["edges"] if e["type"] != "HAS_TERRITORY"]
+    validate(ROOT, earlier, **options)  # an atlas written before the territory relation still reads
+    stray_charter = changed("bhgman:constitution", declaration_path="graph/research-atlas.json")
+    adopted_charter = changed("bhgman:constitution", authority="USER_PRIMARY")
+    ungoverned = copy.deepcopy(good)
+    ungoverned["edges"] = [e for e in ungoverned["edges"] if e["type"] != "GOVERNED_BY"]
     commentary = changed(form, evidence=[{"source": "source:history:faith-poem", "quote": "외부 정전 산소 없이도 self-grounded", "role": "law"}])
     def without(uid):
         bad = copy.deepcopy(good); bad["edges"] = [e for e in bad["edges"] if e["uid"] != uid]; return bad
@@ -470,7 +485,8 @@ def self_test(**options):
     for bad in (forged, endpoint, escaped, missing_basis, wrong_source, promoted, broken_home, mistaken_source, wrong_harness, missing_link,
                 canonized, unlabelled, invented, misattributed, unrequested, reversed_reading, asserted_edge,
                 dropped_source_reading, reworded, settled, old_schema, commentary, orphan_topic, no_premise, unlimited,
-                wrong_turf, granted, unsourced_turf, reworded_turf, pre_turf):
+                wrong_turf, granted, unsourced_turf, reworded_turf, pre_turf,
+                stray_charter, adopted_charter, ungoverned):
         try: validate(ROOT, bad, **options)
         except ValueError: continue
         fail("counterexample unexpectedly passed")

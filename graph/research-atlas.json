@@ -118,6 +118,14 @@
       "direction": "source_to_target",
       "cardinality": "many_to_many",
       "meaning": "출처가 인물의 활동 구역(나와바리)으로 지목한 대상을 가리킨다. 구역의 범위만 말하며, 구역 안 자원에 대한 권한은 지정하지 않는다."
+    },
+    {
+      "type": "GOVERNED_BY",
+      "domain": "SystemDefinition",
+      "range": "Constitution",
+      "direction": "source_to_target",
+      "cardinality": "many_to_many",
+      "meaning": "해당 시스템 정의를 이 저장소에서 설계·구현·검증하는 작업에 적용되는 헌법을 가리킨다. 헌법의 채택 상태와 조문은 헌법 선언이 정한다."
     }
   ],
   "source_artifacts": [
@@ -521,6 +529,16 @@
       "bytes": 69,
       "artifact_authority": "SOURCE_DOCUMENT",
       "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:user:constitution-request",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-12-01",
+      "local_path": "provenance/20261201-constitution-user.txt",
+      "sha256": "58e0293adccb85e548056d698d3a57c08f79460f699001f31ee85dc6f68c6239",
+      "bytes": 70,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
     }
   ],
   "nodes": [
@@ -899,6 +917,17 @@
       "sources": [
         "source:user:agent-king"
       ]
+    },
+    {
+      "uid": "bhgman:constitution",
+      "type": "Constitution",
+      "label": "비행기맨 기술 헌법",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:constitution-request"
+      ],
+      "text_path": "CONSTITUTION.md",
+      "declaration_path": "graph/constitution.json"
     }
   ],
   "edges": [
@@ -1187,6 +1216,16 @@
         "입운구 장",
         "나와바리"
       ]
+    },
+    {
+      "uid": "bhgman:edge:agent-os-governed-by-constitution",
+      "type": "GOVERNED_BY",
+      "source": "bhgman:definition:agent-os",
+      "target": "bhgman:constitution",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:constitution-request"
+      ]
     }
   ],
   "claims": [
@@ -1359,6 +1398,14 @@
         "source:user:omc-field",
         "source:user:omc-turf",
         "source:user:agent-os-definition"
+      ]
+    },
+    {
+      "uid": "bhgman:cq:constitution",
+      "question": "비행기맨 에이전트 OS의 기술 작업에 적용되는 헌법은 무엇이고, 조문별 구현 상태는 어디서 조회하는가?",
+      "answer_uid": "bhgman:constitution",
+      "source_pins": [
+        "source:user:constitution-request"
       ]
     }
   ]

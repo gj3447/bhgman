@@ -71,6 +71,7 @@ AIRAM 역할 배정 자체가 자동 평가 agent의 배포 완료를 뜻하지�
 ```sh
 python3 cli.py check
 python3 scripts/check_atlas.py
+python3 scripts/constitution.py check
 ```
 
 기존 실험에서 무엇을 다시 검사했고 어떤 조건에서 멈췄는지는 [CHU 연구 조회](docs/RESEARCH_ATLAS.md#chu에서-이전-판단을-이어-쓰기)에서 찾는다. 아틀라스 기본 검사는 인역강과 연구 홈의 고정 Git 원문을 읽는다. 공개 본체만 복제한 환경에서는 `python3 scripts/check_atlas.py --atlas-only`로 로컬 구조와 출처를 검사한다.
