@@ -10,6 +10,10 @@ with fixed revision pins; do not rewrite it in place or execute imported code.
 For substantive research, work through the owner workflow and keep its
 provenance record separate from these source copies.
 
+For technical work on the agent OS, follow [CONSTITUTION.md](CONSTITUTION.md).
+Its articles are AI-written at the user's request; adoption and amendment are
+user decisions, and it does not override owner rules or explicit instructions.
+
 For agent OS research, resume the existing `bhgman-agent-os` HOW_TO module.
 Use the [CHU research queries](docs/RESEARCH_ATLAS.md#chu에서-이전-판단을-이어-쓰기)
 to recover the previous condition, observed result, evidence and follow-up.
