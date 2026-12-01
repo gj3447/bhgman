@@ -1,5 +1,5 @@
 {
-  "schema": "bhgman-research-atlas/5",
+  "schema": "bhgman-research-atlas/6",
   "scope": "Repository-local reading map; not a shared-KG write or runtime declaration.",
   "repository": "gj3447/bhgman",
   "generated_by": {
@@ -110,6 +110,14 @@
       "direction": "source_to_target",
       "cardinality": "many_to_many",
       "meaning": "앞의 독해가 뒤의 독해를 전제로 삼는다. 전제가 된 독해가 바뀌면 앞의 독해도 다시 검토한다."
+    },
+    {
+      "type": "HAS_TERRITORY",
+      "domain": "Persona",
+      "range": "OperatingBasis",
+      "direction": "source_to_target",
+      "cardinality": "many_to_many",
+      "meaning": "출처가 인물의 활동 구역(나와바리)으로 지목한 대상을 가리킨다. 구역의 범위만 말하며, 구역 안 자원에 대한 권한은 지정하지 않는다."
     }
   ],
   "source_artifacts": [
@@ -491,6 +499,26 @@
       "local_path": "provenance/20261201-agent-king-user.txt",
       "sha256": "e8f2c7e8e52ba965752558b650571852d2720a6a07800f340afd4809c8b5a20f",
       "bytes": 166,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:user:omc-field",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-12-01",
+      "local_path": "provenance/20261201-omc-field-user.txt",
+      "sha256": "61d9c7a1d4697ef0b79a3af8f9cec812c63c4edd67b797d7553cd63bbb1175a2",
+      "bytes": 88,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:user:omc-turf",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-12-01",
+      "local_path": "provenance/20261201-omc-turf-user.txt",
+      "sha256": "c5497167972870dcbd933f7682d6a7151dcbba52fa3b61de7c50e9aec2ba1e14",
+      "bytes": 69,
       "artifact_authority": "SOURCE_DOCUMENT",
       "content_authority": "USER_PRIMARY"
     }
@@ -1144,6 +1172,21 @@
       "sources": [
         "source:user:agent-king"
       ]
+    },
+    {
+      "uid": "bhgman:edge:persona-territory-orbital-motion-cloud",
+      "type": "HAS_TERRITORY",
+      "source": "bhgman:persona:airplane-man",
+      "target": "bhgman:basis:orbital-motion-cloud",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:omc-field",
+        "source:user:omc-turf"
+      ],
+      "source_terms": [
+        "입운구 장",
+        "나와바리"
+      ]
     }
   ],
   "claims": [
@@ -1232,6 +1275,14 @@
         "source:user:agent-king",
         "source:sym:core"
       ]
+    },
+    {
+      "uid": "bhgman:open:territory-authority",
+      "question": "나와바리는 활동 범위를 넘어 어떤 권한까지 뜻하는가?",
+      "state": "NOT_ASSERTED",
+      "sources": [
+        "source:user:omc-turf"
+      ]
     }
   ],
   "competency_queries": [
@@ -1298,6 +1349,16 @@
       "answer_uid": "bhgman:designation:agent-king",
       "source_pins": [
         "source:user:agent-king"
+      ]
+    },
+    {
+      "uid": "bhgman:cq:territory",
+      "question": "비행기맨의 나와바리는 무엇이고, 사용자는 그것을 어떤 말로 지목했는가?",
+      "answer_uid": "bhgman:basis:orbital-motion-cloud",
+      "source_pins": [
+        "source:user:omc-field",
+        "source:user:omc-turf",
+        "source:user:agent-os-definition"
       ]
     }
   ]

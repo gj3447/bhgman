@@ -36,6 +36,20 @@ jq '
 인역강 저장소에서 `python3 scripts/research_modules.py show bhgman-agent-os`를 실행하면
 현재 연구 홈의 경로와 Git 판본을 찾을 수 있다. 첫 연구는 근거 관계가 빠진 판본과 이를 바로잡은 판본을 같은 검증기에 넣어, 하네스의 관측과 루프의 재시도·중단 결정을 대조한다.
 
+사용자는 비행기맨을 “입운구 장에 존재하는 존재”라고 했고, 이어서 입운구가 비행기맨의 나와바리 같은 개념이라고 설명했다. [장 발화](../provenance/20261201-omc-field-user.txt) · [나와바리 설명](../provenance/20261201-omc-turf-user.txt)
+그래프는 새 대상을 만들지 않고, 비행기맨에서 기존 입체운행구름 노드로 가는 `HAS_TERRITORY` 관계 하나로 기록한다. 입운구가 입체운행구름의 축약어라는 근거는 그 노드의 `name_lookup_uid`가 가리키는 공유 KG 기록이다.
+이 관계는 활동 구역만 말한다. 구역 안 자원에 대한 권한은 열린 질문으로 남긴다.
+
+```sh
+jq '
+  INDEX(.nodes[]; .uid) as $nodes
+  | INDEX(.source_artifacts[]; .uid) as $sources
+  | .edges[] | select(.type == "HAS_TERRITORY")
+  | {persona: $nodes[.source].label, territory: $nodes[.target].label, user_terms: .source_terms,
+     user_messages: [.sources[] | $sources[.].local_path]}
+' graph/research-atlas.json
+```
+
 ### 개발 환경에서 하네스 도구 찾기
 
 하네스 분야의 두 번째 `STUDIED_IN` 관계는 하네스 전용 연구 홈으로 이어진다. 비행기맨 루트에서 아래 명령을 실행하면 인역강의 활성 모듈 UID와 Git 판본을 확인한 뒤, 그 판본의 RDF 그래프를 조회한다. 각 행에서 도구의 용도, 공식 문서, 고정 소스코드, 파일 복구 연구에서 사용했는지를 읽을 수 있다. [전용 연구 홈 개설 요청](../provenance/20261129-harness-home-user.txt)

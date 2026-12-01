@@ -12,7 +12,7 @@ SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 REVISION = re.compile(r"[0-9a-f]{40}\Z")
 SCOPE = "Repository-local reading map; not a shared-KG write or runtime declaration."
 HARNESS_CQ = "bhgman:cq:harness-tools"
-SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 6)}
+SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 7)}
 READING_STATUS = {"SOURCE_DOCUMENT": {"SOURCE_OPEN_AXIS", "HISTORICAL_TRACE"},
                   "SECONDARY_AI": {"AI_READING_NOT_CANON", "AI_HYPOTHESIS_NOT_CANON"}}
 OXYGEN_READINGS = {"bhgman:reading:resource-independent-cover": "SOURCE_DOCUMENT",
@@ -235,8 +235,27 @@ def check_readings(atlas, nodes, cqs, paths):
         if not any(item["role"] == "limit" for item in nodes[e["source"]]["evidence"]):
             fail("agent king hypothesis must keep the source evidence that limits it")
 
+def check_territory(atlas, nodes, cqs, paths):
+    """The territory is the user's wording about an already named basis, not a new entity or a grant."""
+    pins = ["source:user:omc-field", "source:user:omc-turf"]
+    query = cqs.get("bhgman:cq:territory")
+    if not query or query["source_pins"][:2] != pins: fail("territory question must cite both user messages")
+    basis = nodes[query["answer_uid"]]
+    edges = [e for e in atlas["edges"] if e["type"] == "HAS_TERRITORY"]
+    if len(edges) != 1 or (edges[0]["source"], edges[0]["target"]) != ("bhgman:persona:airplane-man", basis["uid"]):
+        fail("territory must link the persona to the answered basis exactly once")
+    edge = edges[0]
+    if basis["uid"] != "bhgman:basis:orbital-motion-cloud" or basis.get("name_lookup_uid") != "sym:Note:omc-shortname-routing-2026-10-15":
+        fail("territory must be the existing cloud basis resolved by its short-name record")
+    if edge["authority"] != "SECONDARY_AI" or edge["sources"] != pins: fail("territory relation must trace to both user messages")
+    text = "".join(paths[pin].read_text(encoding="utf-8") for pin in pins)
+    terms = edge.get("source_terms")
+    if terms != ["입운구 장", "나와바리"] or any(term not in text for term in terms) or any("입운구" not in paths[pin].read_text(encoding="utf-8") for pin in pins):
+        fail("territory wording absent from the user's messages")
+
+
 RECORD_LISTS = ("source_artifacts", "nodes", "edges", "claims", "open_questions", "competency_queries")
-FIXED_FIELDS = ("type", "source", "target", "authority", "label", "text", "question", "reading_status",
+FIXED_FIELDS = ("type", "source", "target", "authority", "label", "text", "question", "reading_status", "source_terms",
                 "evidence", "passage_quotes", "source_quote", "answer_uid")
 
 
@@ -385,6 +404,10 @@ def validate(root, atlas, *, flow_repo=None, module_repo=None, harness_repo=None
     if version >= 5:
         check_readings(atlas, nodes, cqs, paths)
         check_origins(root, atlas, None if atlas_only else flow_repo or root.parent / "THE_GREAT_FLOW")
+    if version >= 6:
+        check_territory(atlas, nodes, cqs, paths)
+    elif any(edge["type"] == "HAS_TERRITORY" for edge in atlas["edges"]):
+        fail("territory requires atlas schema 6")
     elif any(node["type"] in {"Reading", "Designation"} for node in nodes.values()):
         fail("readings and designations require atlas schema 5")
 
@@ -430,6 +453,12 @@ def self_test(**options):
     reworded = changed("bhgman:designation:agent-king", label="agent emperor")
     settled = changed(king_reading, reading_status="AI_READING_NOT_CANON")
     old_schema = copy.deepcopy(good); old_schema["schema"] = "bhgman-research-atlas/4"
+    turf = "bhgman:edge:persona-territory-orbital-motion-cloud"
+    wrong_turf = changed(turf, target="bhgman:basis:the-great-flow")
+    granted = changed(turf, authority="SOURCE_DOCUMENT")
+    unsourced_turf = changed(turf, sources=["source:user:omc-field"])
+    reworded_turf = changed(turf, source_terms=["입운구 장", "영토"])
+    pre_turf = copy.deepcopy(good); pre_turf["schema"] = "bhgman-research-atlas/5"
     commentary = changed(form, evidence=[{"source": "source:history:faith-poem", "quote": "외부 정전 산소 없이도 self-grounded", "role": "law"}])
     def without(uid):
         bad = copy.deepcopy(good); bad["edges"] = [e for e in bad["edges"] if e["uid"] != uid]; return bad
@@ -440,7 +469,8 @@ def self_test(**options):
     apex["evidence"] = [item for item in apex["evidence"] if item["role"] != "limit"]
     for bad in (forged, endpoint, escaped, missing_basis, wrong_source, promoted, broken_home, mistaken_source, wrong_harness, missing_link,
                 canonized, unlabelled, invented, misattributed, unrequested, reversed_reading, asserted_edge,
-                dropped_source_reading, reworded, settled, old_schema, commentary, orphan_topic, no_premise, unlimited):
+                dropped_source_reading, reworded, settled, old_schema, commentary, orphan_topic, no_premise, unlimited,
+                wrong_turf, granted, unsourced_turf, reworded_turf, pre_turf):
         try: validate(ROOT, bad, **options)
         except ValueError: continue
         fail("counterexample unexpectedly passed")
