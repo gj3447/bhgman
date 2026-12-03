@@ -160,12 +160,25 @@ class ApprovalGate(unittest.TestCase):
 
     def card(self, **changes):
         """What the human-answer service returns for a card a person approved on its own screen."""
-        answer = {"interrupt": {"status": "ANSWERED", "response_node": "n" * 8, "action_request": {"action": "bhgman.loop-run.act", "args": self.wanted()}},
+        answer = {"interrupt": {"status": "ANSWERED", "response_node": "answer-1", "request_node": "request-1", "thread_id": "thread-1",
+                                "actor_id": "agent:asker", "action_request": {"action": "bhgman.loop-run.act", "args": self.wanted()}},
                   "human_authorized": True, "response_authority": "local_operator", "root_status": "ACTIVE", "authorized_args": self.wanted()}
         answer.update(changes)
         return lambda url: self.assertEqual(url, "http://127.0.0.1:1/api/interrupts/card-1") or answer
 
+    def service(self):
+        """The service's single-use rule: one record per answer; the same key again returns the record it wrote."""
+        self.sent, self.spent_by = [], {}
+
+        def send(url, body, token):
+            self.sent.append(body)
+            answer, key = body["content"]["permit"]["response_node"], body["idempotency_key"]
+            if self.spent_by.setdefault(answer, key) != key: return 422, {"invariant": "HC5", "reason": "permit already consumed"}
+            return 201, {"node": {"node_id": "record-1"}}
+        return send
+
     def with_receipt(self, fetch, **options):
+        if "send" not in options: options["send"] = self.service()
         return dict(receipt_url="http://127.0.0.1:1/", approval_receipt="card-1", fetch=fetch, **options)
 
     def refused(self, **options):
@@ -211,6 +224,35 @@ class ApprovalGate(unittest.TestCase):
     def test_a_receipt_a_person_approved_for_exactly_this_act_lets_it_run(self):
         done = self.run_loop(**self.with_receipt(self.card()))
         self.assertEqual((done["status"], self.acts(), done["approval"]["card"]), ("SUCCEEDED", 2, "card-1"))
+        self.assertEqual((done["approval_spent"], len(self.sent)), ({"card": "card-1", "record": "record-1"}, 1))  # two acts, one spend
+        self.assertEqual(json.loads(self.state.read_text(encoding="utf-8"))["spent"]["iterations"], 3)  # the budget record is untouched
+        record = self.sent[0]
+        self.assertEqual((record["actor_id"], record["thread_id"], record["content"]["permit"]["response_node"]), ("agent:asker", "thread-1", "answer-1"))
+        self.assertIn({"predicate": "DISPATCHED_AS", "target": "request-1"}, record["relations"])
+
+    def test_one_approval_runs_one_loop(self):
+        send = self.service()
+        self.run_loop(**self.with_receipt(self.card(), send=send))
+        self.log.unlink()
+        self.state = self.dir / "second.json"
+        blocked = self.refused(**self.with_receipt(self.card(), send=send))
+        self.assertIn("permit already consumed", blocked["reason"])
+
+    def test_a_spend_whose_answer_was_lost_is_retried_under_the_same_key_and_never_runs_unrecorded(self):
+        real, calls = self.service(), []
+
+        def lossy(url, body, token):
+            calls.append(body["idempotency_key"])
+            status, answer = real(url, body, token)
+            if len(calls) == 1: raise OSError("connection reset")  # the service recorded it; the answer never arrived
+            return status, answer
+        self.refused(**self.with_receipt(self.card(), send=lossy))
+        done = self.run_loop(**self.with_receipt(self.card(), send=lossy, resume=True))
+        self.assertEqual((done["status"], self.acts(), calls[0] == calls[1]), ("SUCCEEDED", 2, True))
+
+    def test_a_refused_or_malformed_spend_runs_nothing(self):
+        for send in (lambda *a: (403, {"message": "actor_id does not match the agent credential"}), lambda *a: (201, {}), lambda *a: (500, "oops")):
+            self.refused(**self.with_receipt(self.card(), send=send, resume=True))
 
     def test_an_unapproved_unreadable_or_differently_approved_receipt_is_refused(self):
         def down(url): raise OSError("refused")

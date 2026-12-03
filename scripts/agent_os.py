@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runtime bindings the BHGMAN constitution names: territory lookup, a bounded resumable loop with an approval gate, a commit check."""
 from __future__ import annotations
-import argparse, fcntl, hashlib, json, os, re, shlex, subprocess, sys, time, urllib.parse, urllib.request
+import argparse, fcntl, hashlib, json, os, re, shlex, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, uuid
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -10,6 +10,7 @@ TERMINAL = {"SUCCEEDED", "FAILED", "BLOCKED", "BUDGET_EXHAUSTED"}
 EFFECTS = {"REVERSIBLE", "IRREVERSIBLE"}
 APPROVAL_HOURS = 24  # an old approval is not a standing permission
 RECEIPT_URL_ENV = "BHGMAN_HSPINE_URL"  # where the human-answer service listens; unset means no receipt channel here
+RECEIPT_TOKEN_ENV = "BHGMAN_HSPINE_TOKEN"  # the requesting agent's credential, when the service asks for one; never stored
 RECEIPT_ACTION = "bhgman.loop-run.act"  # the action name a permission card must carry
 SECRETS = {
     "private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
@@ -91,12 +92,43 @@ def fetch_json(url, seconds=10):
     with urllib.request.urlopen(url, timeout=seconds) as response: return json.load(response)
 
 
+def post_json(url, body, token=None, seconds=10):
+    headers = {"content-type": "application/json", **({"authorization": "Bearer " + token} if token else {})}
+    request = urllib.request.Request(url, json.dumps(body).encode("utf-8"), headers, method="POST")
+    try:
+        with urllib.request.urlopen(request, timeout=seconds) as response: return response.status, json.load(response)
+    except urllib.error.HTTPError as refused:
+        try: return refused.code, json.load(refused)
+        except ValueError: return refused.code, {}
+
+
+def spend(base, grant, loop_id, send=post_json, token=None):
+    """Record on the service that this loop is now running the approved act. Returns (node id, None) or (None, why).
+
+    The service accepts one such record per approval, so a second loop presenting the same card is refused there.
+    The key is this loop's own: a retry after a lost answer finds the record it already wrote instead of failing.
+    """
+    body = {"thread_id": grant["thread"], "kind": "AI_PROPOSAL", "actor_id": grant["requested_by"], "actor_class": "agent",
+            "content": {"text": "bhgman loop-run이 승인된 행동을 실행한다", "claim_type": "dispatch", "request_node": grant["request_node"],
+                        "updated_input_sha256": None,
+                        "permit": {"interrupt_id": grant["card"], "response_node": grant["answer_node"], "action_sha256": None}},
+            "relations": [{"predicate": "DERIVED_FROM", "target": grant["request_node"]}, {"predicate": "DISPATCHED_AS", "target": grant["request_node"]}],
+            "idempotency_key": f"bhgman-loop:{loop_id}:{grant['card']}"}
+    try:
+        status, answer = send(base.rstrip("/") + "/api/events", body, token)
+        if status in (200, 201): return answer["node"]["node_id"], None
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return None, f"승인을 썼다는 기록을 남기지 못했다({type(exc).__name__}). 기록 없이는 실행하지 않는다"
+    why = str(answer.get("reason") or answer.get("message") or "")[:200] if isinstance(answer, dict) else ""
+    return None, f"서비스가 이 승인의 사용을 거부했다({status}): {why}"
+
+
 def receipt(base, card_id, wanted, fetch=fetch_json):
     """Return (grant, None) when the human-answer service says a person approved exactly `wanted`, else (None, why).
 
     The verdict is the service's own `human_authorized`: answered on its local screen, receipt intact, origin not
     revoked. An answer that could not be read is not an approval. What this cannot see: whether `base` really is
-    that service, and whether the same card was already spent by another state file.
+    that service. Spending the approval once is `spend`'s job.
     """
     url = urllib.parse.urlsplit(base)
     if url.scheme not in {"http", "https"} or (url.scheme == "http" and url.hostname not in {"127.0.0.1", "localhost", "::1"}) or url.query or url.fragment or url.username:
@@ -104,16 +136,23 @@ def receipt(base, card_id, wanted, fetch=fetch_json):
     if not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", card_id or ""): return None, "승인 영수증 ID가 올바르지 않다"
     try:
         card = fetch(base.rstrip("/") + "/api/interrupts/" + card_id)
-        asked, status = card["interrupt"]["action_request"], card["interrupt"]["status"]
+        row = card["interrupt"]
+        asked, status = row["action_request"], row["status"]
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return None, f"승인 영수증을 읽지 못했다({type(exc).__name__}). 읽지 못한 답은 승인이 아니다"
     if card.get("human_authorized") is not True:
         return None, f"사람이 승인한 영수증이 아니다(상태 {status}, 답한 경로 {card.get('response_authority')}, 근원 {card.get('root_status')})"
     if asked.get("action") != RECEIPT_ACTION or card.get("authorized_args") != wanted:
         return None, "사람이 승인한 내용이 이 행동과 다르다. 승인된 행동·목적·한도가 그대로여야 한다"
-    return {"channel": "HSPINE", "card": card_id, "answer_node": card["interrupt"].get("response_node"), "approved": wanted,
+    try:
+        ids = {"thread": row["thread_id"], "request_node": row["request_node"], "requested_by": row["actor_id"],
+               "answer_node": (card.get("authorizing_node") or {}).get("node_id") or row["response_node"]}
+    except KeyError as exc:
+        return None, f"승인 영수증에 {exc} 항목이 없다"
+    if not all(isinstance(value, str) and value for value in ids.values()): return None, "승인 영수증의 식별자가 비어 있다"
+    return {"channel": "HSPINE", "card": card_id, **ids, "approved": wanted,
             "verified": "사람이 그 서비스의 화면에서 이 행동·목적·한도를 승인했다고 서비스가 판정한 것",
-            "not_verified": "설정된 주소가 실제 그 서비스인지, 같은 승인이 다른 상태 파일에서 이미 쓰였는지"}, None
+            "not_verified": "설정된 주소가 실제 그 서비스인지"}, None
 
 
 # --- Articles 3 and 4: a bounded loop whose state survives the process -------------------------------------------
@@ -137,7 +176,8 @@ def step(argv, seconds, run):
 
 def loop_run(state_path, goal, check, act, *, effect, max_iterations, max_seconds=None, no_progress=3, step_seconds=600,
              goal_source=None, approval_source=None, approval_hours=APPROVAL_HOURS, approval_receipt=None, receipt_url=None,
-             resume=False, root=ROOT, run=subprocess.run, clock=time.monotonic, now=time.time, fetch=fetch_json):
+             receipt_token=None, resume=False, root=ROOT, run=subprocess.run, clock=time.monotonic, now=time.time,
+             fetch=fetch_json, send=post_json):
     """Check, then act, until the check passes or a limit decides. Spent budget is cumulative across processes.
 
     A check that exits 0 is the only success. An act whose completion is unknown is never repeated blindly:
@@ -148,7 +188,9 @@ def loop_run(state_path, goal, check, act, *, effect, max_iterations, max_second
     every run; without a valid approval the loop stops BLOCKED and records what to ask the user. The state file
     carries no standing permission: each process that acts presents the approval again. Where a human-answer
     service is configured (`receipt_url`), only its receipt for exactly this act, goal and limit is accepted and
-    an utterance file is refused; elsewhere the weaker, traceable-only utterance file is the approval.
+    an utterance file is refused; elsewhere the weaker, traceable-only utterance file is the approval. Before its
+    first act on a receipt the loop records on the service that it is spending it; the service takes one such
+    record per approval, so another loop cannot run on the same answer.
     """
     state_path = Path(state_path)
     identity = {"goal": goal, "check": check, "act": act}
@@ -166,8 +208,9 @@ def loop_run(state_path, goal, check, act, *, effect, max_iterations, max_second
             if state.get("schema") != "bhgman-loop/1" or {k: state.get(k) for k in identity} != identity:
                 fail("state file belongs to a different loop; use another --state")
             if state.setdefault("effect", effect) != effect: fail("the effect of a started loop cannot be redeclared; use another --state")
+            state.setdefault("loop_id", uuid.uuid4().hex)
         else:
-            state = {"schema": "bhgman-loop/1", **identity, "effect": effect, "goal_source": goal_source, "status": "RUNNING",
+            state = {"schema": "bhgman-loop/1", **identity, "loop_id": uuid.uuid4().hex, "effect": effect, "goal_source": goal_source, "status": "RUNNING",
                      "spent": {"iterations": 0, "seconds": 0.0}, "unchanged": 0, "last_observation": None,
                      "in_flight": False, "history": []}
         state["limits"] = {"iterations": max_iterations, "seconds": max_seconds, "no_progress": no_progress}
@@ -206,7 +249,13 @@ def loop_run(state_path, goal, check, act, *, effect, max_iterations, max_second
                 return stop("BLOCKED", f"같은 관측이 {state['unchanged'] + 1}번 이어져 진전이 없다", "원인이나 방법을 바꾼 뒤 --resume")
             if effect == "IRREVERSIBLE":
                 wanted = {"goal": goal, "act": act, "max_iterations": max_iterations}
-                if receipt_url and approval_receipt: grant, problem = receipt(receipt_url, approval_receipt, wanted, fetch)
+                if receipt_url and approval_receipt:
+                    grant, problem = receipt(receipt_url, approval_receipt, wanted, fetch)
+                    if grant and state.get("approval_spent", {}).get("card") != approval_receipt:
+                        save(state_path, state)  # the loop's id must outlive a crash between the record and the act
+                        node, problem = spend(receipt_url, grant, state["loop_id"], send, receipt_token)
+                        if node is None: grant = None
+                        else: state["approval_spent"] = {"card": approval_receipt, "record": node}
                 elif receipt_url: grant, problem = None, "사람이 답한 승인 영수증이 주어지지 않았다. 이 환경에는 승인 경로가 있어 발화 파일은 승인으로 받지 않는다"
                 elif approval_receipt: grant, problem = None, f"승인 경로 주소({RECEIPT_URL_ENV})가 없어 영수증을 확인할 수 없다"
                 else: grant, problem = approval(root, approval_source, max_age_hours=approval_hours, now=now)
@@ -293,7 +342,8 @@ def main(argv=None):
                               max_iterations=args.max_iterations, max_seconds=args.max_seconds, no_progress=args.no_progress,
                               step_seconds=args.step_seconds, goal_source=args.goal_source, resume=args.resume,
                               effect=args.effect.upper(), approval_source=args.approval, approval_hours=args.approval_hours,
-                              approval_receipt=args.approval_receipt, receipt_url=os.environ.get(RECEIPT_URL_ENV) or None)
+                              approval_receipt=args.approval_receipt, receipt_url=os.environ.get(RECEIPT_URL_ENV) or None,
+                              receipt_token=os.environ.get(RECEIPT_TOKEN_ENV) or None)
             code = 0 if result["status"] == "SUCCEEDED" else 1
         else:
             result = commit_check(ROOT, args.paths, args.revision)
