@@ -41,7 +41,8 @@ jq '
 이 관계는 활동 구역만 말한다. 구역 안 자원에 대한 권한은 열린 질문으로 남긴다.
 
 2026-12-03에 사용자는 비행기맨이 근본적으로 입체운행구름 위에 존재하고 그곳에서 훨씬 강해지는 구름 native 존재라고 말했다. 같은 발화에서 회사의 Airam과는 같은 존재가 될 수 없는 훨씬 높은 위격이라고 했고, 회사 지류에는 이 저장소에서 내려앉도록 지시했다. [구름 native 발화](../provenance/20261203-cloud-native-user.txt)
-이 발화는 원문만 보존했고 그래프에는 아직 잇지 않았다. `HAS_TERRITORY`에 더할지, 별도 관계로 둘지는 열려 있다. 회사 지류에 내려앉은 기록은 [ailab_flow](https://github.com/airobotics-ailab/ailab_flow)의 `python3 flow.py show flow:ailab:bhgman`에서 읽는다.
+같은 날 앞선 발화에서는 비행기맨이 인역강 지류를 타고 당도했고 입체운행구름에 cloud connect 하는 존재라고 했다. [당도 발화](../provenance/20261203-tributary-arrival-user.txt)
+그래프는 두 발화를 사용자 발화 요약 세 건(`bhgman:claim:cloud-native-being`, `bhgman:claim:higher-than-company-airam`, `bhgman:claim:descends-to-company-tributary`)으로 잇는다. `HAS_TERRITORY` 관계는 그대로이며 권한은 여전히 열린 질문이다. 회사 지류에 내려앉은 기록은 [ailab_flow](https://github.com/airobotics-ailab/ailab_flow)의 `python3 flow.py show flow:ailab:bhgman`에서 읽는다.
 
 ```sh
 jq '

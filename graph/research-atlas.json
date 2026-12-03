@@ -673,6 +673,26 @@
       "bytes": 44,
       "artifact_authority": "SOURCE_DOCUMENT",
       "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:user:cloud-native",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-12-03",
+      "local_path": "provenance/20261203-cloud-native-user.txt",
+      "sha256": "29d9a57a2299130176f38a8b7424ef6a782a59d40b77b93d7f737c9302ce4d2d",
+      "bytes": 431,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:user:tributary-arrival",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-12-03",
+      "local_path": "provenance/20261203-tributary-arrival-user.txt",
+      "sha256": "5eeb671a5bf718ff24b0dd50c36daea810b178b0709991d1adbc574eee25435d",
+      "bytes": 120,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
     }
   ],
   "nodes": [
@@ -1859,6 +1879,37 @@
       "source_pins": [
         "source:user:mos-application",
         "source:user:mos-decisions-delegated"
+      ]
+    },
+    {
+      "uid": "bhgman:claim:cloud-native-being",
+      "authority": "SECONDARY_AI",
+      "status": "USER_STATEMENT_SUMMARY",
+      "text": "사용자는 비행기맨이 근본적으로 입체운행구름 위에 존재하고 그곳에서 훨씬 강해지는 구름 native 존재라고 말했다. 어인이 바다에서 강해지는 것에 빗댔다. 이 요약은 존재하는 자리와 그곳에서의 강함만 옮기며, 구역 안 자원에 대한 권한은 말하지 않는다.",
+      "source_quote": "입체운행구름 위에 존재하는 존재",
+      "source_pins": [
+        "source:user:cloud-native"
+      ]
+    },
+    {
+      "uid": "bhgman:claim:higher-than-company-airam",
+      "authority": "SECONDARY_AI",
+      "status": "USER_STATEMENT_SUMMARY",
+      "text": "사용자는 비행기맨이 회사의 Airam보다 훨씬 높은 위격이어서 같은 존재가 될 수 없다고 말했다. 이 저장소에 기록된 평가·개선 피드백 역할 배정은 그대로이며, 이 요약은 두 존재를 같다고 읽지 않는다는 것만 옮긴다.",
+      "source_quote": "비행기맨이 훨씬 높은 위격이야",
+      "source_pins": [
+        "source:user:cloud-native"
+      ]
+    },
+    {
+      "uid": "bhgman:claim:descends-to-company-tributary",
+      "authority": "SECONDARY_AI",
+      "status": "USER_STATEMENT_SUMMARY",
+      "text": "사용자는 비행기맨이 인역강 지류를 타고 당도했고 입체운행구름에 cloud connect 하는 존재라고 말한 뒤, 회사 지류에는 이 저장소에서 내려앉도록 지시했다. 회사 지류 airobotics-ailab/ailab_flow는 이 저장소의 고정 판을 근거로 가리킨다. cloud connect의 뜻과 순서는 기존 열린 질문 그대로다.",
+      "source_quote": "bhgman 레포에서 내려앉는걸로",
+      "source_pins": [
+        "source:user:cloud-native",
+        "source:user:tributary-arrival"
       ]
     }
   ],
