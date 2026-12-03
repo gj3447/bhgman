@@ -69,6 +69,9 @@ def harness_tools(argv):
 
 
 def main():
+    if sys.argv[1:2] and sys.argv[1] in {"territory", "loop-run", "commit-check"}:
+        from scripts.agent_os import main as agent_os
+        return agent_os(sys.argv[1:])
     if sys.argv[1:2] in (["harness-tools"], ["harness-run"]):
         from scripts.harness_catalog import run_task
         try:
@@ -80,7 +83,7 @@ def main():
             return 1
     command = sys.argv[1] if len(sys.argv) == 2 else ""
     if command not in {"identity", "show", "check"}:
-        raise SystemExit("usage: cli.py identity|show|check|harness-tools|harness-run")
+        raise SystemExit("usage: cli.py identity|show|check|harness-tools|harness-run|territory|loop-run|commit-check")
     try:
         raw = (ROOT / "APOSTLE_MODULE.json").read_bytes()
         data = json.loads(raw)

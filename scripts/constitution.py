@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Query and check the per-article declaration of the BHGMAN technical constitution."""
 from __future__ import annotations
-import argparse, hashlib, json, re, sys
+import argparse, hashlib, json, re, subprocess, sys
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9,6 +9,7 @@ DECLARATION = ROOT / "graph" / "constitution.json"
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 IMPLEMENTATION_STATES = {"LOCAL_BINDING", "PARTIAL", "NOT_IMPLEMENTED"}
 EVALUATIONS = {"NOT_EVALUATED", "MET", "NOT_MET"}
+UNAVAILABLE = 2  # a criterion check that cannot read its dependency exits 2: neither met nor violated
 
 
 def fail(message): raise ValueError(message)
@@ -23,7 +24,7 @@ def local_file(root, value):
 
 
 def validate(root, data):
-    if data.get("schema") != "bhgman-constitution/1" or data.get("authority") != "SECONDARY_AI":
+    if data.get("schema") != "bhgman-constitution/2" or data.get("authority") != "SECONDARY_AI":
         fail("schema or authorship boundary invalid")
     pin = data["constitution"]
     body = local_file(root, pin["path"]).read_text(encoding="utf-8")
@@ -73,13 +74,68 @@ def validate(root, data):
             fail(f"article {number} criterion lacks a counterexample or state")
         if (criterion["evaluation"] == "NOT_EVALUATED") != (criterion["evidence"] is None):
             fail(f"article {number} evaluation and evidence disagree")
-        if criterion["evidence"] is not None: local_file(root, criterion["evidence"])
+        check = criterion.get("check")
+        if (check is None) != (criterion["evidence"] is None): fail(f"article {number} needs a deciding check exactly when it is evaluated")
+        if check is not None:
+            command = check.get("command")
+            if set(check) != {"command", "scope"} or not check["scope"] or not isinstance(command, list) or command[:1] != ["python3"]:
+                fail(f"article {number} criterion check invalid")
+            # The evidence is the file that decides, and the check must actually run it.
+            evidence = criterion["evidence"]
+            local_file(root, evidence)
+            module = evidence[:-3].replace("/", ".")
+            if not any(arg == evidence or arg == module or arg.startswith(module + ".") for arg in command[1:] if isinstance(arg, str)):
+                fail(f"article {number} check does not run its evidence")
     return articles, sources
 
 
+def amendments(root):
+    """Since the declaration exists, a commit that changes the text must move the pinned version in the same commit."""
+    if not (root / ".git").exists(): return None
+
+    def git(*args):
+        done = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=30)
+        return done.stdout if done.returncode == 0 else None
+
+    def pin(revision):
+        blob = git("show", f"{revision}:graph/constitution.json")
+        return json.loads(blob)["constitution"] if blob else None
+    checked, broken = 0, []
+    for revision in (git("log", "--format=%H", "--", "CONSTITUTION.md") or "").split():
+        before, after = pin(revision + "~1"), pin(revision)
+        if after is None: continue  # written before the declaration existed
+        checked += 1
+        body = git("show", f"{revision}:CONSTITUTION.md") or ""
+        noted = before is None or re.search(rf"^v{re.escape(after['version'])}[은는] ", body, re.M)
+        if hashlib.sha256(body.encode("utf-8")).hexdigest() != after["sha256"] or (before and before["version"] == after["version"]) or not noted:
+            broken.append(revision)
+    return {"ok": not broken, "amending_commits_checked": checked, "without_a_moved_pin": broken}
+
+
+def evaluate(root, articles, run=subprocess.run):
+    """Run each declared criterion check and compare what is observed with what the declaration says."""
+    rows = []
+    for article in articles:
+        criterion = article["criterion"]
+        check, declared = criterion.get("check"), criterion["evaluation"]
+        if check is None:
+            rows.append({"article": article["number"], "label": article["label"], "declared": declared, "observed": "NO_CHECK"})
+            continue
+        try:
+            code = run(check["command"], cwd=root, capture_output=True, text=True, timeout=900).returncode
+        except (OSError, subprocess.SubprocessError):
+            code = UNAVAILABLE
+        observed = "MET" if code == 0 else "UNAVAILABLE" if code == UNAVAILABLE else "NOT_MET"
+        rows.append({"article": article["number"], "label": article["label"], "declared": declared, "observed": observed,
+                     "agrees": observed in (declared, "UNAVAILABLE"), "scope": check["scope"]})
+    return rows
+
+
 def summary(article):
-    return {"article": article["number"], "label": article["label"],
-            "implementation": article["implementation"]["status"], "evaluation": article["criterion"]["evaluation"]}
+    row = {"article": article["number"], "label": article["label"],
+           "implementation": article["implementation"]["status"], "evaluation": article["criterion"]["evaluation"]}
+    check = article["criterion"].get("check")
+    return {**row, "evaluated_within": check["scope"]} if check else row
 
 
 def main(argv=None):
@@ -88,6 +144,8 @@ def main(argv=None):
     commands.add_parser("list", help="every article with its implementation and evaluation state")
     commands.add_parser("next", help="articles with missing implementation or an unevaluated criterion")
     commands.add_parser("check", help="verify the text pin, anchors, sources and declaration structure")
+    commands.add_parser("evaluate", help="run every declared criterion check; fails when a result contradicts the declaration")
+    commands.add_parser("amendments", help="text changes since the declaration moved the pinned version in the same commit")
     commands.add_parser("show", help="one article in full").add_argument("number", type=int)
     args = parser.parse_args(argv)
     try:
@@ -96,6 +154,16 @@ def main(argv=None):
         if args.command == "check":
             result = {"ok": True, "version": data["constitution"]["version"], "articles": len(articles),
                       "scope": "text pin, anchors, sources and structure; not agent compliance"}
+        elif args.command == "evaluate":
+            result = evaluate(ROOT, articles)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0 if all(row.get("agrees", True) for row in result) else 1
+        elif args.command == "amendments":
+            result = amendments(ROOT)
+            if result is None:
+                print(json.dumps({"ok": False, "state": "NOT_READY", "error": "not a Git checkout"})); return UNAVAILABLE
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0 if result["ok"] else 1
         elif args.command == "list":
             result = [summary(article) for article in articles]
         elif args.command == "next":

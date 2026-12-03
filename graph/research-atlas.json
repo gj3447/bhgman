@@ -1,5 +1,5 @@
 {
-  "schema": "bhgman-research-atlas/6",
+  "schema": "bhgman-research-atlas/7",
   "scope": "Repository-local reading map; not a shared-KG write or runtime declaration.",
   "repository": "gj3447/bhgman",
   "generated_by": {
@@ -126,6 +126,38 @@
       "direction": "source_to_target",
       "cardinality": "many_to_many",
       "meaning": "해당 시스템 정의를 이 저장소에서 설계·구현·검증하는 작업에 적용되는 헌법을 가리킨다. 헌법의 채택 상태와 조문은 헌법 선언이 정한다."
+    },
+    {
+      "type": "ARCHITECTURE_OF",
+      "domain": "SystemDefinition",
+      "range": "Technology",
+      "direction": "source_to_target",
+      "cardinality": "many_to_many",
+      "meaning": "출처가 그 시스템을 어떤 기술의 아키텍처로 불렀는지를 가리킨다. 아키텍처가 모델 내부 구조인지 모델을 둘러싼 시스템 구조인지는 지정하지 않는다."
+    },
+    {
+      "type": "RUNS_ON",
+      "domain": "SystemDefinition",
+      "range": "RuntimeProgram",
+      "direction": "source_to_target",
+      "cardinality": "many_to_many",
+      "meaning": "출처가 그 시스템이 돌아가는 곳으로 지목한 프로그램을 가리킨다. 그 프로그램이 구현됐거나 연결됐다고 주장하지 않으며, 동작 기반(HAS_OPERATING_BASIS)과의 관계는 지정하지 않는다."
+    },
+    {
+      "type": "BUILT_ON",
+      "domain": "RuntimeProgram",
+      "range": "Technology",
+      "direction": "source_to_target",
+      "cardinality": "many_to_many",
+      "meaning": "출처가 그 프로그램의 기반으로 말한 기술을 가리킨다. 실제 연결이나 실행 여부는 주장하지 않는다."
+    },
+    {
+      "type": "USES_TOOL_KIND",
+      "domain": "SystemDefinition",
+      "range": "ToolKind",
+      "direction": "source_to_target",
+      "cardinality": "many_to_many",
+      "meaning": "출처가 그 시스템이 사용하는 도구의 예로 든 종류를 가리킨다. 예시이며 목록은 닫혀 있지 않다. 특정 저장소·실행 파일·서버를 가리키지 않는다."
     }
   ],
   "source_artifacts": [
@@ -539,6 +571,16 @@
       "bytes": 70,
       "artifact_authority": "SOURCE_DOCUMENT",
       "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:user:architecture-stack",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-12-03",
+      "local_path": "provenance/20261203-architecture-stack-user.txt",
+      "sha256": "80c925da6720a50890b668fc33e6e16584c7a86c9c7c58668c9c1db018904a82",
+      "bytes": 376,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
     }
   ],
   "nodes": [
@@ -928,6 +970,132 @@
       ],
       "text_path": "CONSTITUTION.md",
       "declaration_path": "graph/constitution.json"
+    },
+    {
+      "uid": "bhgman:technology:transformer-ai",
+      "type": "Technology",
+      "label": "트랜스포머 AI",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:architecture-stack"
+      ]
+    },
+    {
+      "uid": "bhgman:technology:hswm",
+      "type": "Technology",
+      "label": "HSWM",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:architecture-stack"
+      ]
+    },
+    {
+      "uid": "bhgman:program:mos",
+      "type": "RuntimeProgram",
+      "label": "HSWM 기반 MOS 프로그램",
+      "name_expansion": null,
+      "binding_state": "NOT_IDENTIFIED",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:architecture-stack"
+      ]
+    },
+    {
+      "uid": "bhgman:tool-kind:robot-path-generation",
+      "type": "ToolKind",
+      "label": "로봇 경로생성 알고리즘",
+      "generator": "ALGORITHM",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:architecture-stack"
+      ]
+    },
+    {
+      "uid": "bhgman:tool-kind:jig-generation-algorithm",
+      "type": "ToolKind",
+      "label": "지그생성 알고리즘",
+      "generator": "ALGORITHM",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:architecture-stack"
+      ]
+    },
+    {
+      "uid": "bhgman:tool-kind:jig-generation-ai",
+      "type": "ToolKind",
+      "label": "지그생성 ai",
+      "generator": "AI",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:architecture-stack"
+      ]
+    },
+    {
+      "uid": "bhgman:topic:agent-os-stack",
+      "type": "Topic",
+      "label": "에이전트 OS의 세 층",
+      "passage_quotes": [
+        "트랜스포머 AI 인공지능의 아키텍쳐인 agent os",
+        "agent os 가 돌아가는 , HSWM 기반 MOS 프로그램",
+        "agent os 가 사용하는 cli mcp 도구들"
+      ],
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:architecture-stack"
+      ]
+    },
+    {
+      "uid": "bhgman:reading:three-layer-stack-20261203",
+      "type": "Reading",
+      "label": "계산·자리·손으로 읽은 에이전트 OS의 세 층",
+      "authority": "SECONDARY_AI",
+      "reading_status": "AI_READING_NOT_CANON",
+      "text": "트랜스포머는 토큰을 받아 토큰을 내는 계산이고, 창 밖의 기억과 손과 시간을 스스로 갖지 않는다. 사용자가 말한 아키텍처를 모델 내부 구조가 아니라 그 계산을 일하는 존재로 만드는 바깥 구조로 읽으면, 에이전트 OS는 무엇을 창에 넣고, 무엇을 실행하고, 무엇을 남기고, 언제 멈출지를 정하는 층이다. 사용자가 핵심으로 지정한 하네스·루프·그래프가 그 구조에 해당한다. HSWM 기반 MOS 프로그램은 그 구조가 돌아가는 자리로, 도구를 쓴 조건과 결과가 지속되는 관계로 남아 다음 선택을 바꾸는 곳으로 읽는다. CLI·MCP 도구는 에이전트 OS가 세계에 닿는 손이다. 예로 든 셋 가운데 알고리즘 둘은 같은 입력에 같은 결과를 내므로 제약으로 검산할 수 있고, 지그생성 AI는 제안을 내는 생성기여서 검산할 상대가 필요하다. 평가와 개선 피드백이라는 비행기맨의 역할은 그 생성과 검산 사이에 놓인다. MOS가 무엇의 약자이고 어느 프로그램인지, 앞서 말한 두 동작 기반과 어떤 관계인지는 이 독해가 정하지 않는다.",
+      "sources": [
+        "source:user:architecture-stack",
+        "source:user:core-engineering",
+        "source:tfg:role-request",
+        "source:user:agent-os-definition"
+      ],
+      "requested_by": "source:user:architecture-stack",
+      "recorded_on": "2026-12-03",
+      "evidence": [
+        {
+          "source": "source:user:architecture-stack",
+          "quote": "트랜스포머 AI 인공지능의 아키텍쳐인 agent os",
+          "role": "architecture"
+        },
+        {
+          "source": "source:user:architecture-stack",
+          "quote": "agent os 가 돌아가는 , HSWM 기반 MOS 프로그램",
+          "role": "runtime"
+        },
+        {
+          "source": "source:user:architecture-stack",
+          "quote": "agent os 가 사용하는 cli mcp 도구들",
+          "role": "tools"
+        },
+        {
+          "source": "source:user:architecture-stack",
+          "quote": "지그생성 ai",
+          "role": "generator"
+        },
+        {
+          "source": "source:user:core-engineering",
+          "quote": "해당 내용들이 비행기맨의 핵심이야",
+          "role": "structure"
+        },
+        {
+          "source": "source:tfg:role-request",
+          "quote": "평가와 개선 피드백",
+          "role": "evaluation"
+        },
+        {
+          "source": "source:user:agent-os-definition",
+          "quote": "입체운행구름과 인역강 기반으로 동작하는",
+          "role": "limit"
+        }
+      ]
     }
   ],
   "edges": [
@@ -1226,6 +1394,107 @@
       "sources": [
         "source:user:constitution-request"
       ]
+    },
+    {
+      "uid": "bhgman:edge:agent-os-architecture-of-transformer-ai",
+      "type": "ARCHITECTURE_OF",
+      "source": "bhgman:definition:agent-os",
+      "target": "bhgman:technology:transformer-ai",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:architecture-stack"
+      ],
+      "source_terms": [
+        "아키텍쳐"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:agent-os-runs-on-mos",
+      "type": "RUNS_ON",
+      "source": "bhgman:definition:agent-os",
+      "target": "bhgman:program:mos",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:architecture-stack"
+      ],
+      "source_terms": [
+        "돌아가는"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:mos-built-on-hswm",
+      "type": "BUILT_ON",
+      "source": "bhgman:program:mos",
+      "target": "bhgman:technology:hswm",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:architecture-stack"
+      ],
+      "source_terms": [
+        "HSWM 기반"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:agent-os-uses-robot-path-generation",
+      "type": "USES_TOOL_KIND",
+      "source": "bhgman:definition:agent-os",
+      "target": "bhgman:tool-kind:robot-path-generation",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:architecture-stack"
+      ],
+      "source_terms": [
+        "cli",
+        "mcp"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:agent-os-uses-jig-generation-algorithm",
+      "type": "USES_TOOL_KIND",
+      "source": "bhgman:definition:agent-os",
+      "target": "bhgman:tool-kind:jig-generation-algorithm",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:architecture-stack"
+      ],
+      "source_terms": [
+        "cli",
+        "mcp"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:agent-os-uses-jig-generation-ai",
+      "type": "USES_TOOL_KIND",
+      "source": "bhgman:definition:agent-os",
+      "target": "bhgman:tool-kind:jig-generation-ai",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:architecture-stack"
+      ],
+      "source_terms": [
+        "cli",
+        "mcp"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:persona-reading-agent-os-stack",
+      "type": "HAS_READING_TOPIC",
+      "source": "bhgman:persona:airplane-man",
+      "target": "bhgman:topic:agent-os-stack",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:architecture-stack"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:three-layer-stack-interprets-agent-os-stack",
+      "type": "INTERPRETS",
+      "source": "bhgman:reading:three-layer-stack-20261203",
+      "target": "bhgman:topic:agent-os-stack",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:architecture-stack"
+      ]
     }
   ],
   "claims": [
@@ -1322,6 +1591,31 @@
       "sources": [
         "source:user:omc-turf"
       ]
+    },
+    {
+      "uid": "bhgman:open:mos-identity",
+      "question": "MOS는 무엇의 약자이고 어느 프로그램을 가리키는가? 2026-12-03에 이 저장소와 조회한 기록에서는 그 이름의 프로그램을 찾지 못했다.",
+      "state": "NOT_ASSERTED",
+      "sources": [
+        "source:user:architecture-stack"
+      ]
+    },
+    {
+      "uid": "bhgman:open:mos-and-operating-bases",
+      "question": "HSWM 기반 MOS 프로그램은 앞서 말한 두 동작 기반인 입체운행구름·인역강과 어떤 관계인가?",
+      "state": "NOT_ASSERTED",
+      "sources": [
+        "source:user:architecture-stack",
+        "source:user:agent-os-definition"
+      ]
+    },
+    {
+      "uid": "bhgman:open:tool-kind-binding",
+      "question": "예로 든 도구 종류는 각각 어느 소유자의 어떤 CLI·MCP 도구에 대응하고, 비행기맨의 도구 목록에 어떤 계약으로 등록하는가?",
+      "state": "NOT_ASSERTED",
+      "sources": [
+        "source:user:architecture-stack"
+      ]
     }
   ],
   "competency_queries": [
@@ -1406,6 +1700,14 @@
       "answer_uid": "bhgman:constitution",
       "source_pins": [
         "source:user:constitution-request"
+      ]
+    },
+    {
+      "uid": "bhgman:cq:architecture-stack",
+      "question": "에이전트 OS는 무엇의 아키텍처이고, 어느 프로그램에서 돌아가며, 어떤 종류의 도구를 쓰는가?",
+      "answer_uid": "bhgman:topic:agent-os-stack",
+      "source_pins": [
+        "source:user:architecture-stack"
       ]
     }
   ]

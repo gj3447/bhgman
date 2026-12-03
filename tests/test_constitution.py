@@ -52,10 +52,31 @@ class ConstitutionDeclaration(unittest.TestCase):
         self.rejected(lambda d: d["articles"][2]["implementation"].update(status="DEPLOYED"))
         self.rejected(lambda d: d["articles"][2]["implementation"].update(paths=["../THE_GREAT_FLOW/README.md"]))
 
-    def test_completion_needs_evidence(self):
-        self.rejected(lambda d: d["articles"][4]["criterion"].update(evaluation="MET"))
-        self.rejected(lambda d: d["articles"][4]["criterion"].update(evidence="README.md"))
-        self.rejected(lambda d: d["articles"][4]["criterion"].update(counterexample=""))
+    def test_completion_needs_a_deciding_check_that_runs_its_evidence(self):
+        self.rejected(lambda d: d["articles"][0]["criterion"].update(evaluation="MET"))
+        self.rejected(lambda d: d["articles"][0]["criterion"].update(evidence="README.md"))
+        self.rejected(lambda d: d["articles"][0]["criterion"].update(counterexample=""))
+        self.rejected(lambda d: d["articles"][4]["criterion"].pop("check"))
+        self.rejected(lambda d: d["articles"][4]["criterion"].update(evaluation="NOT_EVALUATED"))
+        self.rejected(lambda d: d["articles"][4]["criterion"]["check"].update(scope=""))
+        self.rejected(lambda d: d["articles"][4]["criterion"]["check"].update(command=["python3", "-c", "pass"]))
+        self.rejected(lambda d: d["articles"][4]["criterion"]["check"].update(command=["true"]))
+
+    def test_evaluator_reports_a_declared_result_the_check_contradicts(self):
+        import subprocess
+        articles, _ = constitution.validate(ROOT, self.good)
+        declared = [a["number"] for a in articles if a["criterion"]["evaluation"] == "MET"]
+        self.assertTrue(declared)
+
+        def exits(code):
+            return lambda command, **_kwargs: subprocess.CompletedProcess(command, code, "", "")
+        failing = {r["article"]: r for r in constitution.evaluate(ROOT, articles, run=exits(1))}
+        self.assertTrue(all(failing[n]["observed"] == "NOT_MET" and not failing[n]["agrees"] for n in declared))
+        # A dependency that cannot be read is neither a pass nor a violation.
+        absent = {r["article"]: r for r in constitution.evaluate(ROOT, articles, run=exits(constitution.UNAVAILABLE))}
+        self.assertTrue(all(absent[n]["observed"] == "UNAVAILABLE" and absent[n]["agrees"] for n in declared))
+        unchecked = [r for r in failing.values() if r["observed"] == "NO_CHECK"]
+        self.assertTrue(unchecked and all(r["declared"] == "NOT_EVALUATED" for r in unchecked))
 
     def test_queries_return_the_article_and_open_work(self):
         self.assertEqual(constitution.main(["show", "1"]), 0)

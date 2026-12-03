@@ -152,6 +152,51 @@ USL 출력의 `source.digest`는 입력 그래프를, `receipt.resultDigest`는 
 입체운행구름에 맡긴 작업의 실행 결과는 해당 실행 ID에서 확인한다. HSWM native 실행과 지속 학습은
 승인된 실행 경로의 결과와 다음 사용에서 확인한다. [공통 HSWM 규약](../skills/bhgman/references/hswm-contract.md)
 
+## 에이전트 OS의 세 층
+
+사용자는 비행기맨의 기본 골자를 세 가지로 말했다. [2026-12-03 사용자 발화 원문](../provenance/20261203-architecture-stack-user.txt)
+
+| 층 | 사용자가 한 말 | 그래프의 관계 | 지금 이 저장소에 있는 것 |
+|---|---|---|---|
+| 에이전트 OS | “트랜스포머 AI 인공지능의 아키텍쳐인 agent os” | `ARCHITECTURE_OF` | 하네스·루프·그래프의 도구와 검사 |
+| 돌아가는 자리 | “agent os 가 돌아가는 , HSWM 기반 MOS 프로그램” | `RUNS_ON`, `BUILT_ON` | 없음. MOS가 어느 프로그램인지 정해지지 않았다 |
+| 쓰는 도구 | “agent os 가 사용하는 cli mcp 도구들” | `USES_TOOL_KIND` | 개발 과제용 [하네스 도구 목록](#개발-환경에서-하네스-도구-찾기)뿐이다 |
+
+도구의 예로 든 세 종류는 로봇 경로생성 알고리즘, 지그생성 알고리즘, 지그생성 AI다. 그래프는 이들을 종류로만 기록하고 특정 저장소나 명령에 묶지 않는다. 사용자가 “같은것들”이라고 했으므로 목록은 닫혀 있지 않다.
+
+```sh
+jq '
+  . as $atlas | INDEX(.nodes[]; .uid) as $nodes
+  | "bhgman:definition:agent-os" as $os
+  | def out($type; $from): [$atlas.edges[] | select(.type == $type and .source == $from)];
+    {architecture_of: [out("ARCHITECTURE_OF"; $os)[] | $nodes[.target].label],
+     runs_on: [out("RUNS_ON"; $os)[] | $nodes[.target] as $program
+               | {program: $program.label, identified: $program.binding_state,
+                  built_on: [out("BUILT_ON"; $program.uid)[] | $nodes[.target].label]}],
+     tool_kinds: [out("USES_TOOL_KIND"; $os)[] | {kind: $nodes[.target].label, generator: $nodes[.target].generator, interfaces: .source_terms}],
+     open: [$atlas.open_questions[] | select(.sources | index("source:user:architecture-stack")) | .question]}
+' graph/research-atlas.json
+```
+
+AI의 독해 `bhgman:reading:three-layer-stack-20261203`은 세 층을 계산·자리·손으로 읽는다. 트랜스포머의 계산을 일하는 존재로 만드는 바깥 구조가 에이전트 OS이고, 도구를 쓴 조건과 결과가 남아 다음 선택을 바꾸는 자리가 HSWM 기반 프로그램이며, 도구는 세계에 닿는 손이라는 독해다. 알고리즘 도구는 제약으로 검산할 수 있고 AI 도구는 검산할 상대가 필요하다는 구분도 이 독해의 것이다. 정전이 아니다.
+
+검사기는 MOS에 이름 풀이나 연결 상태를 조용히 채우는 변경과, 도구 종류를 저장소·명령에 묶는 변경을 거부한다. 사용자가 MOS를 정하면 그 발화를 새 출처로 넣고 검사를 함께 고친다.
+
+### 조문이 가리키는 실행 도구
+
+[기술 헌법](../CONSTITUTION.md)의 조문이 요구하는 동작 가운데 이 저장소가 직접 실행하는 것은 세 가지다.
+
+```sh
+python3 cli.py territory <노드 이름 또는 host UID>   # 입운구에 등록된 노드인지, 권한을 누가 정하는지
+python3 cli.py loop-run --state ~/.local/state/bhgman/loops/<이름>.json \
+  --goal '<목적>' --check '<통과하면 exit 0인 검사>' --act '<검사가 실패하면 할 행동>' --max-iterations 5
+python3 cli.py commit-check <이번 작업이 바꾼 경로...>  # 그 경로만 담았는지, 비밀 패턴, 원격 반영
+```
+
+`territory`는 `omc nodes status`의 최신 등록부를 읽으며 네트워크를 쓰지 않는다. 등록됐다는 답은 범위를 말할 뿐 권한을 주지 않는다. `omc`를 부를 수 없으면 `NOT_READY`로 답하고 종료 코드 2를 낸다.
+
+`loop-run`은 검사를 먼저 하고, 실패하면 행동한 뒤 다시 검사한다. 반복 횟수와 시간은 프로세스가 바뀌어도 누적된다. 종료 상태는 `SUCCEEDED`, `FAILED`, `BLOCKED`, `BUDGET_EXHAUSTED` 넷이며 각 상태에 재개 조건이 붙는다. 끝난 루프는 다시 실행하지 않는다. 행동 도중 프로세스가 죽었으면 다음 실행은 행동을 되풀이하지 않고 검사부터 한다. 상태 파일은 Git 밖에 둔다.
+
 ## 산소 없이 성층권을 돌파했다는 구절
 
 원작 시는 비행기맨이 “산소도 없이” 성층권 한계를 돌파했다고 말하고, 어떻게 그랬는지는 설명하지 않는다. [시 원문](../history/bhgman_essence/poetry/00-bhgman-keseo-jikyeojusilkkeoya.md)
@@ -300,6 +345,8 @@ Longinus 원전은 공유 KG에 `sym:SourceDocument:bhgman-longinus-phase-source
 - Lean 파일·정리 수, 외부 표준 준수, 도구 런타임 결과의 현재성
 - 시의 ‘산소’가 가리키는 것, CLOUD CONNECT가 돌파의 결과인지 조건인지
 - agent king의 뜻과 원전의 ‘agent 관료제’와의 관계
+- MOS가 무엇의 약자이고 어느 프로그램인지, 그 프로그램과 두 동작 기반의 관계
+- 예로 든 도구 종류가 대응하는 실제 CLI·MCP 도구와 등록 계약
 
 이 항목들은 원전 안에서도 열린 질문·후보·역사적 서술로 나타난다. 새 증거가 생기면
 원전의 소유 위치와 revision을 먼저 고정하고, 그 뒤 이 읽기 지도만 갱신한다.

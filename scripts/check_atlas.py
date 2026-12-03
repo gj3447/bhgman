@@ -12,7 +12,7 @@ SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 REVISION = re.compile(r"[0-9a-f]{40}\Z")
 SCOPE = "Repository-local reading map; not a shared-KG write or runtime declaration."
 HARNESS_CQ = "bhgman:cq:harness-tools"
-SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 7)}
+SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 8)}
 READING_STATUS = {"SOURCE_DOCUMENT": {"SOURCE_OPEN_AXIS", "HISTORICAL_TRACE"},
                   "SECONDARY_AI": {"AI_READING_NOT_CANON", "AI_HYPOTHESIS_NOT_CANON"}}
 OXYGEN_READINGS = {"bhgman:reading:resource-independent-cover": "SOURCE_DOCUMENT",
@@ -253,10 +253,64 @@ def check_territory(atlas, nodes, cqs, paths):
     if terms != ["입운구 장", "나와바리"] or any(term not in text for term in terms) or any("입운구" not in paths[pin].read_text(encoding="utf-8") for pin in pins):
         fail("territory wording absent from the user's messages")
 
+STACK_PIN = "source:user:architecture-stack"
+STACK_EDGES = {"ARCHITECTURE_OF", "RUNS_ON", "BUILT_ON", "USES_TOOL_KIND"}
+
+
+def check_stack(atlas, nodes, cqs, paths):
+    """The stack is the user's wording: an architecture, a runtime program and example tool kinds, bound to nothing."""
+    query = cqs.get("bhgman:cq:architecture-stack")
+    if not query or query["source_pins"] != [STACK_PIN]: fail("stack question must cite the user's message")
+    statement = paths[STACK_PIN].read_text(encoding="utf-8")
+    topic = nodes[query["answer_uid"]]
+    quotes = topic.get("passage_quotes")
+    if (topic["type"], topic.get("authority"), topic["sources"]) != ("Topic", "SECONDARY_AI", [STACK_PIN]) \
+            or not isinstance(quotes, list) or len(quotes) != 3 or any("agent os" not in q or q not in statement for q in quotes):
+        fail("stack question must return the user's three passages about the agent OS")
+    if not any(e["type"] == "HAS_READING_TOPIC" and (e["source"], e["target"]) == ("bhgman:persona:airplane-man", topic["uid"])
+               for e in atlas["edges"]):
+        fail("stack passage is not a reading topic of the persona")
+    for edge in atlas["edges"]:
+        if edge["type"] != "INTERPRETS" or edge["target"] != topic["uid"]: continue
+        reading = nodes[edge["source"]]
+        if reading["authority"] != "SECONDARY_AI" or reading.get("requested_by") != STACK_PIN \
+                or not {"architecture", "runtime", "tools", "limit"} <= {item["role"] for item in reading["evidence"]}:
+            fail("a stack reading must be the AI's, quote all three layers and keep the earlier basis that limits it")
+    def out(kind, source="bhgman:definition:agent-os"):
+        return [e for e in atlas["edges"] if e["type"] == kind and e["source"] == source]
+    subject, runtime, tools = out("ARCHITECTURE_OF"), out("RUNS_ON"), out("USES_TOOL_KIND")
+    if len(subject) != 1 or len(runtime) != 1 or not tools or len({e["target"] for e in tools}) != len(tools):
+        fail("stack must name one architecture subject, one runtime program and each tool kind once")
+    program = nodes[runtime[0]["target"]]
+    basis = out("BUILT_ON", program["uid"])
+    if len(basis) != 1 or len([e for e in atlas["edges"] if e["type"] in STACK_EDGES]) != 3 + len(tools):
+        fail("stack program must be built on one named technology, with no further stack relation")
+    kinds = [nodes[e["target"]] for e in tools]
+    used = {e["target"] for e in atlas["edges"] if e["type"] in STACK_EDGES}
+    if any(n["type"] in {"ToolKind", "Technology", "RuntimeProgram"} and n["uid"] not in used for n in nodes.values()):
+        fail("a stack node is recorded without the relation the user stated")
+    named = [program, nodes[subject[0]["target"]], nodes[basis[0]["target"]], *kinds]
+    for record in [*subject, *runtime, *basis, *tools, *named]:
+        if record["sources"] != [STACK_PIN] or record["authority"] != "SECONDARY_AI":
+            fail("stack must trace to the user's message as an AI-recorded relation")
+    terms = [n["label"] for n in named] + [t for e in [*subject, *runtime, *basis, *tools] for t in e.get("source_terms") or [""]]
+    if any(not term or term not in statement for term in terms) or any(e["source_terms"] != ["cli", "mcp"] for e in tools):
+        fail("stack wording absent from the user's message")
+    # No source says what MOS stands for or which program it is; a name or binding needs a new source and a new check.
+    if set(program) != {"uid", "type", "label", "authority", "sources", "name_expansion", "binding_state"} \
+            or program["name_expansion"] is not None or program["binding_state"] != "NOT_IDENTIFIED" \
+            or not any(q["uid"] == "bhgman:open:mos-identity" for q in atlas["open_questions"]):
+        fail("the MOS program is not identified by any source yet")
+    for kind in kinds:
+        learned = kind["label"].lower().endswith("ai")
+        if set(kind) != {"uid", "type", "label", "authority", "sources", "generator"} or kind["generator"] != ("AI" if learned else "ALGORITHM") \
+                or not (learned or kind["label"].endswith("알고리즘")):
+            fail("tool kinds are the user's examples, not bindings to a repository or command")
+
 
 RECORD_LISTS = ("source_artifacts", "nodes", "edges", "claims", "open_questions", "competency_queries")
 FIXED_FIELDS = ("type", "source", "target", "authority", "label", "text", "question", "reading_status", "source_terms",
-                "text_path", "declaration_path",
+                "text_path", "declaration_path", "generator", "name_expansion", "binding_state",
                 "evidence", "passage_quotes", "source_quote", "answer_uid")
 
 
@@ -411,6 +465,10 @@ def validate(root, atlas, *, flow_repo=None, module_repo=None, harness_repo=None
         check_territory(atlas, nodes, cqs, paths)
     elif any(edge["type"] == "HAS_TERRITORY" for edge in atlas["edges"]):
         fail("territory requires atlas schema 6")
+    if version >= 7:
+        check_stack(atlas, nodes, cqs, paths)
+    elif any(edge["type"] in STACK_EDGES for edge in atlas["edges"]):
+        fail("the architecture stack requires atlas schema 7")
     for node in nodes.values():
         if node["type"] != "Constitution": continue
         declared = json.loads(local_file(root, node.get("declaration_path")).read_text(encoding="utf-8")).get("constitution") or {}
@@ -460,6 +518,37 @@ def self_test(**options):
                                        if e["uid"] != "bhgman:edge:self-grounded-interprets-breakthrough"]
     reworded = changed("bhgman:designation:agent-king", label="agent emperor")
     settled = changed(king_reading, reading_status="AI_READING_NOT_CANON")
+    def before_stack(schema):
+        """The atlas as it stood before the stack: every record that cites the stack message is absent."""
+        old = copy.deepcopy(good); old["schema"] = f"bhgman-research-atlas/{schema}"
+        for name in RECORD_LISTS:
+            old[name] = [x for x in old[name] if STACK_PIN not in [x.get("uid"), *x.get("sources", []), *x.get("source_pins", [])]]
+        return old
+    validate(ROOT, before_stack(6), **options)  # an atlas written before the stack still reads
+    pre_stack = copy.deepcopy(good); pre_stack["schema"] = "bhgman-research-atlas/6"
+    mos, jig_ai = "bhgman:program:mos", "bhgman:tool-kind:jig-generation-ai"
+    named_mos = changed(mos, name_expansion="Manufacturing OS")
+    bound_mos = changed(mos, binding_state="CONNECTED")
+    bound_tool = changed(jig_ai, repository="owner/private-tool")
+    mislabelled_tool = changed(jig_ai, generator="ALGORITHM")
+    invented_tool = changed(jig_ai, label="용접 경로생성 ai")
+    asserted_runtime = changed("bhgman:edge:agent-os-runs-on-mos", authority="SOURCE_DOCUMENT")
+    other_interface = changed("bhgman:edge:agent-os-uses-jig-generation-ai", source_terms=["cli", "sdk"])
+    unasked = copy.deepcopy(good)
+    unasked["open_questions"] = [q for q in unasked["open_questions"] if q["uid"] != "bhgman:open:mos-identity"]
+    extra_stack = copy.deepcopy(good)
+    extra_stack["edges"].append({**next(e for e in good["edges"] if e["uid"] == "bhgman:edge:mos-built-on-hswm"),
+                                 "uid": "bhgman:edge:mos-built-on-transformer", "target": "bhgman:technology:transformer-ai"})
+    promoted_topic = changed("bhgman:topic:agent-os-stack", authority="USER_PRIMARY")
+    orphan_kind = copy.deepcopy(good)
+    orphan_kind["edges"] = [e for e in orphan_kind["edges"] if e["uid"] != "bhgman:edge:agent-os-uses-jig-generation-ai"]
+    unlisted_stack = copy.deepcopy(good)
+    unlisted_stack["edges"] = [e for e in unlisted_stack["edges"] if e["uid"] != "bhgman:edge:persona-reading-agent-os-stack"]
+    stack_reading = "bhgman:reading:three-layer-stack-20261203"
+    unbounded = copy.deepcopy(good)
+    layered = next(n for n in unbounded["nodes"] if n["uid"] == stack_reading)
+    layered["evidence"] = [item for item in layered["evidence"] if item["role"] != "limit"]
+    overread = changed(stack_reading, evidence=[{"source": STACK_PIN, "quote": "MOS는 제조 운영체제다", "role": "runtime"}])
     old_schema = copy.deepcopy(good); old_schema["schema"] = "bhgman-research-atlas/4"
     turf = "bhgman:edge:persona-territory-orbital-motion-cloud"
     wrong_turf = changed(turf, target="bhgman:basis:the-great-flow")
@@ -467,7 +556,7 @@ def self_test(**options):
     unsourced_turf = changed(turf, sources=["source:user:omc-field"])
     reworded_turf = changed(turf, source_terms=["입운구 장", "영토"])
     pre_turf = copy.deepcopy(good); pre_turf["schema"] = "bhgman-research-atlas/5"
-    earlier = copy.deepcopy(good); earlier["schema"] = "bhgman-research-atlas/5"
+    earlier = before_stack(5)
     earlier["edges"] = [e for e in earlier["edges"] if e["type"] != "HAS_TERRITORY"]
     validate(ROOT, earlier, **options)  # an atlas written before the territory relation still reads
     stray_charter = changed("bhgman:constitution", declaration_path="graph/research-atlas.json")
@@ -486,7 +575,9 @@ def self_test(**options):
                 canonized, unlabelled, invented, misattributed, unrequested, reversed_reading, asserted_edge,
                 dropped_source_reading, reworded, settled, old_schema, commentary, orphan_topic, no_premise, unlimited,
                 wrong_turf, granted, unsourced_turf, reworded_turf, pre_turf,
-                stray_charter, adopted_charter, ungoverned):
+                stray_charter, adopted_charter, ungoverned,
+                pre_stack, named_mos, bound_mos, bound_tool, mislabelled_tool, invented_tool, asserted_runtime,
+                other_interface, unasked, extra_stack, overread, promoted_topic, orphan_kind, unlisted_stack, unbounded):
         try: validate(ROOT, bad, **options)
         except ValueError: continue
         fail("counterexample unexpectedly passed")
