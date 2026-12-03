@@ -159,7 +159,7 @@ USL 출력의 `source.digest`는 입력 그래프를, `receipt.resultDigest`는 
 | 층 | 사용자가 한 말 | 그래프의 관계 | 지금 이 저장소에 있는 것 |
 |---|---|---|---|
 | 에이전트 OS | “트랜스포머 AI 인공지능의 아키텍쳐인 agent os” | `ARCHITECTURE_OF` | 하네스·루프·그래프의 도구와 검사 |
-| 돌아가는 자리 | “agent os 가 돌아가는 , HSWM 기반 MOS 프로그램” | `RUNS_ON`, `BUILT_ON` | 없음. MOS가 어느 프로그램인지 정해지지 않았다 |
+| 돌아가는 자리 | “agent os 가 돌아가는 , HSWM 기반 MOS 프로그램” | `RUNS_ON`, `BUILT_ON` | 이 저장소에는 없음. MOS는 비공개 소유 그래프에서 확인했고 위치는 싣지 않는다 |
 | 쓰는 도구 | “agent os 가 사용하는 cli mcp 도구들” | `USES_TOOL_KIND` | 개발 과제용 [하네스 도구 목록](#개발-환경에서-하네스-도구-찾기)뿐이다 |
 
 도구의 예로 든 세 종류는 로봇 경로생성 알고리즘, 지그생성 알고리즘, 지그생성 AI다. 그래프는 이들을 종류로만 기록하고 특정 저장소나 명령에 묶지 않는다. 사용자가 “같은것들”이라고 했으므로 목록은 닫혀 있지 않다.
@@ -204,11 +204,17 @@ jq -r '.nodes[] | select(.type == "TrinityPerson") | "\(.label): \(.stated_as)"'
 
 세 홈의 첫 원문은 질문·기존 홈과의 경계·가설·미실행 실험 제안을 담은 탐색 문서이고 실험 결과는 없다. 하네스·루프·그래프의 개별 실험은 계속 `research:topic:bhgman-agent-os`에 둔다. 인역강 체크아웃에서 `python3 scripts/research_workflow.py report --work-id bhgman-hswm-programming-home-20261203`처럼 조회한다.
 
-사용자는 삼위의 실제 적용이 MOS이고, MOS가 철학과 실제 물리세계 현상을 잇는다고 말했다. [2026-12-03 사용자 발화 원문](../provenance/20261203-mos-application-user.txt) 그래프는 세 위에서 `bhgman:program:mos`로 가는 `APPLIED_IN`을 둔다. 이 관계는 사용자가 지목한 적용 대상을 말할 뿐이고, MOS가 어느 프로그램이며 어디에 있는지는 여전히 `NOT_IDENTIFIED`다.
+사용자는 삼위의 실제 적용이 MOS이고, MOS가 철학과 실제 물리세계 현상을 잇는다고 말했다. [2026-12-03 사용자 발화 원문](../provenance/20261203-mos-application-user.txt) 그래프는 세 위에서 `bhgman:program:mos`로 가는 `APPLIED_IN`을 둔다. 이 관계는 사용자가 지목한 적용 대상을 말할 뿐이고, 적용이 구현됐거나 연결됐다는 뜻이 아니다.
 
 사용자는 성자의 뜻을 이어서 설명했다. HSWM에서는 시맨틱 그래프 자체가 코드이고, 그 코드는 agent로 컴파일된다. [2026-12-03 사용자 발화 원문](../provenance/20261203-hswm-graph-is-code-user.txt) 그래프는 이를 `bhgman:claim:hswm-graph-is-code`로 두고, 무엇이 컴파일하는지는 열린 질문으로 둔다.
 
-검사기는 MOS에 이름 풀이나 연결 상태를 조용히 채우는 변경과, 도구 종류를 저장소·명령에 묶는 변경을 거부한다. 사용자가 MOS를 정하면 그 발화를 새 출처로 넣고 검사를 함께 고친다.
+사용자의 지시로 2026-12-03에 MOS를 소유하는 비공개 표준 그래프를 읽기 전용으로 조회했다. [사용자 발화 원문](../provenance/20261203-mos-owner-graph-user.txt) MOS는 Manufacturing OS이고, 부품 CAD·공간 데이터·질문지 답변에서 공법, 지그와 그리퍼, 설비 선정, 배치, 로봇 동작, 트윈 검증까지 잇는 제조 설계의 공통 기반이다. 세 위는 그 안에서 에이전트 OS, HSWM 표준 그래프로 적은 MOS 프로그램, MCP·CLI로 부르는 제조 도구에 놓인다. 이 요약은 AI가 읽은 관측이며 `bhgman:claim:mos-identified-by-owner-graph`에 있다.
+
+사용자는 MOS 내용을 너무 많이 담지 말라고 했다. 그래서 이 공개 저장소에는 이름 풀이와 정의 한 문단만 두고, 소유 그래프의 위치·고객과 라인·시험 수치는 싣지 않는다. 세 축의 현황과 빈칸을 가리키는 연구는 인역강의 세 연구 홈에 있다. `bhgman:program:mos`의 상태는 `IDENTIFIED_IN_PRIVATE_OWNER_GRAPH`이며, 이 저장소에서 MOS에 연결됐다는 뜻이 아니다.
+
+층의 방향은 열려 있다. 이 아틀라스의 `RUNS_ON`은 에이전트 OS가 MOS 프로그램 위에서 돈다고 읽었고, 소유 그래프의 현재 구현은 MOS 프로그램이 에이전트 OS 위에 놓인다고 적는다. 기존 관계는 고치지 않고 `bhgman:claim:mos-layer-reading-differs`와 `bhgman:open:mos-layer-direction`으로 남겼다.
+
+검사기는 조회 기록 없이 MOS의 이름을 바꾸는 변경, 소유 그래프에 관한 기록에 URL이나 저장소 경로를 넣는 변경, 도구 종류를 저장소·명령에 묶는 변경을 거부한다.
 
 ### 조문이 가리키는 실행 도구
 
@@ -373,7 +379,7 @@ Longinus 원전은 공유 KG에 `sym:SourceDocument:bhgman-longinus-phase-source
 - Lean 파일·정리 수, 외부 표준 준수, 도구 런타임 결과의 현재성
 - 시의 ‘산소’가 가리키는 것, CLOUD CONNECT가 돌파의 결과인지 조건인지
 - agent king의 뜻과 원전의 ‘agent 관료제’와의 관계
-- MOS가 무엇의 약자이고 어느 프로그램인지, 그 프로그램과 두 동작 기반의 관계
+- 에이전트 OS와 MOS 프로그램 중 어느 쪽이 다른 쪽 위에서 도는지, MOS 프로그램과 두 동작 기반의 관계
 - 예로 든 도구 종류가 대응하는 실제 CLI·MCP 도구와 등록 계약
 
 이 항목들은 원전 안에서도 열린 질문·후보·역사적 서술로 나타난다. 새 증거가 생기면

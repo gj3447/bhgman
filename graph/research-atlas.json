@@ -1,5 +1,5 @@
 {
-  "schema": "bhgman-research-atlas/10",
+  "schema": "bhgman-research-atlas/11",
   "scope": "Repository-local reading map; not a shared-KG write or runtime declaration.",
   "repository": "gj3447/bhgman",
   "generated_by": {
@@ -645,6 +645,16 @@
       "bytes": 135,
       "artifact_authority": "SOURCE_DOCUMENT",
       "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:user:mos-owner-graph",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-12-03",
+      "local_path": "provenance/20261203-mos-owner-graph-user.txt",
+      "sha256": "f133e14659bf69dce537acf18752398683dbb4b9125a10f2396af46ee485fde6",
+      "bytes": 376,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
     }
   ],
   "nodes": [
@@ -1057,12 +1067,19 @@
       "uid": "bhgman:program:mos",
       "type": "RuntimeProgram",
       "label": "HSWM 기반 MOS 프로그램",
-      "name_expansion": null,
-      "binding_state": "NOT_IDENTIFIED",
+      "name_expansion": "Manufacturing OS",
+      "binding_state": "IDENTIFIED_IN_PRIVATE_OWNER_GRAPH",
       "authority": "SECONDARY_AI",
       "sources": [
         "source:user:architecture-stack"
-      ]
+      ],
+      "identification": {
+        "directed_by": "source:user:mos-owner-graph",
+        "observed_on": "2026-12-03",
+        "observation_scope": "READ_ONLY_LOOKUP_NOT_SNAPSHOT",
+        "owner_graph": "PRIVATE_NOT_PUBLISHED_HERE",
+        "authority": "SECONDARY_AI"
+      }
     },
     {
       "uid": "bhgman:tool-kind:robot-path-generation",
@@ -1792,6 +1809,27 @@
       "source_pins": [
         "source:user:mos-application"
       ]
+    },
+    {
+      "uid": "bhgman:claim:mos-identified-by-owner-graph",
+      "authority": "SECONDARY_AI",
+      "status": "AI_OBSERVATION_OF_PRIVATE_OWNER_GRAPH",
+      "text": "사용자의 지시로 2026-12-03에 MOS를 소유하는 비공개 표준 그래프를 읽기 전용으로 조회했다. 그 그래프는 MOS를 Manufacturing OS로 풀고, 부품 CAD·공간 데이터·질문지 답변에서 공법, 지그와 그리퍼, 설비 선정, 배치, 로봇 동작, 트윈 검증까지 잇는 제조 설계의 공통 기반으로 정의한다. 비행기맨의 세 위는 그 안에서 에이전트 OS, HSWM 표준 그래프로 적은 MOS 프로그램, 에이전트가 MCP·CLI로 부르는 제조 도구에 놓인다. 이 문장은 AI가 읽은 관측이고 그 그래프의 사본이 아니다. 사용자의 범위 지시에 따라 저장소 위치, 고객과 라인, 시험 수치는 이 공개 저장소에 적지 않는다.",
+      "source_quote": "mos 에 대해서 표준그래프 기반으로 확인",
+      "source_pins": [
+        "source:user:mos-owner-graph"
+      ]
+    },
+    {
+      "uid": "bhgman:claim:mos-layer-reading-differs",
+      "authority": "SECONDARY_AI",
+      "status": "AI_NOTED_DISAGREEMENT",
+      "text": "이 아틀라스의 RUNS_ON은 사용자의 '돌아가는'을 에이전트 OS가 MOS 프로그램 위에서 돈다는 뜻으로 읽었다. 조회한 소유 그래프는 현재 구현에서 반대로 적는다. MOS 프로그램이 에이전트 OS 위에 놓이고, OS는 권한·상태 저장·재개를 결정적으로 집행하며, HSWM은 OS가 허용한 범위 안에서 근거와 순서를 고른다. 같은 그래프는 이 관계가 층·기전·구조의 세 뜻으로 쓰인다고도 적는다. 어느 읽기가 사용자의 뜻인지는 사용자가 정하며, 기존 관계는 고치지 않았다.",
+      "source_quote": "agent os 가 돌아가는",
+      "source_pins": [
+        "source:user:architecture-stack",
+        "source:user:mos-owner-graph"
+      ]
     }
   ],
   "open_questions": [
@@ -1855,14 +1893,6 @@
       ]
     },
     {
-      "uid": "bhgman:open:mos-identity",
-      "question": "MOS는 무엇의 약자이고 어느 프로그램을 가리키는가? 2026-12-03에 이 저장소와 조회한 기록에서는 그 이름의 프로그램을 찾지 못했다.",
-      "state": "NOT_ASSERTED",
-      "sources": [
-        "source:user:architecture-stack"
-      ]
-    },
-    {
       "uid": "bhgman:open:mos-and-operating-bases",
       "question": "HSWM 기반 MOS 프로그램은 앞서 말한 두 동작 기반인 입체운행구름·인역강과 어떤 관계인가?",
       "state": "NOT_ASSERTED",
@@ -1886,6 +1916,15 @@
       "sources": [
         "source:user:trinity",
         "source:user:architecture-stack"
+      ]
+    },
+    {
+      "uid": "bhgman:open:mos-layer-direction",
+      "question": "에이전트 OS가 MOS 프로그램 위에서 도는가, MOS 프로그램이 에이전트 OS 위에서 도는가? 이 아틀라스의 RUNS_ON과 조회한 소유 그래프의 현재 구현은 방향이 다르다.",
+      "state": "NOT_ASSERTED",
+      "sources": [
+        "source:user:architecture-stack",
+        "source:user:mos-owner-graph"
       ]
     },
     {
@@ -2004,6 +2043,13 @@
       "source_pins": [
         "source:user:trinity-research-homes"
       ]
+    }
+  ],
+  "retired": [
+    {
+      "uid": "bhgman:open:mos-identity",
+      "reason": "사용자가 지시한 2026-12-03 소유 그래프 조회로 MOS의 이름 풀이와 정의를 확인했다. 확인 내용은 bhgman:claim:mos-identified-by-owner-graph에 있다.",
+      "replaced_by": "bhgman:claim:mos-identified-by-owner-graph"
     }
   ]
 }

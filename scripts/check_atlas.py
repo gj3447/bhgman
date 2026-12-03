@@ -12,7 +12,7 @@ SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 REVISION = re.compile(r"[0-9a-f]{40}\Z")
 SCOPE = "Repository-local reading map; not a shared-KG write or runtime declaration."
 HARNESS_CQ = "bhgman:cq:harness-tools"
-SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 11)}
+SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 12)}
 READING_STATUS = {"SOURCE_DOCUMENT": {"SOURCE_OPEN_AXIS", "HISTORICAL_TRACE"},
                   "SECONDARY_AI": {"AI_READING_NOT_CANON", "AI_HYPOTHESIS_NOT_CANON"}}
 OXYGEN_READINGS = {"bhgman:reading:resource-independent-cover": "SOURCE_DOCUMENT",
@@ -257,7 +257,7 @@ STACK_PIN = "source:user:architecture-stack"
 STACK_EDGES = {"ARCHITECTURE_OF", "RUNS_ON", "BUILT_ON", "USES_TOOL_KIND"}
 
 
-def check_stack(atlas, nodes, cqs, paths):
+def check_stack(atlas, nodes, cqs, paths, version=10):
     """The stack is the user's wording: an architecture, a runtime program and example tool kinds, bound to nothing."""
     query = cqs.get("bhgman:cq:architecture-stack")
     if not query or query["source_pins"] != [STACK_PIN]: fail("stack question must cite the user's message")
@@ -296,8 +296,9 @@ def check_stack(atlas, nodes, cqs, paths):
     terms = [n["label"] for n in named] + [t for e in [*subject, *runtime, *basis, *tools] for t in e.get("source_terms") or [""]]
     if any(not term or term not in statement for term in terms) or any(e["source_terms"] != ["cli", "mcp"] for e in tools):
         fail("stack wording absent from the user's message")
-    # No source says what MOS stands for or which program it is; a name or binding needs a new source and a new check.
-    if set(program) != {"uid", "type", "label", "authority", "sources", "name_expansion", "binding_state"} \
+    # Until schema 11 no source said what MOS is; from 11 the name comes from a lookup the user directed (check_identification).
+    if version >= 11: check_identification(atlas, program, paths)
+    elif set(program) != {"uid", "type", "label", "authority", "sources", "name_expansion", "binding_state"} \
             or program["name_expansion"] is not None or program["binding_state"] != "NOT_IDENTIFIED" \
             or not any(q["uid"] == "bhgman:open:mos-identity" for q in atlas["open_questions"]):
         fail("the MOS program is not identified by any source yet")
@@ -306,6 +307,36 @@ def check_stack(atlas, nodes, cqs, paths):
         if set(kind) != {"uid", "type", "label", "authority", "sources", "generator"} or kind["generator"] != ("AI" if learned else "ALGORITHM") \
                 or not (learned or kind["label"].endswith("알고리즘")):
             fail("tool kinds are the user's examples, not bindings to a repository or command")
+
+OWNER_PIN = "source:user:mos-owner-graph"
+MOS, MOS_QUESTION = "bhgman:program:mos", "bhgman:open:mos-identity"
+IDENTIFICATION = {"directed_by": OWNER_PIN, "observation_scope": "READ_ONLY_LOOKUP_NOT_SNAPSHOT",
+                  "owner_graph": "PRIVATE_NOT_PUBLISHED_HERE", "authority": "SECONDARY_AI"}
+LOCATOR = re.compile(r"https?://|[\w.-]+/[\w.-]+|@")
+
+
+def check_identification(atlas, program, paths):
+    """MOS is named from a private owner graph the user pointed at: an AI observation, with no locator published here."""
+    seen = program.get("identification") or {}
+    if set(program) != {"uid", "type", "label", "authority", "sources", "name_expansion", "binding_state", "identification"} \
+            or not isinstance(program["name_expansion"], str) or not program["name_expansion"].strip() \
+            or program["binding_state"] != "IDENTIFIED_IN_PRIVATE_OWNER_GRAPH" \
+            or {key: seen.get(key) for key in IDENTIFICATION} != IDENTIFICATION or set(seen) != {*IDENTIFICATION, "observed_on"}:
+        fail("the MOS program must be identified as a read-only observation of a private owner graph")
+    date.fromisoformat(seen["observed_on"])
+    if "mos" not in paths[OWNER_PIN].read_text(encoding="utf-8").lower(): fail("the lookup instruction does not name MOS")
+    if any(q["uid"] == MOS_QUESTION for q in atlas["open_questions"]) \
+            or not any(r.get("uid") == MOS_QUESTION for r in atlas.get("retired", [])):
+        fail("the identity question must be retired once MOS is identified")
+    observed = [c for c in atlas["claims"] if OWNER_PIN in c["source_pins"]]
+    if not any(program["name_expansion"] in c["text"] and c["status"] == "AI_OBSERVATION_OF_PRIVATE_OWNER_GRAPH" for c in observed):
+        fail("the name of MOS must be stated by a claim that records the lookup as an AI observation")
+    cited = [x for name in RECORD_LISTS for x in atlas.get(name, []) if OWNER_PIN in [*x.get("sources", []), *x.get("source_pins", [])]]
+    for record in [program, *cited, *atlas.get("retired", [])]:
+        text = json.dumps({k: v for k, v in record.items() if k not in {"uid", "sources", "source_pins", "local_path", "replaced_by"}},
+                          ensure_ascii=False)
+        if LOCATOR.search(text): fail("a record about the private owner graph carries a locator: " + record["uid"])
+
 
 TRINITY_PIN = "source:user:trinity"
 
@@ -415,6 +446,9 @@ def check_against_base(base, atlas):
                 if old["uid"] not in retired: fail("committed record removed or renamed without retirement: " + old["uid"])
                 continue
             changed = [key for key in FIXED_FIELDS if old.get(key) != new.get(key)]
+            # The one declared state transition: an unidentified MOS gains its name together with its identification record.
+            if old["uid"] == MOS and old.get("binding_state") == "NOT_IDENTIFIED" and "identification" in new \
+                    and set(changed) <= {"name_expansion", "binding_state"}: changed = []
             if changed: fail(f"committed record reworded in place ({', '.join(changed)}): " + old["uid"])
             if any(set(old.get(key, [])) - set(new.get(key, [])) for key in ("sources", "source_pins")):
                 fail("committed record lost a source: " + old["uid"])
@@ -525,7 +559,7 @@ def validate(root, atlas, *, flow_repo=None, module_repo=None, harness_repo=None
     elif any(edge["type"] == "HAS_TERRITORY" for edge in atlas["edges"]):
         fail("territory requires atlas schema 6")
     if version >= 7:
-        check_stack(atlas, nodes, cqs, paths)
+        check_stack(atlas, nodes, cqs, paths, version)
     elif any(edge["type"] in STACK_EDGES for edge in atlas["edges"]):
         fail("the architecture stack requires atlas schema 7")
     if version >= 8:
@@ -541,6 +575,8 @@ def validate(root, atlas, *, flow_repo=None, module_repo=None, harness_repo=None
         check_application(atlas, nodes, paths)
     elif any(edge["type"] == "APPLIED_IN" for edge in atlas["edges"]):
         fail("the MOS application requires atlas schema 10")
+    if version < 11 and any(x["uid"] == OWNER_PIN for x in atlas["source_artifacts"]):
+        fail("the MOS identification requires atlas schema 11")
     for node in nodes.values():
         if node["type"] != "Constitution": continue
         declared = json.loads(local_file(root, node.get("declaration_path")).read_text(encoding="utf-8")).get("constitution") or {}
@@ -594,9 +630,32 @@ def self_test(**options):
         """The atlas as it stood earlier: every record that cites one of the later messages is absent."""
         old = copy.deepcopy(good); old["schema"] = f"bhgman-research-atlas/{schema}"
         if schema < 10: pins = (*pins, APPLY_PIN)
+        if schema < 11:
+            pins = (*pins, OWNER_PIN); old.pop("retired", None)
+            program = next(n for n in old["nodes"] if n["uid"] == MOS)
+            program.pop("identification"); program.update(name_expansion=None, binding_state="NOT_IDENTIFIED")
+            old["open_questions"].append({"uid": MOS_QUESTION, "question": "MOS는 무엇의 약자이고 어느 프로그램을 가리키는가?",
+                                          "state": "NOT_ASSERTED", "sources": [STACK_PIN]})
         for name in RECORD_LISTS:
             old[name] = [x for x in old[name] if not set(pins) & {x.get("uid"), *x.get("sources", []), *x.get("source_pins", [])}]
         return old
+    def revised_in(atlas, uid, **fields):
+        bad = copy.deepcopy(atlas); next(x for x in bad["nodes"] + bad["edges"] if x["uid"] == uid).update(fields); return bad
+    unidentified = before(10)
+    validate(ROOT, unidentified, **options)  # an atlas written before MOS was identified still reads
+    def identified(**fields):
+        bad = copy.deepcopy(good); next(n for n in bad["nodes"] if n["uid"] == MOS)["identification"].update(fields); return bad
+    pre_identification = copy.deepcopy(good); pre_identification["schema"] = "bhgman-research-atlas/10"
+    self_directed, located, published = identified(directed_by=STACK_PIN), identified(locator="owner-graph"), identified(owner_graph="PUBLIC")
+    unnamed, connected_mos = changed(MOS, name_expansion=None), changed(MOS, binding_state="CONNECTED")
+    still_open = copy.deepcopy(good); still_open["open_questions"].append(unidentified["open_questions"][-1])
+    leaked, unobserved = copy.deepcopy(good), copy.deepcopy(good)
+    next(c for c in leaked["claims"] if c["uid"] == "bhgman:claim:mos-identified-by-owner-graph")["text"] += " 위치는 owner/private-graph다."
+    unobserved["claims"] = [c for c in unobserved["claims"] if c["uid"] != "bhgman:claim:mos-identified-by-owner-graph"]
+    check_against_base(unidentified, good)  # the declared transition from unidentified to identified
+    try: check_against_base(unidentified, revised_in(unidentified, MOS, name_expansion="Manufacturing OS"))
+    except ValueError: pass
+    else: fail("MOS was named in place without an identification record")
     def before_stack(schema): return before(schema, STACK_PIN, TRINITY_PIN, HOMES_PIN)
     validate(ROOT, before_stack(6), **options)  # an atlas written before the stack still reads
     validate(ROOT, before(7, TRINITY_PIN, HOMES_PIN), **options)  # and one written before the trinity
@@ -604,7 +663,7 @@ def self_test(**options):
     pre_trinity = before(7, HOMES_PIN)
     pre_homes = before(8)
     validate(ROOT, before(9), **options)  # an atlas written before the MOS application still reads
-    pre_apply = copy.deepcopy(good); pre_apply["schema"] = "bhgman-research-atlas/9"
+    pre_apply = before(10); pre_apply["schema"] = "bhgman-research-atlas/9"
     unapplied = copy.deepcopy(good)
     unapplied["edges"] = [e for e in unapplied["edges"] if e["uid"] != "bhgman:edge:trinity-spirit-applied-in-mos"]
     connected = changed("bhgman:edge:trinity-son-applied-in-mos", authority="SOURCE_DOCUMENT")
@@ -619,16 +678,16 @@ def self_test(**options):
     ratified = changed("bhgman:trinity:spirit", authority="USER_PRIMARY")
     two_persons = before(10, "bhgman:trinity:spirit"); two_persons["edges"] = [e for e in two_persons["edges"] if e["target"] != "bhgman:trinity:spirit"]
     pre_stack = before(6, TRINITY_PIN, HOMES_PIN)
-    mos, jig_ai = "bhgman:program:mos", "bhgman:tool-kind:jig-generation-ai"
-    named_mos = changed(mos, name_expansion="Manufacturing OS")
-    bound_mos = changed(mos, binding_state="CONNECTED")
+    jig_ai = "bhgman:tool-kind:jig-generation-ai"
+    named_mos = revised_in(unidentified, MOS, name_expansion="Manufacturing OS")
+    bound_mos = revised_in(unidentified, MOS, binding_state="CONNECTED")
     bound_tool = changed(jig_ai, repository="owner/private-tool")
     mislabelled_tool = changed(jig_ai, generator="ALGORITHM")
     invented_tool = changed(jig_ai, label="용접 경로생성 ai")
     asserted_runtime = changed("bhgman:edge:agent-os-runs-on-mos", authority="SOURCE_DOCUMENT")
     other_interface = changed("bhgman:edge:agent-os-uses-jig-generation-ai", source_terms=["cli", "sdk"])
-    unasked = copy.deepcopy(good)
-    unasked["open_questions"] = [q for q in unasked["open_questions"] if q["uid"] != "bhgman:open:mos-identity"]
+    unasked = copy.deepcopy(unidentified)
+    unasked["open_questions"] = [q for q in unasked["open_questions"] if q["uid"] != MOS_QUESTION]
     extra_stack = copy.deepcopy(good)
     extra_stack["edges"].append({**next(e for e in good["edges"] if e["uid"] == "bhgman:edge:mos-built-on-hswm"),
                                  "uid": "bhgman:edge:mos-built-on-transformer", "target": "bhgman:technology:transformer-ai"})
@@ -642,13 +701,13 @@ def self_test(**options):
     layered = next(n for n in unbounded["nodes"] if n["uid"] == stack_reading)
     layered["evidence"] = [item for item in layered["evidence"] if item["role"] != "limit"]
     overread = changed(stack_reading, evidence=[{"source": STACK_PIN, "quote": "MOS는 제조 운영체제다", "role": "runtime"}])
-    old_schema = copy.deepcopy(good); old_schema["schema"] = "bhgman-research-atlas/4"
+    old_schema = before(10); old_schema["schema"] = "bhgman-research-atlas/4"
     turf = "bhgman:edge:persona-territory-orbital-motion-cloud"
     wrong_turf = changed(turf, target="bhgman:basis:the-great-flow")
     granted = changed(turf, authority="SOURCE_DOCUMENT")
     unsourced_turf = changed(turf, sources=["source:user:omc-field"])
     reworded_turf = changed(turf, source_terms=["입운구 장", "영토"])
-    pre_turf = copy.deepcopy(good); pre_turf["schema"] = "bhgman-research-atlas/5"
+    pre_turf = before(10); pre_turf["schema"] = "bhgman-research-atlas/5"
     earlier = before_stack(5)
     earlier["edges"] = [e for e in earlier["edges"] if e["type"] != "HAS_TERRITORY"]
     validate(ROOT, earlier, **options)  # an atlas written before the territory relation still reads
@@ -673,7 +732,8 @@ def self_test(**options):
                 other_interface, unasked, extra_stack, overread, promoted_topic, orphan_kind, unlisted_stack, unbounded,
                 pre_trinity, swapped, equated, ratified, two_persons,
                 pre_homes, homeless, shared_home, unrequested_home, what_is_home,
-                pre_apply, unapplied, connected, reworded_apply):
+                pre_apply, unapplied, connected, reworded_apply,
+                pre_identification, self_directed, located, published, unnamed, connected_mos, still_open, leaked, unobserved):
         try: validate(ROOT, bad, **options)
         except ValueError: continue
         fail("counterexample unexpectedly passed")
