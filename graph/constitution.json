@@ -6,9 +6,9 @@
   "status": "IMPLEMENTATION_DESIGN",
   "constitution": {
     "uid": "bhgman:constitution",
-    "version": "1.5",
+    "version": "1.6",
     "path": "CONSTITUTION.md",
-    "sha256": "dc622107dce7b78d2de0cc4b870d8fd6c298a69b3b3f6bed4961fc5b395f9e1e",
+    "sha256": "cad30f2a18d68b099995afb66d7701a156e3a2894d858ecb8299f8e42da4deec",
     "adoption": "USER_REQUESTED_DRAFT",
     "draft_authority": "SECONDARY_AI",
     "request_source": "bhgman:constitution:source:request"
@@ -90,6 +90,13 @@
       "sha256": "1cc8768ff5678386babb969f2b8cfdfb464040b689e02cc87eb06aa752f20768",
       "authority": "USER_PRIMARY",
       "quote": "성부는 agent 아키텍쳐"
+    },
+    {
+      "uid": "bhgman:constitution:source:graph-code",
+      "path": "provenance/20261203-hswm-graph-is-code-user.txt",
+      "sha256": "b49a487560a749dabfd61d717f7e6cb98d7f9b2fd4cf8df2dd6eb88ba601e8e9",
+      "authority": "USER_PRIMARY",
+      "quote": "agent 로 컴파일되는 코드"
     }
   ],
   "articles": [
@@ -389,7 +396,8 @@
       "label": "HSWM",
       "anchor": "article-8",
       "sources": [
-        "bhgman:constitution:source:stack"
+        "bhgman:constitution:source:stack",
+        "bhgman:constitution:source:graph-code"
       ],
       "problem": {
         "uid": "bhgman:constitution:problem:hswm",
@@ -407,7 +415,7 @@
           "skills/bhgman/references/hswm-contract.md",
           "docs/HSWM_SKILLS.md"
         ],
-        "remaining": "이 저장소에서 확인한 native 실행·학습 연결이 없다. 설치된 hswm-dev가 받는 프로젝트에 비행기맨이 없고, 프로젝트를 더하는 일은 HSWM의 소유 범위다. 사용자가 말한 HSWM 기반 MOS 프로그램이 무엇인지도 정해지지 않았다."
+        "remaining": "이 저장소에서 확인한 native 실행·학습 연결이 없다. 설치된 hswm-dev가 받는 프로젝트에 비행기맨이 없고, 프로젝트를 더하는 일은 HSWM의 소유 범위다. 사용자가 말한 HSWM 기반 MOS 프로그램이 무엇인지도 정해지지 않았다. 그래프를 agent로 컴파일하는 경로도 이 저장소에는 없다."
       },
       "criterion": {
         "uid": "bhgman:constitution:criterion:hswm",

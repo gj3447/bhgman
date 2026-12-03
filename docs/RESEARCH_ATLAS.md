@@ -194,6 +194,8 @@ AI의 독해 `bhgman:reading:three-layer-stack-20261203`은 세 층을 계산·�
 jq -r '.nodes[] | select(.type == "TrinityPerson") | "\(.label): \(.stated_as)"' graph/research-atlas.json
 ```
 
+사용자는 성자의 뜻을 이어서 설명했다. HSWM에서는 시맨틱 그래프 자체가 코드이고, 그 코드는 agent로 컴파일된다. [2026-12-03 사용자 발화 원문](../provenance/20261203-hswm-graph-is-code-user.txt) 그래프는 이를 `bhgman:claim:hswm-graph-is-code`로 두고, 무엇이 컴파일하는지는 열린 질문으로 둔다.
+
 검사기는 MOS에 이름 풀이나 연결 상태를 조용히 채우는 변경과, 도구 종류를 저장소·명령에 묶는 변경을 거부한다. 사용자가 MOS를 정하면 그 발화를 새 출처로 넣고 검사를 함께 고친다.
 
 ### 조문이 가리키는 실행 도구
