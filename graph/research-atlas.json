@@ -1,5 +1,5 @@
 {
-  "schema": "bhgman-research-atlas/11",
+  "schema": "bhgman-research-atlas/12",
   "scope": "Repository-local reading map; not a shared-KG write or runtime declaration.",
   "repository": "gj3447/bhgman",
   "generated_by": {
@@ -142,6 +142,14 @@
       "direction": "source_to_target",
       "cardinality": "many_to_many",
       "meaning": "출처가 그 시스템이 돌아가는 곳으로 지목한 프로그램을 가리킨다. 그 프로그램이 구현됐거나 연결됐다고 주장하지 않으며, 동작 기반(HAS_OPERATING_BASIS)과의 관계는 지정하지 않는다."
+    },
+    {
+      "type": "RUNS_PROGRAM",
+      "domain": "SystemDefinition",
+      "range": "RuntimeProgram",
+      "direction": "source_to_target",
+      "cardinality": "many_to_many",
+      "meaning": "그 시스템이 바탕이 되어 대상 프로그램을 돌린다. 프로그램이 시스템 위에 놓인다. 그 프로그램이 이 저장소에서 구현됐거나 연결됐다고 주장하지 않는다."
     },
     {
       "type": "BUILT_ON",
@@ -653,6 +661,16 @@
       "local_path": "provenance/20261203-mos-owner-graph-user.txt",
       "sha256": "f133e14659bf69dce537acf18752398683dbb4b9125a10f2396af46ee485fde6",
       "bytes": 376,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:user:mos-decisions-delegated",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-12-03",
+      "local_path": "provenance/20261203-mos-decisions-delegated-user.txt",
+      "sha256": "0cf4514dc6f839e9cff4959b2a2874beacf76c3d1d94b1065d97a9e066d909bf",
+      "bytes": 44,
       "artifact_authority": "SOURCE_DOCUMENT",
       "content_authority": "USER_PRIMARY"
     }
@@ -1568,13 +1586,14 @@
       ]
     },
     {
-      "uid": "bhgman:edge:agent-os-runs-on-mos",
-      "type": "RUNS_ON",
+      "uid": "bhgman:edge:agent-os-runs-mos-program",
+      "type": "RUNS_PROGRAM",
       "source": "bhgman:definition:agent-os",
       "target": "bhgman:program:mos",
       "authority": "SECONDARY_AI",
       "sources": [
-        "source:user:architecture-stack"
+        "source:user:architecture-stack",
+        "source:user:mos-decisions-delegated"
       ],
       "source_terms": [
         "돌아가는"
@@ -1821,14 +1840,25 @@
       ]
     },
     {
-      "uid": "bhgman:claim:mos-layer-reading-differs",
+      "uid": "bhgman:claim:mos-layer-direction-decided",
       "authority": "SECONDARY_AI",
-      "status": "AI_NOTED_DISAGREEMENT",
-      "text": "이 아틀라스의 RUNS_ON은 사용자의 '돌아가는'을 에이전트 OS가 MOS 프로그램 위에서 돈다는 뜻으로 읽었다. 조회한 소유 그래프는 현재 구현에서 반대로 적는다. MOS 프로그램이 에이전트 OS 위에 놓이고, OS는 권한·상태 저장·재개를 결정적으로 집행하며, HSWM은 OS가 허용한 범위 안에서 근거와 순서를 고른다. 같은 그래프는 이 관계가 층·기전·구조의 세 뜻으로 쓰인다고도 적는다. 어느 읽기가 사용자의 뜻인지는 사용자가 정하며, 기존 관계는 고치지 않았다.",
+      "status": "AI_DECISION_DELEGATED_BY_USER",
+      "text": "사용자가 층의 방향을 정해 달라고 맡겨 AI가 정했다. MOS 프로그램이 에이전트 OS 위에서 돈다. 에이전트 OS는 바탕으로서 권한·상태 저장·재개를 집행하고, HSWM 표준 그래프로 적은 MOS 프로그램은 그 위에서 근거와 순서를 고른다. 근거는 둘이다. 사용자의 '돌아가는'은 에이전트 OS가 돌리는 프로그램으로도 읽히고, 조회한 소유 그래프의 현재 구현이 이 방향이다. 앞서 반대로 읽은 관계는 은퇴시켰고, 같은 날의 세 층 독해에 남은 '돌아가는 자리'라는 표현은 이 결정보다 앞선 것이다. 사용자가 달리 말하면 그 말을 따른다.",
       "source_quote": "agent os 가 돌아가는",
       "source_pins": [
         "source:user:architecture-stack",
-        "source:user:mos-owner-graph"
+        "source:user:mos-decisions-delegated"
+      ]
+    },
+    {
+      "uid": "bhgman:claim:hyeondong-reading-decided",
+      "authority": "SECONDARY_AI",
+      "status": "AI_DECISION_DELEGATED_BY_USER",
+      "text": "사용자가 '현동'의 뜻을 정해 달라고 맡겨 AI가 정했다. 現動, 곧 실제로 움직이는 일로 읽는다. 앞의 '현상'이 물리세계에서 관측되는 것이라면 '현동'은 물리세계에서 일어나게 하는 움직임이다. MOS에서는 스캔과 측정이 앞의 것이고 로봇과 설비의 동작이 뒤의 것이다. '행동'의 오타일 가능성은 남아 있으며, 그 경우에도 관측과 대비되는 움직임이라는 뜻은 같다. 사용자가 달리 말하면 그 말을 따른다.",
+      "source_quote": "현상 현동의 연결",
+      "source_pins": [
+        "source:user:mos-application",
+        "source:user:mos-decisions-delegated"
       ]
     }
   ],
@@ -1916,15 +1946,6 @@
       "sources": [
         "source:user:trinity",
         "source:user:architecture-stack"
-      ]
-    },
-    {
-      "uid": "bhgman:open:mos-layer-direction",
-      "question": "에이전트 OS가 MOS 프로그램 위에서 도는가, MOS 프로그램이 에이전트 OS 위에서 도는가? 이 아틀라스의 RUNS_ON과 조회한 소유 그래프의 현재 구현은 방향이 다르다.",
-      "state": "NOT_ASSERTED",
-      "sources": [
-        "source:user:architecture-stack",
-        "source:user:mos-owner-graph"
       ]
     },
     {
@@ -2050,6 +2071,21 @@
       "uid": "bhgman:open:mos-identity",
       "reason": "사용자가 지시한 2026-12-03 소유 그래프 조회로 MOS의 이름 풀이와 정의를 확인했다. 확인 내용은 bhgman:claim:mos-identified-by-owner-graph에 있다.",
       "replaced_by": "bhgman:claim:mos-identified-by-owner-graph"
+    },
+    {
+      "uid": "bhgman:edge:agent-os-runs-on-mos",
+      "reason": "사용자가 맡긴 결정으로 층의 방향을 MOS 프로그램이 에이전트 OS 위에서 도는 것으로 정했다.",
+      "replaced_by": "bhgman:edge:agent-os-runs-mos-program"
+    },
+    {
+      "uid": "bhgman:claim:mos-layer-reading-differs",
+      "reason": "두 읽기가 다르다는 기록은 방향 결정으로 대체됐다.",
+      "replaced_by": "bhgman:claim:mos-layer-direction-decided"
+    },
+    {
+      "uid": "bhgman:open:mos-layer-direction",
+      "reason": "사용자가 맡긴 결정으로 답했다.",
+      "replaced_by": "bhgman:claim:mos-layer-direction-decided"
     }
   ]
 }

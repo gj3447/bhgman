@@ -159,7 +159,7 @@ USL 출력의 `source.digest`는 입력 그래프를, `receipt.resultDigest`는 
 | 층 | 사용자가 한 말 | 그래프의 관계 | 지금 이 저장소에 있는 것 |
 |---|---|---|---|
 | 에이전트 OS | “트랜스포머 AI 인공지능의 아키텍쳐인 agent os” | `ARCHITECTURE_OF` | 하네스·루프·그래프의 도구와 검사 |
-| 돌아가는 자리 | “agent os 가 돌아가는 , HSWM 기반 MOS 프로그램” | `RUNS_ON`, `BUILT_ON` | 이 저장소에는 없음. MOS는 비공개 소유 그래프에서 확인했고 위치는 싣지 않는다 |
+| 돌아가는 자리 | “agent os 가 돌아가는 , HSWM 기반 MOS 프로그램” | `RUNS_PROGRAM`, `BUILT_ON` | 이 저장소에는 없음. MOS는 비공개 소유 그래프에서 확인했고 위치는 싣지 않는다 |
 | 쓰는 도구 | “agent os 가 사용하는 cli mcp 도구들” | `USES_TOOL_KIND` | 개발 과제용 [하네스 도구 목록](#개발-환경에서-하네스-도구-찾기)뿐이다 |
 
 도구의 예로 든 세 종류는 로봇 경로생성 알고리즘, 지그생성 알고리즘, 지그생성 AI다. 그래프는 이들을 종류로만 기록하고 특정 저장소나 명령에 묶지 않는다. 사용자가 “같은것들”이라고 했으므로 목록은 닫혀 있지 않다.
@@ -170,7 +170,7 @@ jq '
   | "bhgman:definition:agent-os" as $os
   | def out($type; $from): [$atlas.edges[] | select(.type == $type and .source == $from)];
     {architecture_of: [out("ARCHITECTURE_OF"; $os)[] | $nodes[.target].label],
-     runs_on: [out("RUNS_ON"; $os)[] | $nodes[.target] as $program
+     runs_program: [out("RUNS_PROGRAM"; $os)[] | $nodes[.target] as $program
                | {program: $program.label, identified: $program.binding_state,
                   built_on: [out("BUILT_ON"; $program.uid)[] | $nodes[.target].label]}],
      tool_kinds: [out("USES_TOOL_KIND"; $os)[] | {kind: $nodes[.target].label, generator: $nodes[.target].generator, interfaces: .source_terms}],
@@ -212,7 +212,7 @@ jq -r '.nodes[] | select(.type == "TrinityPerson") | "\(.label): \(.stated_as)"'
 
 사용자는 MOS 내용을 너무 많이 담지 말라고 했다. 그래서 이 공개 저장소에는 이름 풀이와 정의 한 문단만 두고, 소유 그래프의 위치·고객과 라인·시험 수치는 싣지 않는다. 세 축의 현황과 빈칸을 가리키는 연구는 인역강의 세 연구 홈에 있다. `bhgman:program:mos`의 상태는 `IDENTIFIED_IN_PRIVATE_OWNER_GRAPH`이며, 이 저장소에서 MOS에 연결됐다는 뜻이 아니다.
 
-층의 방향은 열려 있다. 이 아틀라스의 `RUNS_ON`은 에이전트 OS가 MOS 프로그램 위에서 돈다고 읽었고, 소유 그래프의 현재 구현은 MOS 프로그램이 에이전트 OS 위에 놓인다고 적는다. 기존 관계는 고치지 않고 `bhgman:claim:mos-layer-reading-differs`와 `bhgman:open:mos-layer-direction`으로 남겼다.
+층의 방향과 “현동”의 뜻은 사용자가 정해 달라고 맡겨 AI가 정했다. [2026-12-03 사용자 발화 원문](../provenance/20261203-mos-decisions-delegated-user.txt) MOS 프로그램이 에이전트 OS 위에서 돈다. 에이전트 OS는 바탕으로서 권한·상태 저장·재개를 집행하고, MOS 프로그램은 그 위에서 근거와 순서를 고른다. 그래프의 관계는 `RUNS_ON`에서 `RUNS_PROGRAM`으로 바꿨고 앞의 관계는 이유와 함께 은퇴시켰다. “현동”은 現動, 곧 실제로 움직이는 일로 읽는다. 현상이 관측되는 것이라면 현동은 일어나게 하는 움직임이다. 두 결정은 `AI_DECISION_DELEGATED_BY_USER` 상태의 주장으로 있고, 사용자가 달리 말하면 그 말을 따른다.
 
 검사기는 조회 기록 없이 MOS의 이름을 바꾸는 변경, 소유 그래프에 관한 기록에 URL이나 저장소 경로를 넣는 변경, 도구 종류를 저장소·명령에 묶는 변경을 거부한다.
 
@@ -379,7 +379,7 @@ Longinus 원전은 공유 KG에 `sym:SourceDocument:bhgman-longinus-phase-source
 - Lean 파일·정리 수, 외부 표준 준수, 도구 런타임 결과의 현재성
 - 시의 ‘산소’가 가리키는 것, CLOUD CONNECT가 돌파의 결과인지 조건인지
 - agent king의 뜻과 원전의 ‘agent 관료제’와의 관계
-- 에이전트 OS와 MOS 프로그램 중 어느 쪽이 다른 쪽 위에서 도는지, MOS 프로그램과 두 동작 기반의 관계
+- MOS 프로그램과 두 동작 기반의 관계
 - 예로 든 도구 종류가 대응하는 실제 CLI·MCP 도구와 등록 계약
 
 이 항목들은 원전 안에서도 열린 질문·후보·역사적 서술로 나타난다. 새 증거가 생기면

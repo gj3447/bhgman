@@ -12,7 +12,7 @@ SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 REVISION = re.compile(r"[0-9a-f]{40}\Z")
 SCOPE = "Repository-local reading map; not a shared-KG write or runtime declaration."
 HARNESS_CQ = "bhgman:cq:harness-tools"
-SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 12)}
+SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 13)}
 READING_STATUS = {"SOURCE_DOCUMENT": {"SOURCE_OPEN_AXIS", "HISTORICAL_TRACE"},
                   "SECONDARY_AI": {"AI_READING_NOT_CANON", "AI_HYPOTHESIS_NOT_CANON"}}
 OXYGEN_READINGS = {"bhgman:reading:resource-independent-cover": "SOURCE_DOCUMENT",
@@ -254,7 +254,9 @@ def check_territory(atlas, nodes, cqs, paths):
         fail("territory wording absent from the user's messages")
 
 STACK_PIN = "source:user:architecture-stack"
-STACK_EDGES = {"ARCHITECTURE_OF", "RUNS_ON", "BUILT_ON", "USES_TOOL_KIND"}
+STACK_EDGES = {"ARCHITECTURE_OF", "RUNS_ON", "RUNS_PROGRAM", "BUILT_ON", "USES_TOOL_KIND"}
+DECIDE_PIN = "source:user:mos-decisions-delegated"
+DECIDED = "AI_DECISION_DELEGATED_BY_USER"
 
 
 def check_stack(atlas, nodes, cqs, paths, version=10):
@@ -278,7 +280,10 @@ def check_stack(atlas, nodes, cqs, paths, version=10):
             fail("a stack reading must be the AI's, quote all three layers and keep the earlier basis that limits it")
     def out(kind, source="bhgman:definition:agent-os"):
         return [e for e in atlas["edges"] if e["type"] == kind and e["source"] == source]
-    subject, runtime, tools = out("ARCHITECTURE_OF"), out("RUNS_ON"), out("USES_TOOL_KIND")
+    # Until schema 12 the OS was read as running on the program; the user then delegated the direction and it was reversed.
+    stale = "RUNS_PROGRAM" if version < 12 else "RUNS_ON"
+    if any(e["type"] == stale for e in atlas["edges"]): fail("the layer direction does not match the atlas schema")
+    subject, runtime, tools = out("ARCHITECTURE_OF"), out("RUNS_ON" if version < 12 else "RUNS_PROGRAM"), out("USES_TOOL_KIND")
     if len(subject) != 1 or len(runtime) != 1 or not tools or len({e["target"] for e in tools}) != len(tools):
         fail("stack must name one architecture subject, one runtime program and each tool kind once")
     program = nodes[runtime[0]["target"]]
@@ -290,8 +295,15 @@ def check_stack(atlas, nodes, cqs, paths, version=10):
     if any(n["type"] in {"ToolKind", "Technology", "RuntimeProgram"} and n["uid"] not in used for n in nodes.values()):
         fail("a stack node is recorded without the relation the user stated")
     named = [program, nodes[subject[0]["target"]], nodes[basis[0]["target"]], *kinds]
+    if version >= 12:
+        if "정해" not in paths[DECIDE_PIN].read_text(encoding="utf-8"): fail("the user's message does not delegate a decision")
+        decided = [c for c in atlas["claims"] if c["status"] == DECIDED]
+        if any(DECIDE_PIN not in c["source_pins"] or "사용자가 달리 말하면" not in c["text"] for c in decided) \
+                or not any("에이전트 OS 위에서" in c["text"] and STACK_PIN in c["source_pins"] for c in decided):
+            fail("a delegated decision must cite the delegation, stay revisable and state the layer direction")
     for record in [*subject, *runtime, *basis, *tools, *named]:
-        if record["sources"] != [STACK_PIN] or record["authority"] != "SECONDARY_AI":
+        expected = [STACK_PIN, DECIDE_PIN] if version >= 12 and record in runtime else [STACK_PIN]
+        if record["sources"] != expected or record["authority"] != "SECONDARY_AI":
             fail("stack must trace to the user's message as an AI-recorded relation")
     terms = [n["label"] for n in named] + [t for e in [*subject, *runtime, *basis, *tools] for t in e.get("source_terms") or [""]]
     if any(not term or term not in statement for term in terms) or any(e["source_terms"] != ["cli", "mcp"] for e in tools):
@@ -630,6 +642,10 @@ def self_test(**options):
         """The atlas as it stood earlier: every record that cites one of the later messages is absent."""
         old = copy.deepcopy(good); old["schema"] = f"bhgman-research-atlas/{schema}"
         if schema < 10: pins = (*pins, APPLY_PIN)
+        if schema < 12:
+            pins = (*pins, DECIDE_PIN); old["retired"] = [r for r in old["retired"] if r["uid"] == MOS_QUESTION]
+            old["edges"].append({"uid": "bhgman:edge:agent-os-runs-on-mos", "type": "RUNS_ON", "source": "bhgman:definition:agent-os",
+                                 "target": MOS, "authority": "SECONDARY_AI", "sources": [STACK_PIN], "source_terms": ["돌아가는"]})
         if schema < 11:
             pins = (*pins, OWNER_PIN); old.pop("retired", None)
             program = next(n for n in old["nodes"] if n["uid"] == MOS)
@@ -641,6 +657,16 @@ def self_test(**options):
         return old
     def revised_in(atlas, uid, **fields):
         bad = copy.deepcopy(atlas); next(x for x in bad["nodes"] + bad["edges"] if x["uid"] == uid).update(fields); return bad
+    validate(ROOT, before(11), **options)  # an atlas written before the layer direction was decided still reads
+    runtime_edge = "bhgman:edge:agent-os-runs-mos-program"
+    pre_decision = copy.deepcopy(good); pre_decision["schema"] = "bhgman-research-atlas/11"
+    both_ways = copy.deepcopy(good); both_ways["edges"].append(before(11)["edges"][-1])
+    self_decided = changed(runtime_edge, sources=[STACK_PIN])
+    undecided, final, ratified_decision = copy.deepcopy(good), copy.deepcopy(good), copy.deepcopy(good)
+    undecided["claims"] = [c for c in undecided["claims"] if c["uid"] != "bhgman:claim:mos-layer-direction-decided"]
+    verdict = next(c for c in final["claims"] if c["uid"] == "bhgman:claim:hyeondong-reading-decided")
+    verdict["text"] = verdict["text"].replace("사용자가 달리 말하면 그 말을 따른다.", "이것이 확정된 뜻이다.")
+    next(c for c in ratified_decision["claims"] if c["status"] == DECIDED)["source_pins"] = [STACK_PIN]
     unidentified = before(10)
     validate(ROOT, unidentified, **options)  # an atlas written before MOS was identified still reads
     def identified(**fields):
@@ -684,7 +710,7 @@ def self_test(**options):
     bound_tool = changed(jig_ai, repository="owner/private-tool")
     mislabelled_tool = changed(jig_ai, generator="ALGORITHM")
     invented_tool = changed(jig_ai, label="용접 경로생성 ai")
-    asserted_runtime = changed("bhgman:edge:agent-os-runs-on-mos", authority="SOURCE_DOCUMENT")
+    asserted_runtime = changed(runtime_edge, authority="SOURCE_DOCUMENT")
     other_interface = changed("bhgman:edge:agent-os-uses-jig-generation-ai", source_terms=["cli", "sdk"])
     unasked = copy.deepcopy(unidentified)
     unasked["open_questions"] = [q for q in unasked["open_questions"] if q["uid"] != MOS_QUESTION]
@@ -733,6 +759,7 @@ def self_test(**options):
                 pre_trinity, swapped, equated, ratified, two_persons,
                 pre_homes, homeless, shared_home, unrequested_home, what_is_home,
                 pre_apply, unapplied, connected, reworded_apply,
+                pre_decision, both_ways, self_decided, undecided, final, ratified_decision,
                 pre_identification, self_directed, located, published, unnamed, connected_mos, still_open, leaked, unobserved):
         try: validate(ROOT, bad, **options)
         except ValueError: continue
