@@ -204,6 +204,8 @@ jq -r '.nodes[] | select(.type == "TrinityPerson") | "\(.label): \(.stated_as)"'
 
 세 홈의 첫 원문은 질문·기존 홈과의 경계·가설·미실행 실험 제안을 담은 탐색 문서이고 실험 결과는 없다. 하네스·루프·그래프의 개별 실험은 계속 `research:topic:bhgman-agent-os`에 둔다. 인역강 체크아웃에서 `python3 scripts/research_workflow.py report --work-id bhgman-hswm-programming-home-20261203`처럼 조회한다.
 
+사용자는 삼위의 실제 적용이 MOS이고, MOS가 철학과 실제 물리세계 현상을 잇는다고 말했다. [2026-12-03 사용자 발화 원문](../provenance/20261203-mos-application-user.txt) 그래프는 세 위에서 `bhgman:program:mos`로 가는 `APPLIED_IN`을 둔다. 이 관계는 사용자가 지목한 적용 대상을 말할 뿐이고, MOS가 어느 프로그램이며 어디에 있는지는 여전히 `NOT_IDENTIFIED`다.
+
 사용자는 성자의 뜻을 이어서 설명했다. HSWM에서는 시맨틱 그래프 자체가 코드이고, 그 코드는 agent로 컴파일된다. [2026-12-03 사용자 발화 원문](../provenance/20261203-hswm-graph-is-code-user.txt) 그래프는 이를 `bhgman:claim:hswm-graph-is-code`로 두고, 무엇이 컴파일하는지는 열린 질문으로 둔다.
 
 검사기는 MOS에 이름 풀이나 연결 상태를 조용히 채우는 변경과, 도구 종류를 저장소·명령에 묶는 변경을 거부한다. 사용자가 MOS를 정하면 그 발화를 새 출처로 넣고 검사를 함께 고친다.

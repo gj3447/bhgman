@@ -12,7 +12,7 @@ SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 REVISION = re.compile(r"[0-9a-f]{40}\Z")
 SCOPE = "Repository-local reading map; not a shared-KG write or runtime declaration."
 HARNESS_CQ = "bhgman:cq:harness-tools"
-SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 10)}
+SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 11)}
 READING_STATUS = {"SOURCE_DOCUMENT": {"SOURCE_OPEN_AXIS", "HISTORICAL_TRACE"},
                   "SECONDARY_AI": {"AI_READING_NOT_CANON", "AI_HYPOTHESIS_NOT_CANON"}}
 OXYGEN_READINGS = {"bhgman:reading:resource-independent-cover": "SOURCE_DOCUMENT",
@@ -351,6 +351,21 @@ def trinity_homes(atlas, nodes, cqs):
             fail("trinity research home lacks its registered identity")
     return homes
 
+APPLY_PIN = "source:user:mos-application"
+
+
+def check_application(atlas, nodes, paths):
+    """The user named MOS as where the trinity is applied; that is a stated target, not a working connection."""
+    statement = paths[APPLY_PIN].read_text(encoding="utf-8")
+    edges = [e for e in atlas["edges"] if e["type"] == "APPLIED_IN"]
+    persons = sorted(n["uid"] for n in nodes.values() if n["type"] == "TrinityPerson")
+    if sorted(e["source"] for e in edges) != persons or {e["target"] for e in edges} != {"bhgman:program:mos"}:
+        fail("each person of the trinity must name the MOS program as its application once")
+    for edge in edges:
+        terms = edge.get("source_terms")
+        if edge["sources"] != [APPLY_PIN] or edge["authority"] != "SECONDARY_AI" or not terms or any(t not in statement for t in terms):
+            fail("the application must trace to the user's wording as an AI-recorded relation")
+
 
 RECORD_LISTS = ("source_artifacts", "nodes", "edges", "claims", "open_questions", "competency_queries")
 FIXED_FIELDS = ("type", "source", "target", "authority", "label", "text", "question", "reading_status", "source_terms",
@@ -522,6 +537,10 @@ def validate(root, atlas, *, flow_repo=None, module_repo=None, harness_repo=None
             if not atlas_only: verify_research_home(home, flow_repo or root.parent / "THE_GREAT_FLOW", None)
     elif any(edge["type"] == "RESEARCHED_IN" for edge in atlas["edges"]):
         fail("trinity research homes require atlas schema 9")
+    if version >= 10:
+        check_application(atlas, nodes, paths)
+    elif any(edge["type"] == "APPLIED_IN" for edge in atlas["edges"]):
+        fail("the MOS application requires atlas schema 10")
     for node in nodes.values():
         if node["type"] != "Constitution": continue
         declared = json.loads(local_file(root, node.get("declaration_path")).read_text(encoding="utf-8")).get("constitution") or {}
@@ -574,6 +593,7 @@ def self_test(**options):
     def before(schema, *pins):
         """The atlas as it stood earlier: every record that cites one of the later messages is absent."""
         old = copy.deepcopy(good); old["schema"] = f"bhgman-research-atlas/{schema}"
+        if schema < 10: pins = (*pins, APPLY_PIN)
         for name in RECORD_LISTS:
             old[name] = [x for x in old[name] if not set(pins) & {x.get("uid"), *x.get("sources", []), *x.get("source_pins", [])}]
         return old
@@ -582,7 +602,13 @@ def self_test(**options):
     validate(ROOT, before(7, TRINITY_PIN, HOMES_PIN), **options)  # and one written before the trinity
     validate(ROOT, before(8, HOMES_PIN), **options)  # and one written before its research homes
     pre_trinity = before(7, HOMES_PIN)
-    pre_homes = copy.deepcopy(good); pre_homes["schema"] = "bhgman-research-atlas/8"
+    pre_homes = before(8)
+    validate(ROOT, before(9), **options)  # an atlas written before the MOS application still reads
+    pre_apply = copy.deepcopy(good); pre_apply["schema"] = "bhgman-research-atlas/9"
+    unapplied = copy.deepcopy(good)
+    unapplied["edges"] = [e for e in unapplied["edges"] if e["uid"] != "bhgman:edge:trinity-spirit-applied-in-mos"]
+    connected = changed("bhgman:edge:trinity-son-applied-in-mos", authority="SOURCE_DOCUMENT")
+    reworded_apply = changed("bhgman:edge:trinity-son-applied-in-mos", source_terms=["MOS에 배포됨"])
     homeless = copy.deepcopy(good)
     homeless["edges"] = [e for e in homeless["edges"] if e["uid"] != "bhgman:edge:trinity-son-researched-in-home"]
     shared_home = changed("bhgman:edge:trinity-son-researched-in-home", target="bhgman:research:trinity-father")
@@ -591,7 +617,7 @@ def self_test(**options):
     swapped = changed("bhgman:trinity:father", stated_as="hswm 프로그래밍")
     equated = changed("bhgman:trinity:son", same_as="bhgman:program:mos")
     ratified = changed("bhgman:trinity:spirit", authority="USER_PRIMARY")
-    two_persons = before(9, "bhgman:trinity:spirit"); two_persons["edges"] = [e for e in two_persons["edges"] if e["target"] != "bhgman:trinity:spirit"]
+    two_persons = before(10, "bhgman:trinity:spirit"); two_persons["edges"] = [e for e in two_persons["edges"] if e["target"] != "bhgman:trinity:spirit"]
     pre_stack = before(6, TRINITY_PIN, HOMES_PIN)
     mos, jig_ai = "bhgman:program:mos", "bhgman:tool-kind:jig-generation-ai"
     named_mos = changed(mos, name_expansion="Manufacturing OS")
@@ -646,7 +672,8 @@ def self_test(**options):
                 pre_stack, named_mos, bound_mos, bound_tool, mislabelled_tool, invented_tool, asserted_runtime,
                 other_interface, unasked, extra_stack, overread, promoted_topic, orphan_kind, unlisted_stack, unbounded,
                 pre_trinity, swapped, equated, ratified, two_persons,
-                pre_homes, homeless, shared_home, unrequested_home, what_is_home):
+                pre_homes, homeless, shared_home, unrequested_home, what_is_home,
+                pre_apply, unapplied, connected, reworded_apply):
         try: validate(ROOT, bad, **options)
         except ValueError: continue
         fail("counterexample unexpectedly passed")

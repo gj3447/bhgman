@@ -1,5 +1,5 @@
 {
-  "schema": "bhgman-research-atlas/9",
+  "schema": "bhgman-research-atlas/10",
   "scope": "Repository-local reading map; not a shared-KG write or runtime declaration.",
   "repository": "gj3447/bhgman",
   "generated_by": {
@@ -174,6 +174,14 @@
       "direction": "source_to_target",
       "cardinality": "one_to_one",
       "meaning": "사용자의 요청으로 그 위의 연구를 이어가도록 연 인역강 연구 홈을 가리킨다. 홈이 열렸다는 것만 말하며 연구 결과가 있다는 뜻은 아니다."
+    },
+    {
+      "type": "APPLIED_IN",
+      "domain": "TrinityPerson",
+      "range": "RuntimeProgram",
+      "direction": "source_to_target",
+      "cardinality": "many_to_many",
+      "meaning": "출처가 그 위의 실제 적용으로 지목한 프로그램을 가리킨다. 적용이 구현됐거나 연결됐다고 주장하지 않으며, 그 프로그램이 무엇인지도 정하지 않는다."
     }
   ],
   "source_artifacts": [
@@ -625,6 +633,16 @@
       "local_path": "provenance/20261203-trinity-research-homes-user.txt",
       "sha256": "c197515bc9d9e12f6ce13a567e502eb5b15ebbf2b19bfe8d401c330a3daedb71",
       "bytes": 106,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:user:mos-application",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-12-03",
+      "local_path": "provenance/20261203-mos-application-user.txt",
+      "sha256": "9b4d31ef74aea01f3c2e63c1ef2a08e6d24afc85346d0477432256f680d3b5a3",
+      "bytes": 135,
       "artifact_authority": "SOURCE_DOCUMENT",
       "content_authority": "USER_PRIMARY"
     }
@@ -1679,6 +1697,45 @@
       "sources": [
         "source:user:trinity-research-homes"
       ]
+    },
+    {
+      "uid": "bhgman:edge:trinity-father-applied-in-mos",
+      "type": "APPLIED_IN",
+      "source": "bhgman:trinity:father",
+      "target": "bhgman:program:mos",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:mos-application"
+      ],
+      "source_terms": [
+        "실제 적용이 mos"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:trinity-son-applied-in-mos",
+      "type": "APPLIED_IN",
+      "source": "bhgman:trinity:son",
+      "target": "bhgman:program:mos",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:mos-application"
+      ],
+      "source_terms": [
+        "실제 적용이 mos"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:trinity-spirit-applied-in-mos",
+      "type": "APPLIED_IN",
+      "source": "bhgman:trinity:spirit",
+      "target": "bhgman:program:mos",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:mos-application"
+      ],
+      "source_terms": [
+        "실제 적용이 mos"
+      ]
     }
   ],
   "claims": [
@@ -1724,6 +1781,16 @@
       "source_pins": [
         "source:user:hswm-graph-is-code",
         "source:user:trinity"
+      ]
+    },
+    {
+      "uid": "bhgman:claim:mos-is-the-application",
+      "authority": "SECONDARY_AI",
+      "status": "USER_STATEMENT_SUMMARY",
+      "text": "사용자는 삼위와 그 연구의 실제 적용이 MOS이며, MOS가 철학과 실제 물리세계 현상을 잇는다고 말했다. '이거'가 삼위 전체를 가리킨다고 읽은 것은 AI의 해석이다. MOS가 어느 프로그램이고 어디에 있는지는 이 발화에도 없다.",
+      "source_quote": "이거 실제 적용이 mos",
+      "source_pins": [
+        "source:user:mos-application"
       ]
     }
   ],
