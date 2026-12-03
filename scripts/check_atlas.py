@@ -12,7 +12,7 @@ SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 REVISION = re.compile(r"[0-9a-f]{40}\Z")
 SCOPE = "Repository-local reading map; not a shared-KG write or runtime declaration."
 HARNESS_CQ = "bhgman:cq:harness-tools"
-SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 9)}
+SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 10)}
 READING_STATUS = {"SOURCE_DOCUMENT": {"SOURCE_OPEN_AXIS", "HISTORICAL_TRACE"},
                   "SECONDARY_AI": {"AI_READING_NOT_CANON", "AI_HYPOTHESIS_NOT_CANON"}}
 OXYGEN_READINGS = {"bhgman:reading:resource-independent-cover": "SOURCE_DOCUMENT",
@@ -329,6 +329,28 @@ def check_trinity(atlas, nodes, cqs, paths):
                 or not any(f"{person['label']}{particle} {said}" in statement for particle in "은는"):
             fail("each person of the trinity keeps the user's own words and no other binding")
 
+HOMES_PIN = "source:user:trinity-research-homes"
+
+
+def trinity_homes(atlas, nodes, cqs):
+    """Each person of the trinity has one research home of its own, opened at the user's request."""
+    query = cqs.get("bhgman:cq:trinity-research-homes")
+    if not query or query["source_pins"] != [HOMES_PIN]: fail("trinity research question must cite the user's request")
+    edges = [e for e in atlas["edges"] if e["type"] == "RESEARCHED_IN"]
+    persons = sorted(n["uid"] for n in nodes.values() if n["type"] == "TrinityPerson")
+    homes = [nodes[e["target"]] for e in edges]
+    if sorted(e["source"] for e in edges) != persons or len({h["uid"] for h in homes}) != len(persons) \
+            or len({h["topic_uid"] for h in homes}) != len(persons) or nodes[query["answer_uid"]] not in homes:
+        fail("each person of the trinity must lead to one research home of its own")
+    for record in [*edges, *homes]:
+        if record["sources"] != [HOMES_PIN] or record["authority"] != "SECONDARY_AI":
+            fail("trinity research homes must trace to the user's request")
+    for home in homes:
+        if home.get("kind") != "HOW_TO" or not home.get("module_uid", "").startswith("research:module:") \
+                or not REVISION.fullmatch(home["manifest_revision"]) or not SHA256.fullmatch(home["manifest_sha256"]):
+            fail("trinity research home lacks its registered identity")
+    return homes
+
 
 RECORD_LISTS = ("source_artifacts", "nodes", "edges", "claims", "open_questions", "competency_queries")
 FIXED_FIELDS = ("type", "source", "target", "authority", "label", "text", "question", "reading_status", "source_terms",
@@ -495,6 +517,11 @@ def validate(root, atlas, *, flow_repo=None, module_repo=None, harness_repo=None
         check_trinity(atlas, nodes, cqs, paths)
     elif any(edge["type"] == "HAS_TRINITY_PERSON" for edge in atlas["edges"]):
         fail("the trinity requires atlas schema 8")
+    if version >= 9:
+        for home in trinity_homes(atlas, nodes, cqs):
+            if not atlas_only: verify_research_home(home, flow_repo or root.parent / "THE_GREAT_FLOW", None)
+    elif any(edge["type"] == "RESEARCHED_IN" for edge in atlas["edges"]):
+        fail("trinity research homes require atlas schema 9")
     for node in nodes.values():
         if node["type"] != "Constitution": continue
         declared = json.loads(local_file(root, node.get("declaration_path")).read_text(encoding="utf-8")).get("constitution") or {}
@@ -550,15 +577,22 @@ def self_test(**options):
         for name in RECORD_LISTS:
             old[name] = [x for x in old[name] if not set(pins) & {x.get("uid"), *x.get("sources", []), *x.get("source_pins", [])}]
         return old
-    def before_stack(schema): return before(schema, STACK_PIN, TRINITY_PIN)
+    def before_stack(schema): return before(schema, STACK_PIN, TRINITY_PIN, HOMES_PIN)
     validate(ROOT, before_stack(6), **options)  # an atlas written before the stack still reads
-    validate(ROOT, before(7, TRINITY_PIN), **options)  # and one written before the trinity
-    pre_trinity = copy.deepcopy(good); pre_trinity["schema"] = "bhgman-research-atlas/7"
+    validate(ROOT, before(7, TRINITY_PIN, HOMES_PIN), **options)  # and one written before the trinity
+    validate(ROOT, before(8, HOMES_PIN), **options)  # and one written before its research homes
+    pre_trinity = before(7, HOMES_PIN)
+    pre_homes = copy.deepcopy(good); pre_homes["schema"] = "bhgman-research-atlas/8"
+    homeless = copy.deepcopy(good)
+    homeless["edges"] = [e for e in homeless["edges"] if e["uid"] != "bhgman:edge:trinity-son-researched-in-home"]
+    shared_home = changed("bhgman:edge:trinity-son-researched-in-home", target="bhgman:research:trinity-father")
+    unrequested_home = changed("bhgman:research:trinity-spirit", sources=["source:user:core-engineering"])
+    what_is_home = changed("bhgman:research:trinity-spirit", kind="WHAT_IS")
     swapped = changed("bhgman:trinity:father", stated_as="hswm 프로그래밍")
     equated = changed("bhgman:trinity:son", same_as="bhgman:program:mos")
     ratified = changed("bhgman:trinity:spirit", authority="USER_PRIMARY")
-    two_persons = before(8, "bhgman:trinity:spirit"); two_persons["edges"] = [e for e in two_persons["edges"] if e["target"] != "bhgman:trinity:spirit"]
-    pre_stack = before(6, TRINITY_PIN)
+    two_persons = before(9, "bhgman:trinity:spirit"); two_persons["edges"] = [e for e in two_persons["edges"] if e["target"] != "bhgman:trinity:spirit"]
+    pre_stack = before(6, TRINITY_PIN, HOMES_PIN)
     mos, jig_ai = "bhgman:program:mos", "bhgman:tool-kind:jig-generation-ai"
     named_mos = changed(mos, name_expansion="Manufacturing OS")
     bound_mos = changed(mos, binding_state="CONNECTED")
@@ -611,7 +645,8 @@ def self_test(**options):
                 stray_charter, adopted_charter, ungoverned,
                 pre_stack, named_mos, bound_mos, bound_tool, mislabelled_tool, invented_tool, asserted_runtime,
                 other_interface, unasked, extra_stack, overread, promoted_topic, orphan_kind, unlisted_stack, unbounded,
-                pre_trinity, swapped, equated, ratified, two_persons):
+                pre_trinity, swapped, equated, ratified, two_persons,
+                pre_homes, homeless, shared_home, unrequested_home, what_is_home):
         try: validate(ROOT, bad, **options)
         except ValueError: continue
         fail("counterexample unexpectedly passed")
@@ -646,6 +681,11 @@ def self_test(**options):
         ):
             bad = copy.deepcopy(good)
             next(n for n in bad["nodes"] if n["type"] == "ResearchModule")[field] = incorrect
+            try: validate(ROOT, bad, **options)
+            except ValueError: pass
+            else: fail(f"unverified research home field accepted: {field}")
+            bad = copy.deepcopy(good)
+            next(n for n in bad["nodes"] if n["uid"] == "bhgman:research:trinity-son")[field] = incorrect
             try: validate(ROOT, bad, **options)
             except ValueError: continue
             fail(f"unverified research home field accepted: {field}")

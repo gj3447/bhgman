@@ -194,6 +194,16 @@ AI의 독해 `bhgman:reading:three-layer-stack-20261203`은 세 층을 계산·�
 jq -r '.nodes[] | select(.type == "TrinityPerson") | "\(.label): \(.stated_as)"' graph/research-atlas.json
 ```
 
+사용자의 [요청](../provenance/20261203-trinity-research-homes-user.txt)에 따라 세 위마다 인역강 연구 홈을 하나씩 열었다. 그래프의 `RESEARCHED_IN`이 각 위에서 홈으로 간다.
+
+| 위 | 인역강 주제 | 첫 원문의 질문 |
+|---|---|---|
+| 성부 | `research:topic:bhgman-agent-architecture` | 트랜스포머의 계산을 일하는 존재로 만들려면 모델 바깥에 어떤 구조가 있어야 하는가 |
+| 성자 | `research:topic:bhgman-hswm-programming` | 시맨틱 그래프가 소스 코드라면 무엇을 쓰고, 무엇이 컴파일하며, 무엇이 나오는가 |
+| 성령 | `research:topic:bhgman-cli-mcp-tools` | 에이전트 OS가 바깥 도구를 믿고 쓰려면 도구마다 무엇이 선언돼 있어야 하는가 |
+
+세 홈의 첫 원문은 질문·기존 홈과의 경계·가설·미실행 실험 제안을 담은 탐색 문서이고 실험 결과는 없다. 하네스·루프·그래프의 개별 실험은 계속 `research:topic:bhgman-agent-os`에 둔다. 인역강 체크아웃에서 `python3 scripts/research_workflow.py report --work-id bhgman-hswm-programming-home-20261203`처럼 조회한다.
+
 사용자는 성자의 뜻을 이어서 설명했다. HSWM에서는 시맨틱 그래프 자체가 코드이고, 그 코드는 agent로 컴파일된다. [2026-12-03 사용자 발화 원문](../provenance/20261203-hswm-graph-is-code-user.txt) 그래프는 이를 `bhgman:claim:hswm-graph-is-code`로 두고, 무엇이 컴파일하는지는 열린 질문으로 둔다.
 
 검사기는 MOS에 이름 풀이나 연결 상태를 조용히 채우는 변경과, 도구 종류를 저장소·명령에 묶는 변경을 거부한다. 사용자가 MOS를 정하면 그 발화를 새 출처로 넣고 검사를 함께 고친다.

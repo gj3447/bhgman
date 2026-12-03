@@ -1,5 +1,5 @@
 {
-  "schema": "bhgman-research-atlas/8",
+  "schema": "bhgman-research-atlas/9",
   "scope": "Repository-local reading map; not a shared-KG write or runtime declaration.",
   "repository": "gj3447/bhgman",
   "generated_by": {
@@ -166,6 +166,14 @@
       "direction": "source_to_target",
       "cardinality": "one_to_many",
       "meaning": "출처가 인물의 성부·성자·성령으로 지목한 것을 가리킨다. 세 위 사이의 순서, 발출 관계, 다른 발화의 층과의 동일성은 지정하지 않는다."
+    },
+    {
+      "type": "RESEARCHED_IN",
+      "domain": "TrinityPerson",
+      "range": "ResearchModule",
+      "direction": "source_to_target",
+      "cardinality": "one_to_one",
+      "meaning": "사용자의 요청으로 그 위의 연구를 이어가도록 연 인역강 연구 홈을 가리킨다. 홈이 열렸다는 것만 말하며 연구 결과가 있다는 뜻은 아니다."
     }
   ],
   "source_artifacts": [
@@ -607,6 +615,16 @@
       "local_path": "provenance/20261203-hswm-graph-is-code-user.txt",
       "sha256": "b49a487560a749dabfd61d717f7e6cb98d7f9b2fd4cf8df2dd6eb88ba601e8e9",
       "bytes": 154,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:user:trinity-research-homes",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-12-03",
+      "local_path": "provenance/20261203-trinity-research-homes-user.txt",
+      "sha256": "c197515bc9d9e12f6ce13a567e502eb5b15ebbf2b19bfe8d401c330a3daedb71",
+      "bytes": 106,
       "artifact_authority": "SOURCE_DOCUMENT",
       "content_authority": "USER_PRIMARY"
     }
@@ -1154,6 +1172,54 @@
       "sources": [
         "source:user:trinity"
       ]
+    },
+    {
+      "uid": "bhgman:research:trinity-father",
+      "type": "ResearchModule",
+      "label": "성부 연구 홈",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:trinity-research-homes"
+      ],
+      "owner_repository": "gj3447/the-great-flow",
+      "topic_uid": "research:topic:bhgman-agent-architecture",
+      "module_uid": "research:module:6faa48a8-d775-49a4-9484-112ca535536e",
+      "kind": "HOW_TO",
+      "manifest_path": "RESEARCH_MODULE.json",
+      "manifest_revision": "0b9df0d46c8b52bedf0ff8eb02112191ddf2bcea",
+      "manifest_sha256": "b256d130c517bb7340cd38f831224575ddee5db029b3efe7b6c98e4fca33c9d4"
+    },
+    {
+      "uid": "bhgman:research:trinity-son",
+      "type": "ResearchModule",
+      "label": "성자 연구 홈",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:trinity-research-homes"
+      ],
+      "owner_repository": "gj3447/the-great-flow",
+      "topic_uid": "research:topic:bhgman-hswm-programming",
+      "module_uid": "research:module:b213aac2-0d46-4db5-a190-405ee693a460",
+      "kind": "HOW_TO",
+      "manifest_path": "RESEARCH_MODULE.json",
+      "manifest_revision": "10c79a96e514b083422ae117f01857c8b04a964d",
+      "manifest_sha256": "5493ff70c06b6fe7abcf12a1d557883fbb7bfc0b9003dca6350ce80113f73442"
+    },
+    {
+      "uid": "bhgman:research:trinity-spirit",
+      "type": "ResearchModule",
+      "label": "성령 연구 홈",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:trinity-research-homes"
+      ],
+      "owner_repository": "gj3447/the-great-flow",
+      "topic_uid": "research:topic:bhgman-cli-mcp-tools",
+      "module_uid": "research:module:f6b08cbd-bc7c-4842-bfd2-6f676c386bfc",
+      "kind": "HOW_TO",
+      "manifest_path": "RESEARCH_MODULE.json",
+      "manifest_revision": "bc580a7b2c8d7f990a55d5af2f9e3b4309c994e3",
+      "manifest_sha256": "40371df8c841fd1deb3ea73232d950c74e6a6931b6c2b04d52ba25e4ebff74a4"
     }
   ],
   "edges": [
@@ -1583,6 +1649,36 @@
       "sources": [
         "source:user:trinity"
       ]
+    },
+    {
+      "uid": "bhgman:edge:trinity-father-researched-in-home",
+      "type": "RESEARCHED_IN",
+      "source": "bhgman:trinity:father",
+      "target": "bhgman:research:trinity-father",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:trinity-research-homes"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:trinity-son-researched-in-home",
+      "type": "RESEARCHED_IN",
+      "source": "bhgman:trinity:son",
+      "target": "bhgman:research:trinity-son",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:trinity-research-homes"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:trinity-spirit-researched-in-home",
+      "type": "RESEARCHED_IN",
+      "source": "bhgman:trinity:spirit",
+      "target": "bhgman:research:trinity-spirit",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:trinity-research-homes"
+      ]
     }
   ],
   "claims": [
@@ -1832,6 +1928,14 @@
       "answer_uid": "bhgman:trinity:father",
       "source_pins": [
         "source:user:trinity"
+      ]
+    },
+    {
+      "uid": "bhgman:cq:trinity-research-homes",
+      "question": "성부·성자·성령 각각의 연구는 인역강의 어느 연구 홈에서 이어가는가?",
+      "answer_uid": "bhgman:research:trinity-father",
+      "source_pins": [
+        "source:user:trinity-research-homes"
       ]
     }
   ]
