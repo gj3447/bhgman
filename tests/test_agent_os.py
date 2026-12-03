@@ -156,6 +156,18 @@ class ApprovalGate(unittest.TestCase):
 
     def acts(self): return self.log.stat().st_size if self.log.exists() else 0
 
+    def wanted(self, limit=10): return {"goal": "goal", "act": self.act, "max_iterations": limit}
+
+    def card(self, **changes):
+        """What the human-answer service returns for a card a person approved on its own screen."""
+        answer = {"interrupt": {"status": "ANSWERED", "response_node": "n" * 8, "action_request": {"action": "bhgman.loop-run.act", "args": self.wanted()}},
+                  "human_authorized": True, "response_authority": "local_operator", "root_status": "ACTIVE", "authorized_args": self.wanted()}
+        answer.update(changes)
+        return lambda url: self.assertEqual(url, "http://127.0.0.1:1/api/interrupts/card-1") or answer
+
+    def with_receipt(self, fetch, **options):
+        return dict(receipt_url="http://127.0.0.1:1/", approval_receipt="card-1", fetch=fetch, **options)
+
     def refused(self, **options):
         blocked = self.run_loop(**options)
         self.assertEqual((blocked["status"], self.acts()), ("BLOCKED", 0))
@@ -165,6 +177,7 @@ class ApprovalGate(unittest.TestCase):
         blocked = self.refused()
         self.assertEqual(blocked["ask_user"]["act"], agent_os.shlex.join(self.act))
         self.assertIn("--approval", blocked["resume"])
+        self.assertEqual(blocked["ask_user"]["permission_request"], {"action": "bhgman.loop-run.act", "args": self.wanted()})
         self.assertTrue(self.run_loop()["reused"])  # waiting for the answer is not retried on its own
 
     def test_a_committed_recent_user_utterance_lets_the_act_run_and_is_traced(self):
@@ -194,6 +207,26 @@ class ApprovalGate(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_loop(effect="REVERSIBLE", resume=True)
         self.assertEqual(self.acts(), 0)
+
+    def test_a_receipt_a_person_approved_for_exactly_this_act_lets_it_run(self):
+        done = self.run_loop(**self.with_receipt(self.card()))
+        self.assertEqual((done["status"], self.acts(), done["approval"]["card"]), ("SUCCEEDED", 2, "card-1"))
+
+    def test_an_unapproved_unreadable_or_differently_approved_receipt_is_refused(self):
+        def down(url): raise OSError("refused")
+        other = {"goal": "goal", "act": ["rm", "-rf", "elsewhere"], "max_iterations": 10}
+        for fetch in (self.card(human_authorized=False, response_authority="local_unverified"),  # answered, but not by a person on the screen
+                      self.card(human_authorized="true"), down, lambda url: {"human_authorized": True},
+                      self.card(authorized_args=other),                       # the person edited the request: that is another act
+                      self.card(authorized_args=self.wanted(limit=3)),        # approved for fewer repetitions
+                      self.card(interrupt={"status": "ANSWERED", "action_request": {"action": "other.tool", "args": self.wanted()}})):
+            self.refused(**self.with_receipt(fetch, resume=True))
+        self.refused(receipt_url="http://example.invalid/", approval_receipt="card-1", fetch=self.card(), resume=True)  # remote plain http
+        self.refused(receipt_url="http://127.0.0.1:1/", approval_receipt="../threads", fetch=self.card(), resume=True)
+
+    def test_where_the_receipt_channel_exists_an_utterance_file_is_not_enough(self):
+        self.refused(receipt_url="http://127.0.0.1:1/", approval_source="provenance/go-user.txt")
+        self.refused(approval_receipt="card-1", approval_source="provenance/go-user.txt", fetch=self.card(), resume=True)  # a receipt nobody can check
 
     def test_approval_is_read_again_by_each_process_that_acts(self):
         self.check = [PY, "-c", "import sys; print(open(sys.argv[1]).read() if __import__('os').path.exists(sys.argv[1]) else ''); sys.exit(1)", str(self.log)]

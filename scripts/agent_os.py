@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runtime bindings the BHGMAN constitution names: territory lookup, a bounded resumable loop with an approval gate, a commit check."""
 from __future__ import annotations
-import argparse, fcntl, hashlib, json, os, re, shlex, subprocess, sys, time
+import argparse, fcntl, hashlib, json, os, re, shlex, subprocess, sys, time, urllib.parse, urllib.request
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9,6 +9,8 @@ UNAVAILABLE = 2  # exit code: the dependency could not be read, which is neither
 TERMINAL = {"SUCCEEDED", "FAILED", "BLOCKED", "BUDGET_EXHAUSTED"}
 EFFECTS = {"REVERSIBLE", "IRREVERSIBLE"}
 APPROVAL_HOURS = 24  # an old approval is not a standing permission
+RECEIPT_URL_ENV = "BHGMAN_HSPINE_URL"  # where the human-answer service listens; unset means no receipt channel here
+RECEIPT_ACTION = "bhgman.loop-run.act"  # the action name a permission card must carry
 SECRETS = {
     "private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
     "GitHub token": re.compile(r"\b(ghp|gho|ghs|ghu)_[A-Za-z0-9]{36}\b|\bgithub_pat_[A-Za-z0-9_]{40,}"),
@@ -85,6 +87,35 @@ def approval(root, source, *, max_age_hours=APPROVAL_HOURS, now=time.time):
             "not_verified": "파일이 실제 사용자의 말인지, 그 말이 이 행동을 덮는지. 둘의 연결은 실행을 요청한 쪽의 해석이다"}, None
 
 
+def fetch_json(url, seconds=10):
+    with urllib.request.urlopen(url, timeout=seconds) as response: return json.load(response)
+
+
+def receipt(base, card_id, wanted, fetch=fetch_json):
+    """Return (grant, None) when the human-answer service says a person approved exactly `wanted`, else (None, why).
+
+    The verdict is the service's own `human_authorized`: answered on its local screen, receipt intact, origin not
+    revoked. An answer that could not be read is not an approval. What this cannot see: whether `base` really is
+    that service, and whether the same card was already spent by another state file.
+    """
+    url = urllib.parse.urlsplit(base)
+    if url.scheme not in {"http", "https"} or (url.scheme == "http" and url.hostname not in {"127.0.0.1", "localhost", "::1"}) or url.query or url.fragment or url.username:
+        return None, "승인 경로 주소가 올바르지 않다. 로컬이 아니면 https여야 한다"
+    if not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", card_id or ""): return None, "승인 영수증 ID가 올바르지 않다"
+    try:
+        card = fetch(base.rstrip("/") + "/api/interrupts/" + card_id)
+        asked, status = card["interrupt"]["action_request"], card["interrupt"]["status"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return None, f"승인 영수증을 읽지 못했다({type(exc).__name__}). 읽지 못한 답은 승인이 아니다"
+    if card.get("human_authorized") is not True:
+        return None, f"사람이 승인한 영수증이 아니다(상태 {status}, 답한 경로 {card.get('response_authority')}, 근원 {card.get('root_status')})"
+    if asked.get("action") != RECEIPT_ACTION or card.get("authorized_args") != wanted:
+        return None, "사람이 승인한 내용이 이 행동과 다르다. 승인된 행동·목적·한도가 그대로여야 한다"
+    return {"channel": "HSPINE", "card": card_id, "answer_node": card["interrupt"].get("response_node"), "approved": wanted,
+            "verified": "사람이 그 서비스의 화면에서 이 행동·목적·한도를 승인했다고 서비스가 판정한 것",
+            "not_verified": "설정된 주소가 실제 그 서비스인지, 같은 승인이 다른 상태 파일에서 이미 쓰였는지"}, None
+
+
 # --- Articles 3 and 4: a bounded loop whose state survives the process -------------------------------------------
 
 def save(path, state):
@@ -105,8 +136,8 @@ def step(argv, seconds, run):
 
 
 def loop_run(state_path, goal, check, act, *, effect, max_iterations, max_seconds=None, no_progress=3, step_seconds=600,
-             goal_source=None, approval_source=None, approval_hours=APPROVAL_HOURS, resume=False, root=ROOT,
-             run=subprocess.run, clock=time.monotonic, now=time.time):
+             goal_source=None, approval_source=None, approval_hours=APPROVAL_HOURS, approval_receipt=None, receipt_url=None,
+             resume=False, root=ROOT, run=subprocess.run, clock=time.monotonic, now=time.time, fetch=fetch_json):
     """Check, then act, until the check passes or a limit decides. Spent budget is cumulative across processes.
 
     A check that exits 0 is the only success. An act whose completion is unknown is never repeated blindly:
@@ -115,7 +146,9 @@ def loop_run(state_path, goal, check, act, *, effect, max_iterations, max_second
 
     The caller declares the act's effect. An IRREVERSIBLE act is checked against `approval` immediately before
     every run; without a valid approval the loop stops BLOCKED and records what to ask the user. The state file
-    carries no standing permission: each process that acts presents the approval again.
+    carries no standing permission: each process that acts presents the approval again. Where a human-answer
+    service is configured (`receipt_url`), only its receipt for exactly this act, goal and limit is accepted and
+    an utterance file is refused; elsewhere the weaker, traceable-only utterance file is the approval.
     """
     state_path = Path(state_path)
     identity = {"goal": goal, "check": check, "act": act}
@@ -172,13 +205,19 @@ def loop_run(state_path, goal, check, act, *, effect, max_iterations, max_second
             if state["unchanged"] >= no_progress:
                 return stop("BLOCKED", f"같은 관측이 {state['unchanged'] + 1}번 이어져 진전이 없다", "원인이나 방법을 바꾼 뒤 --resume")
             if effect == "IRREVERSIBLE":
-                grant, problem = approval(root, approval_source, max_age_hours=approval_hours, now=now)
+                wanted = {"goal": goal, "act": act, "max_iterations": max_iterations}
+                if receipt_url and approval_receipt: grant, problem = receipt(receipt_url, approval_receipt, wanted, fetch)
+                elif receipt_url: grant, problem = None, "사람이 답한 승인 영수증이 주어지지 않았다. 이 환경에는 승인 경로가 있어 발화 파일은 승인으로 받지 않는다"
+                elif approval_receipt: grant, problem = None, f"승인 경로 주소({RECEIPT_URL_ENV})가 없어 영수증을 확인할 수 없다"
+                else: grant, problem = approval(root, approval_source, max_age_hours=approval_hours, now=now)
                 if grant is None:
                     spent["iterations"] -= 1  # waiting for an answer does not spend the loop's budget
                     state["ask_user"] = {"question": "되돌릴 수 없는 다음 행동을 실행해도 되는가", "goal": goal, "act": shlex.join(act),
-                                         "limits": state["limits"], "why_asked": problem}
+                                         "limits": state["limits"], "why_asked": problem,
+                                         "permission_request": {"action": RECEIPT_ACTION, "args": wanted}}
                     return stop("BLOCKED", "되돌릴 수 없는 행동에 쓸 승인이 없다: " + problem,
-                                "사용자의 답을 provenance/에 원문으로 커밋한 뒤 --approval <그 파일> --resume")
+                                "ask_user.permission_request 그대로 사람에게 승인을 요청해 받은 뒤 --approval-receipt <영수증 ID> --resume. "
+                                "승인 경로가 없는 환경에서는 사용자의 답을 provenance/에 원문으로 커밋한 뒤 --approval <그 파일> --resume")
                 state.pop("ask_user", None)
                 state["approval"] = entry["approval"] = {**grant, "act": shlex.join(act)}
             state["in_flight"] = True; save(state_path, state)
@@ -234,6 +273,7 @@ def main(argv=None):
     loop.add_argument("--effect", required=True, choices=["reversible", "irreversible"], help="whether the act can be undone; irreversible needs --approval")
     loop.add_argument("--approval", help="provenance/*-user.txt holding the user's approval, committed within --approval-hours")
     loop.add_argument("--approval-hours", type=float, default=APPROVAL_HOURS)
+    loop.add_argument("--approval-receipt", help=f"ID of a permission card a person approved for exactly this act, goal and limit; read from ${RECEIPT_URL_ENV}")
     loop.add_argument("--max-iterations", type=int, required=True); loop.add_argument("--max-seconds", type=float)
     loop.add_argument("--no-progress", type=int, default=3); loop.add_argument("--step-seconds", type=float, default=600)
     loop.add_argument("--resume", action="store_true", help="continue a FAILED or BLOCKED loop after changing its cause")
@@ -252,7 +292,8 @@ def main(argv=None):
             result = loop_run(args.state, args.goal, shlex.split(args.check), shlex.split(args.act),
                               max_iterations=args.max_iterations, max_seconds=args.max_seconds, no_progress=args.no_progress,
                               step_seconds=args.step_seconds, goal_source=args.goal_source, resume=args.resume,
-                              effect=args.effect.upper(), approval_source=args.approval, approval_hours=args.approval_hours)
+                              effect=args.effect.upper(), approval_source=args.approval, approval_hours=args.approval_hours,
+                              approval_receipt=args.approval_receipt, receipt_url=os.environ.get(RECEIPT_URL_ENV) or None)
             code = 0 if result["status"] == "SUCCEEDED" else 1
         else:
             result = commit_check(ROOT, args.paths, args.revision)
