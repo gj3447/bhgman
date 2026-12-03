@@ -6,9 +6,9 @@
   "status": "IMPLEMENTATION_DESIGN",
   "constitution": {
     "uid": "bhgman:constitution",
-    "version": "1.4",
+    "version": "1.5",
     "path": "CONSTITUTION.md",
-    "sha256": "da6eb4d2b692409a35a4beec21fa8081d013eb29b2e93b5fd8575bc93675b0be",
+    "sha256": "dc622107dce7b78d2de0cc4b870d8fd6c298a69b3b3f6bed4961fc5b395f9e1e",
     "adoption": "USER_REQUESTED_DRAFT",
     "draft_authority": "SECONDARY_AI",
     "request_source": "bhgman:constitution:source:request"
@@ -83,6 +83,13 @@
       "sha256": "80c925da6720a50890b668fc33e6e16584c7a86c9c7c58668c9c1db018904a82",
       "authority": "USER_PRIMARY",
       "quote": "HSWM 기반 MOS 프로그램"
+    },
+    {
+      "uid": "bhgman:constitution:source:trinity",
+      "path": "provenance/20261203-trinity-user.txt",
+      "sha256": "1cc8768ff5678386babb969f2b8cfdfb464040b689e02cc87eb06aa752f20768",
+      "authority": "USER_PRIMARY",
+      "quote": "성부는 agent 아키텍쳐"
     }
   ],
   "articles": [
@@ -96,7 +103,8 @@
         "bhgman:constitution:source:agent-os",
         "bhgman:constitution:source:field",
         "bhgman:constitution:source:turf",
-        "bhgman:constitution:source:stack"
+        "bhgman:constitution:source:stack",
+        "bhgman:constitution:source:trinity"
       ],
       "problem": {
         "uid": "bhgman:constitution:problem:identity",

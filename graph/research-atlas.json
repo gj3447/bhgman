@@ -1,5 +1,5 @@
 {
-  "schema": "bhgman-research-atlas/7",
+  "schema": "bhgman-research-atlas/8",
   "scope": "Repository-local reading map; not a shared-KG write or runtime declaration.",
   "repository": "gj3447/bhgman",
   "generated_by": {
@@ -158,6 +158,14 @@
       "direction": "source_to_target",
       "cardinality": "many_to_many",
       "meaning": "출처가 그 시스템이 사용하는 도구의 예로 든 종류를 가리킨다. 예시이며 목록은 닫혀 있지 않다. 특정 저장소·실행 파일·서버를 가리키지 않는다."
+    },
+    {
+      "type": "HAS_TRINITY_PERSON",
+      "domain": "Persona",
+      "range": "TrinityPerson",
+      "direction": "source_to_target",
+      "cardinality": "one_to_many",
+      "meaning": "출처가 인물의 성부·성자·성령으로 지목한 것을 가리킨다. 세 위 사이의 순서, 발출 관계, 다른 발화의 층과의 동일성은 지정하지 않는다."
     }
   ],
   "source_artifacts": [
@@ -579,6 +587,16 @@
       "local_path": "provenance/20261203-architecture-stack-user.txt",
       "sha256": "80c925da6720a50890b668fc33e6e16584c7a86c9c7c58668c9c1db018904a82",
       "bytes": 376,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:user:trinity",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-12-03",
+      "local_path": "provenance/20261203-trinity-user.txt",
+      "sha256": "1cc8768ff5678386babb969f2b8cfdfb464040b689e02cc87eb06aa752f20768",
+      "bytes": 174,
       "artifact_authority": "SOURCE_DOCUMENT",
       "content_authority": "USER_PRIMARY"
     }
@@ -1096,6 +1114,36 @@
           "role": "limit"
         }
       ]
+    },
+    {
+      "uid": "bhgman:trinity:father",
+      "type": "TrinityPerson",
+      "label": "성부",
+      "stated_as": "agent 아키텍쳐",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:trinity"
+      ]
+    },
+    {
+      "uid": "bhgman:trinity:son",
+      "type": "TrinityPerson",
+      "label": "성자",
+      "stated_as": "hswm 프로그래밍",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:trinity"
+      ]
+    },
+    {
+      "uid": "bhgman:trinity:spirit",
+      "type": "TrinityPerson",
+      "label": "성령",
+      "stated_as": "mcp cli 도구들",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:trinity"
+      ]
     }
   ],
   "edges": [
@@ -1495,6 +1543,36 @@
       "sources": [
         "source:user:architecture-stack"
       ]
+    },
+    {
+      "uid": "bhgman:edge:persona-trinity-father",
+      "type": "HAS_TRINITY_PERSON",
+      "source": "bhgman:persona:airplane-man",
+      "target": "bhgman:trinity:father",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:trinity"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:persona-trinity-son",
+      "type": "HAS_TRINITY_PERSON",
+      "source": "bhgman:persona:airplane-man",
+      "target": "bhgman:trinity:son",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:trinity"
+      ]
+    },
+    {
+      "uid": "bhgman:edge:persona-trinity-spirit",
+      "type": "HAS_TRINITY_PERSON",
+      "source": "bhgman:persona:airplane-man",
+      "target": "bhgman:trinity:spirit",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:trinity"
+      ]
     }
   ],
   "claims": [
@@ -1616,6 +1694,15 @@
       "sources": [
         "source:user:architecture-stack"
       ]
+    },
+    {
+      "uid": "bhgman:open:trinity-and-stack",
+      "question": "성자인 'hswm 프로그래밍'은 앞서 말한 'HSWM 기반 MOS 프로그램'과 같은 층인가, 그 프로그램을 만드는 일인가? 성부·성령도 앞선 발화의 에이전트 OS·도구 종류와 같은 것을 가리키는가?",
+      "state": "NOT_ASSERTED",
+      "sources": [
+        "source:user:trinity",
+        "source:user:architecture-stack"
+      ]
     }
   ],
   "competency_queries": [
@@ -1708,6 +1795,14 @@
       "answer_uid": "bhgman:topic:agent-os-stack",
       "source_pins": [
         "source:user:architecture-stack"
+      ]
+    },
+    {
+      "uid": "bhgman:cq:trinity",
+      "question": "사용자는 비행기맨의 성부·성자·성령을 각각 무엇이라고 말했는가?",
+      "answer_uid": "bhgman:trinity:father",
+      "source_pins": [
+        "source:user:trinity"
       ]
     }
   ]

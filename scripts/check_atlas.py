@@ -12,7 +12,7 @@ SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 REVISION = re.compile(r"[0-9a-f]{40}\Z")
 SCOPE = "Repository-local reading map; not a shared-KG write or runtime declaration."
 HARNESS_CQ = "bhgman:cq:harness-tools"
-SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 8)}
+SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 9)}
 READING_STATUS = {"SOURCE_DOCUMENT": {"SOURCE_OPEN_AXIS", "HISTORICAL_TRACE"},
                   "SECONDARY_AI": {"AI_READING_NOT_CANON", "AI_HYPOTHESIS_NOT_CANON"}}
 OXYGEN_READINGS = {"bhgman:reading:resource-independent-cover": "SOURCE_DOCUMENT",
@@ -307,10 +307,32 @@ def check_stack(atlas, nodes, cqs, paths):
                 or not (learned or kind["label"].endswith("알고리즘")):
             fail("tool kinds are the user's examples, not bindings to a repository or command")
 
+TRINITY_PIN = "source:user:trinity"
+
+
+def check_trinity(atlas, nodes, cqs, paths):
+    """Three names the user gave, each with the user's own words for it; equated with nothing else."""
+    query = cqs.get("bhgman:cq:trinity")
+    if not query or query["source_pins"] != [TRINITY_PIN]: fail("trinity question must cite the user's message")
+    statement = paths[TRINITY_PIN].read_text(encoding="utf-8")
+    edges = [e for e in atlas["edges"] if e["type"] == "HAS_TRINITY_PERSON"]
+    persons = [nodes[e["target"]] for e in edges]
+    if any(e["source"] != "bhgman:persona:airplane-man" for e in edges) or sorted(n["label"] for n in persons) != ["성령", "성부", "성자"] \
+            or nodes[query["answer_uid"]] not in persons or len(persons) != sum(n["type"] == "TrinityPerson" for n in nodes.values()):
+        fail("trinity must name 성부, 성자 and 성령 of the existing persona exactly once")
+    for record in [*edges, *persons]:
+        if record["sources"] != [TRINITY_PIN] or record["authority"] != "SECONDARY_AI":
+            fail("trinity must trace to the user's message as an AI-recorded relation")
+    for person in persons:
+        said = person.get("stated_as")
+        if set(person) != {"uid", "type", "label", "stated_as", "authority", "sources"} or not said \
+                or not any(f"{person['label']}{particle} {said}" in statement for particle in "은는"):
+            fail("each person of the trinity keeps the user's own words and no other binding")
+
 
 RECORD_LISTS = ("source_artifacts", "nodes", "edges", "claims", "open_questions", "competency_queries")
 FIXED_FIELDS = ("type", "source", "target", "authority", "label", "text", "question", "reading_status", "source_terms",
-                "text_path", "declaration_path", "generator", "name_expansion", "binding_state",
+                "text_path", "declaration_path", "generator", "name_expansion", "binding_state", "stated_as",
                 "evidence", "passage_quotes", "source_quote", "answer_uid")
 
 
@@ -469,6 +491,10 @@ def validate(root, atlas, *, flow_repo=None, module_repo=None, harness_repo=None
         check_stack(atlas, nodes, cqs, paths)
     elif any(edge["type"] in STACK_EDGES for edge in atlas["edges"]):
         fail("the architecture stack requires atlas schema 7")
+    if version >= 8:
+        check_trinity(atlas, nodes, cqs, paths)
+    elif any(edge["type"] == "HAS_TRINITY_PERSON" for edge in atlas["edges"]):
+        fail("the trinity requires atlas schema 8")
     for node in nodes.values():
         if node["type"] != "Constitution": continue
         declared = json.loads(local_file(root, node.get("declaration_path")).read_text(encoding="utf-8")).get("constitution") or {}
@@ -518,14 +544,21 @@ def self_test(**options):
                                        if e["uid"] != "bhgman:edge:self-grounded-interprets-breakthrough"]
     reworded = changed("bhgman:designation:agent-king", label="agent emperor")
     settled = changed(king_reading, reading_status="AI_READING_NOT_CANON")
-    def before_stack(schema):
-        """The atlas as it stood before the stack: every record that cites the stack message is absent."""
+    def before(schema, *pins):
+        """The atlas as it stood earlier: every record that cites one of the later messages is absent."""
         old = copy.deepcopy(good); old["schema"] = f"bhgman-research-atlas/{schema}"
         for name in RECORD_LISTS:
-            old[name] = [x for x in old[name] if STACK_PIN not in [x.get("uid"), *x.get("sources", []), *x.get("source_pins", [])]]
+            old[name] = [x for x in old[name] if not set(pins) & {x.get("uid"), *x.get("sources", []), *x.get("source_pins", [])}]
         return old
+    def before_stack(schema): return before(schema, STACK_PIN, TRINITY_PIN)
     validate(ROOT, before_stack(6), **options)  # an atlas written before the stack still reads
-    pre_stack = copy.deepcopy(good); pre_stack["schema"] = "bhgman-research-atlas/6"
+    validate(ROOT, before(7, TRINITY_PIN), **options)  # and one written before the trinity
+    pre_trinity = copy.deepcopy(good); pre_trinity["schema"] = "bhgman-research-atlas/7"
+    swapped = changed("bhgman:trinity:father", stated_as="hswm 프로그래밍")
+    equated = changed("bhgman:trinity:son", same_as="bhgman:program:mos")
+    ratified = changed("bhgman:trinity:spirit", authority="USER_PRIMARY")
+    two_persons = before(8, "bhgman:trinity:spirit"); two_persons["edges"] = [e for e in two_persons["edges"] if e["target"] != "bhgman:trinity:spirit"]
+    pre_stack = before(6, TRINITY_PIN)
     mos, jig_ai = "bhgman:program:mos", "bhgman:tool-kind:jig-generation-ai"
     named_mos = changed(mos, name_expansion="Manufacturing OS")
     bound_mos = changed(mos, binding_state="CONNECTED")
@@ -577,7 +610,8 @@ def self_test(**options):
                 wrong_turf, granted, unsourced_turf, reworded_turf, pre_turf,
                 stray_charter, adopted_charter, ungoverned,
                 pre_stack, named_mos, bound_mos, bound_tool, mislabelled_tool, invented_tool, asserted_runtime,
-                other_interface, unasked, extra_stack, overread, promoted_topic, orphan_kind, unlisted_stack, unbounded):
+                other_interface, unasked, extra_stack, overread, promoted_topic, orphan_kind, unlisted_stack, unbounded,
+                pre_trinity, swapped, equated, ratified, two_persons):
         try: validate(ROOT, bad, **options)
         except ValueError: continue
         fail("counterexample unexpectedly passed")
