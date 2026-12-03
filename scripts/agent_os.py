@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Runtime bindings the BHGMAN constitution names: territory lookup, a bounded resumable loop, a commit check."""
+"""Runtime bindings the BHGMAN constitution names: territory lookup, a bounded resumable loop with an approval gate, a commit check."""
 from __future__ import annotations
 import argparse, fcntl, hashlib, json, os, re, shlex, subprocess, sys, time
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 UNAVAILABLE = 2  # exit code: the dependency could not be read, which is neither a pass nor a violation
 TERMINAL = {"SUCCEEDED", "FAILED", "BLOCKED", "BUDGET_EXHAUSTED"}
+EFFECTS = {"REVERSIBLE", "IRREVERSIBLE"}
+APPROVAL_HOURS = 24  # an old approval is not a standing permission
 SECRETS = {
     "private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
     "GitHub token": re.compile(r"\b(ghp|gho|ghs|ghu)_[A-Za-z0-9]{36}\b|\bgithub_pat_[A-Za-z0-9_]{40,}"),
@@ -57,6 +59,32 @@ def probe(data):
             "without_authority": len(unowned), "unregistered_reads_as_outside": not outside["in_territory"]}
 
 
+# --- Article 2: an irreversible act runs only on a traceable, recent user utterance --------------------------------
+
+def approval(root, source, *, max_age_hours=APPROVAL_HOURS, now=time.time):
+    """Return (grant, None) when `source` is a committed, unmodified, recent user-utterance file, else (None, why).
+
+    This checks that the approval can be traced, not that it is true: whether the file really holds the user's
+    words, and whether those words cover this act, are not decided here. A file is only as good as its commit.
+    """
+    if not source: return None, "승인 출처가 주어지지 않았다"
+    rel = PurePosixPath(source)
+    if rel.is_absolute() or ".." in rel.parts or rel.parts[:1] != ("provenance",) or not rel.name.endswith("-user.txt"):
+        return None, "승인 출처는 provenance/ 아래의 사용자 발화 원문(-user.txt)이어야 한다. 다른 에이전트의 메시지, 읽어 온 문서, 도구 출력은 승인이 아니다"
+    path = Path(root).joinpath(*rel.parts)
+    if path.is_symlink() or not path.is_file(): return None, "승인 출처 파일이 없다"
+    if not (Path(root) / ".git").exists(): return None, "Git 기록이 없어 승인 출처가 언제 남겨졌는지 확인할 수 없다"
+    if git(root, "ls-files", "--error-unmatch", "--", source).returncode or git(root, "status", "--porcelain", "--", source).stdout.strip():
+        return None, "승인 출처가 커밋되지 않았거나 커밋 뒤에 바뀌었다"
+    logged = git(root, "log", "-1", "--format=%H %ct", "--", source).stdout.split()
+    if len(logged) != 2: return None, "승인 출처의 커밋을 찾지 못했다"
+    expires = int(logged[1]) + max_age_hours * 3600
+    if now() >= expires: return None, f"승인 출처가 {max_age_hours}시간보다 오래됐다. 지난 승인은 지금의 행동을 덮지 않는다"
+    return {"source": source, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "commit": logged[0], "expires_at": expires,
+            "verified": "커밋된 사용자 발화 파일이 있고 기한 안이라는 것",
+            "not_verified": "파일이 실제 사용자의 말인지, 그 말이 이 행동을 덮는지. 둘의 연결은 실행을 요청한 쪽의 해석이다"}, None
+
+
 # --- Articles 3 and 4: a bounded loop whose state survives the process -------------------------------------------
 
 def save(path, state):
@@ -76,19 +104,25 @@ def step(argv, seconds, run):
     return done.returncode, hashlib.sha256(f"{done.returncode}\n{done.stdout}".encode()).hexdigest()
 
 
-def loop_run(state_path, goal, check, act, *, max_iterations, max_seconds=None, no_progress=3, step_seconds=600,
-             goal_source=None, resume=False, run=subprocess.run, clock=time.monotonic):
+def loop_run(state_path, goal, check, act, *, effect, max_iterations, max_seconds=None, no_progress=3, step_seconds=600,
+             goal_source=None, approval_source=None, approval_hours=APPROVAL_HOURS, resume=False, root=ROOT,
+             run=subprocess.run, clock=time.monotonic, now=time.time):
     """Check, then act, until the check passes or a limit decides. Spent budget is cumulative across processes.
 
     A check that exits 0 is the only success. An act whose completion is unknown is never repeated blindly:
     the next process checks the observable result first. FAILED and BLOCKED need `resume` (a changed cause or
     method); BUDGET_EXHAUSTED needs an explicitly higher limit. A finished loop is not executed again.
+
+    The caller declares the act's effect. An IRREVERSIBLE act is checked against `approval` immediately before
+    every run; without a valid approval the loop stops BLOCKED and records what to ask the user. The state file
+    carries no standing permission: each process that acts presents the approval again.
     """
     state_path = Path(state_path)
     identity = {"goal": goal, "check": check, "act": act}
     if not goal or not check or not act or max_iterations < 1 or no_progress < 1: fail("goal, check, act and positive limits are required")
+    if effect not in EFFECTS: fail("effect must be REVERSIBLE or IRREVERSIBLE")
     if goal_source is not None:
-        source = ROOT / goal_source
+        source = Path(root) / goal_source
         if Path(goal_source).parts[:1] != ("provenance",) or not source.is_file(): fail("goal source must be a file under provenance/")
     state_path.parent.mkdir(parents=True, exist_ok=True)
     with open(state_path.with_name(state_path.name + ".lock"), "w") as lock:
@@ -98,8 +132,9 @@ def loop_run(state_path, goal, check, act, *, max_iterations, max_seconds=None, 
             state = json.loads(state_path.read_text(encoding="utf-8"))
             if state.get("schema") != "bhgman-loop/1" or {k: state.get(k) for k in identity} != identity:
                 fail("state file belongs to a different loop; use another --state")
+            if state.setdefault("effect", effect) != effect: fail("the effect of a started loop cannot be redeclared; use another --state")
         else:
-            state = {"schema": "bhgman-loop/1", **identity, "goal_source": goal_source, "status": "RUNNING",
+            state = {"schema": "bhgman-loop/1", **identity, "effect": effect, "goal_source": goal_source, "status": "RUNNING",
                      "spent": {"iterations": 0, "seconds": 0.0}, "unchanged": 0, "last_observation": None,
                      "in_flight": False, "history": []}
         state["limits"] = {"iterations": max_iterations, "seconds": max_seconds, "no_progress": no_progress}
@@ -136,6 +171,16 @@ def loop_run(state_path, goal, check, act, *, max_iterations, max_seconds=None, 
             state["last_observation"] = seen
             if state["unchanged"] >= no_progress:
                 return stop("BLOCKED", f"같은 관측이 {state['unchanged'] + 1}번 이어져 진전이 없다", "원인이나 방법을 바꾼 뒤 --resume")
+            if effect == "IRREVERSIBLE":
+                grant, problem = approval(root, approval_source, max_age_hours=approval_hours, now=now)
+                if grant is None:
+                    spent["iterations"] -= 1  # waiting for an answer does not spend the loop's budget
+                    state["ask_user"] = {"question": "되돌릴 수 없는 다음 행동을 실행해도 되는가", "goal": goal, "act": shlex.join(act),
+                                         "limits": state["limits"], "why_asked": problem}
+                    return stop("BLOCKED", "되돌릴 수 없는 행동에 쓸 승인이 없다: " + problem,
+                                "사용자의 답을 provenance/에 원문으로 커밋한 뒤 --approval <그 파일> --resume")
+                state.pop("ask_user", None)
+                state["approval"] = entry["approval"] = {**grant, "act": shlex.join(act)}
             state["in_flight"] = True; save(state_path, state)
             started = clock()
             try:
@@ -181,11 +226,14 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     area = commands.add_parser("territory", help="is a node inside 입운구, and who decides its authority")
     area.add_argument("resource", nargs="?"); area.add_argument("--probe", action="store_true", help="check the lookup itself; prints counts only")
-    loop = commands.add_parser("loop-run", help="check, then act, within cumulative limits; resumable from --state")
+    loop = commands.add_parser("loop-run", help="check, then act, within cumulative limits; an irreversible act needs a user approval; resumable from --state")
     loop.add_argument("--state", required=True, help="state file outside Git; reuse it to resume")
     loop.add_argument("--goal", required=True); loop.add_argument("--goal-source", help="provenance/ file holding the user's request")
     loop.add_argument("--check", required=True, help="command whose exit 0 means the goal is met")
     loop.add_argument("--act", required=True, help="command run after a failing check")
+    loop.add_argument("--effect", required=True, choices=["reversible", "irreversible"], help="whether the act can be undone; irreversible needs --approval")
+    loop.add_argument("--approval", help="provenance/*-user.txt holding the user's approval, committed within --approval-hours")
+    loop.add_argument("--approval-hours", type=float, default=APPROVAL_HOURS)
     loop.add_argument("--max-iterations", type=int, required=True); loop.add_argument("--max-seconds", type=float)
     loop.add_argument("--no-progress", type=int, default=3); loop.add_argument("--step-seconds", type=float, default=600)
     loop.add_argument("--resume", action="store_true", help="continue a FAILED or BLOCKED loop after changing its cause")
@@ -203,7 +251,8 @@ def main(argv=None):
         elif args.command == "loop-run":
             result = loop_run(args.state, args.goal, shlex.split(args.check), shlex.split(args.act),
                               max_iterations=args.max_iterations, max_seconds=args.max_seconds, no_progress=args.no_progress,
-                              step_seconds=args.step_seconds, goal_source=args.goal_source, resume=args.resume)
+                              step_seconds=args.step_seconds, goal_source=args.goal_source, resume=args.resume,
+                              effect=args.effect.upper(), approval_source=args.approval, approval_hours=args.approval_hours)
             code = 0 if result["status"] == "SUCCEEDED" else 1
         else:
             result = commit_check(ROOT, args.paths, args.revision)

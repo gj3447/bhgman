@@ -223,13 +223,18 @@ jq -r '.nodes[] | select(.type == "TrinityPerson") | "\(.label): \(.stated_as)"'
 ```sh
 python3 cli.py territory <노드 이름 또는 host UID>   # 입운구에 등록된 노드인지, 권한을 누가 정하는지
 python3 cli.py loop-run --state ~/.local/state/bhgman/loops/<이름>.json \
-  --goal '<목적>' --check '<통과하면 exit 0인 검사>' --act '<검사가 실패하면 할 행동>' --max-iterations 5
+  --goal '<목적>' --check '<통과하면 exit 0인 검사>' --act '<검사가 실패하면 할 행동>' --max-iterations 5 \
+  --effect reversible   # 되돌릴 수 없는 행동이면 irreversible --approval provenance/<승인 발화>-user.txt
 python3 cli.py commit-check <이번 작업이 바꾼 경로...>  # 그 경로만 담았는지, 비밀 패턴, 원격 반영
 ```
 
 `territory`는 `omc nodes status`의 최신 등록부를 읽으며 네트워크를 쓰지 않는다. 등록됐다는 답은 범위를 말할 뿐 권한을 주지 않는다. `omc`를 부를 수 없으면 `NOT_READY`로 답하고 종료 코드 2를 낸다.
 
 `loop-run`은 검사를 먼저 하고, 실패하면 행동한 뒤 다시 검사한다. 반복 횟수와 시간은 프로세스가 바뀌어도 누적된다. 종료 상태는 `SUCCEEDED`, `FAILED`, `BLOCKED`, `BUDGET_EXHAUSTED` 넷이며 각 상태에 재개 조건이 붙는다. 끝난 루프는 다시 실행하지 않는다. 행동 도중 프로세스가 죽었으면 다음 실행은 행동을 되풀이하지 않고 검사부터 한다. 상태 파일은 Git 밖에 둔다.
+
+`--effect`는 반드시 적는다. `irreversible`로 선언한 행동은 실행 직전마다 승인을 확인한다. 승인은 `provenance/` 아래에 커밋된 사용자 발화 원문이고, 커밋된 지 24시간 안이어야 한다. 문서, 다른 에이전트의 메시지, 커밋하지 않았거나 커밋 뒤에 고친 파일은 승인으로 받지 않는다. 승인이 없으면 행동하지 않고 `BLOCKED`로 멈추며, 사용자에게 물을 내용을 상태 파일의 `ask_user`에 남긴다. 상태 파일은 승인을 이어 주지 않으므로 행동하는 프로세스마다 승인을 다시 낸다. 이미 시작한 루프의 `--effect`는 바꿀 수 없다.
+
+이 게이트가 보는 것은 승인의 출처를 추적할 수 있는가이다. 그 파일이 실제 사용자의 말인지, 그 말이 이 행동을 덮는지는 확인하지 못한다. 행동이 되돌릴 수 없는지도 호출하는 쪽이 선언한다.
 
 ## 산소 없이 성층권을 돌파했다는 구절
 

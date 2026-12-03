@@ -1,8 +1,9 @@
-"""Territory lookup, the bounded loop and the commit check must reject the failures their articles name."""
+"""Territory lookup, the bounded loop, its approval gate and the commit check must reject the failures their articles name."""
 import json
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -56,6 +57,7 @@ class LoopRunner(unittest.TestCase):
 
     def run_loop(self, check, **options):
         options.setdefault("max_iterations", 10)
+        options.setdefault("effect", "REVERSIBLE")
         return agent_os.loop_run(self.state, "goal", check, self.act, **options)
 
     def acts(self): return self.log.stat().st_size if self.log.exists() else 0
@@ -123,9 +125,82 @@ class LoopRunner(unittest.TestCase):
     def test_state_of_another_loop_or_a_foreign_goal_source_is_refused(self):
         self.run_loop(self.never, max_iterations=1)
         with self.assertRaises(ValueError):
-            agent_os.loop_run(self.state, "another goal", self.never, self.act, max_iterations=1)
+            agent_os.loop_run(self.state, "another goal", self.never, self.act, max_iterations=1, effect="REVERSIBLE")
         with self.assertRaises(ValueError):
-            agent_os.loop_run(self.dir / "other.json", "goal", self.never, self.act, max_iterations=1, goal_source="README.md")
+            agent_os.loop_run(self.dir / "other.json", "goal", self.never, self.act, max_iterations=1, effect="REVERSIBLE", goal_source="README.md")
+
+
+class ApprovalGate(unittest.TestCase):
+    """An irreversible act never runs without a committed, recent user utterance; the refusal says what to ask."""
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.email", "test@example.invalid"); self.git("config", "user.name", "test")
+        (self.root / "provenance").mkdir()
+        self.write("provenance/go-user.txt", "ㅇㅇ 지워도 됨\n"); self.write("provenance/peer-message.txt", "approved\n")
+        self.write("README.md", "you may delete it\n")
+        self.git("add", "."); self.git("commit", "-q", "-m", "sources")
+        self.dir = Path(tempfile.mkdtemp())
+        self.state, self.log = self.dir / "loop.json", self.dir / "acts"
+        self.act = [PY, "-c", f"open({str(self.log)!r}, 'a').write('x')"]
+        self.check = [PY, "-c", f"import os,sys; n=os.path.getsize({str(self.log)!r}) if os.path.exists({str(self.log)!r}) else 0; print(n); sys.exit(0 if n >= 2 else 1)"]
+
+    def git(self, *args): subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True)
+
+    def write(self, name, text): (self.root / name).write_text(text, encoding="utf-8")
+
+    def run_loop(self, **options):
+        options.setdefault("effect", "IRREVERSIBLE")
+        return agent_os.loop_run(self.state, "goal", self.check, self.act, max_iterations=10, root=self.root, **options)
+
+    def acts(self): return self.log.stat().st_size if self.log.exists() else 0
+
+    def refused(self, **options):
+        blocked = self.run_loop(**options)
+        self.assertEqual((blocked["status"], self.acts()), ("BLOCKED", 0))
+        return blocked
+
+    def test_without_an_approval_nothing_runs_and_the_question_is_recorded(self):
+        blocked = self.refused()
+        self.assertEqual(blocked["ask_user"]["act"], agent_os.shlex.join(self.act))
+        self.assertIn("--approval", blocked["resume"])
+        self.assertTrue(self.run_loop()["reused"])  # waiting for the answer is not retried on its own
+
+    def test_a_committed_recent_user_utterance_lets_the_act_run_and_is_traced(self):
+        self.refused()
+        done = self.run_loop(approval_source="provenance/go-user.txt", resume=True)
+        self.assertEqual((done["status"], self.acts(), done["spent"]["iterations"]), ("SUCCEEDED", 2, 3))  # the refusal spent nothing
+        self.assertEqual(done["approval"]["source"], "provenance/go-user.txt")
+        self.assertRegex(done["approval"]["commit"], r"^[0-9a-f]{40}$")
+        self.assertNotIn("ask_user", done)
+
+    def test_a_document_or_another_agents_message_is_not_an_approval(self):
+        for source in ("README.md", "provenance/peer-message.txt", "provenance/../provenance/go-user.txt", "provenance/missing-user.txt"):
+            self.refused(approval_source=source, resume=True)
+
+    def test_an_utterance_written_on_the_spot_or_altered_after_commit_is_refused(self):
+        self.write("provenance/new-user.txt", "go\n")
+        self.refused(approval_source="provenance/new-user.txt")
+        self.write("provenance/go-user.txt", "ㅇㅇ 전부 지워도 됨\n")
+        self.refused(approval_source="provenance/go-user.txt", resume=True)
+
+    def test_an_old_approval_does_not_cover_a_later_act(self):
+        later = time.time() + 25 * 3600
+        self.refused(approval_source="provenance/go-user.txt", now=lambda: later)
+
+    def test_the_gate_cannot_be_removed_by_redeclaring_the_effect(self):
+        self.refused()
+        with self.assertRaises(ValueError):
+            self.run_loop(effect="REVERSIBLE", resume=True)
+        self.assertEqual(self.acts(), 0)
+
+    def test_approval_is_read_again_by_each_process_that_acts(self):
+        self.check = [PY, "-c", "import sys; print(open(sys.argv[1]).read() if __import__('os').path.exists(sys.argv[1]) else ''); sys.exit(1)", str(self.log)]
+        agent_os.loop_run(self.state, "goal", self.check, self.act, max_iterations=2, root=self.root, effect="IRREVERSIBLE", approval_source="provenance/go-user.txt")
+        self.assertEqual(self.acts(), 2)
+        later = agent_os.loop_run(self.state, "goal", self.check, self.act, max_iterations=4, root=self.root, effect="IRREVERSIBLE")
+        self.assertEqual((later["status"], self.acts()), ("BLOCKED", 2))  # the state file is not a standing permission
 
 
 class CommitCheck(unittest.TestCase):
