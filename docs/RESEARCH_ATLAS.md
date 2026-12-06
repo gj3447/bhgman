@@ -299,7 +299,19 @@ printf '%s\n' '{"name":"integration","passed":2,"failed":0}' | python3 cli.py tr
 
 ### 비행기맨의 자이로기계 — 도구 설명은 어디까지 쓰는가
 
-사용자가 붙인 이름은 **비행기맨의 자이로기계**, 지정한 접합부는 **성자와 성령 사이의 `tool tip description`**이다. 센서라는 표현은 이 경계가 어느 쪽으로 기우는지 살피는 비유다. 아래의 신호·측정·조정 방법은 이번에 작성한 공학적 해석이다. [사용자 원문](../provenance/20261206-gyro-user.txt) · [역할과 조정 방향의 RDF](../graph/gyro.ttl)
+**자이로센서**와 **자이로 기계**는 같은 장치 `bhgman:gyro`의 두 이름이다. 사용자가 지정한 접합부는 **성자와 성령 사이의 `tool tip description`**이다. 이름과 비용 방향은 사용자 발화에, 계측 방식은 구현에 따로 귀속한다. [최초 명명](../provenance/20261206-gyro-user.txt) · [두 이름과 비용 방향을 정한 발화](../provenance/20261206-gyro-balance-user.txt) · [RDF](../graph/gyro.ttl)
+
+**어느 쪽에 일이 실렸는가?** 성자 쪽으로 기울면 모델이 문맥을 읽고 후보를 추론·판정하는 데 토큰을 더 쓴다. 성령 쪽으로 기울면 도구나 후보를 찾고 실제 계산을 돌리는 데 연산 자원과 시간이 더 든다. 같은 도구라도 설명을 모델에 길게 넣는 비용은 토큰에, 도구로 후보를 전수 검사하는 비용은 탐색·실행에 잡힌다. 어느 쪽 비용이 커져도 업무의 합격 기준은 성자가 소유한다.
+
+```sh
+python3 cli.py trinity 자이로센서 --program check-report
+python3 cli.py trinity 자이로 기계 --program check-report
+printf '%s\n' '{"name":"unit","passed":2,"failed":0}' | python3 cli.py trinity run check-report | jq '.gyro_reading'
+```
+
+마지막 명령은 한 실행에서 성자의 로컬 규칙 대조, 성령의 등록 도구 탐색, 실제 도구 호출을 각각 잰다. `wall_ms`는 경과 시간, `cpu_ms`는 CLI와 종료·회수한 자식 프로세스의 CPU 시간이다. 현재 두 사례의 성자 판정은 Python 비교만 사용해 그 단계의 모델 토큰은 0이다. 이때 성령 쪽 작업이 관측되면 해당 실행의 `direction`은 `SPIRIT`이다. 장비 전체 전력과 원격 GPU 사용량은 미측정이다. 도구 설명 조회의 바이트 수, 이 대화의 토큰, 시스템 전체의 부하는 서로 다른 범위다.
+
+도구 안에서 후보를 탐색한 시간은 현재 `tool_execution`에 포함된다. 별도 모델을 호출하는 도구라면 그 모델 사용량도 해당 도구 호출에 귀속해야 한다. 두 축을 모두 쓰는 업무에서는 같은 목표·입력·품질 조건으로 대안을 비교한다. 단일 관측에서 양쪽에 비용이 있으면 `BOTH_ACTIVE`, 필요한 값이 없으면 `UNDETERMINED`로 남긴다. 시스템 전체에 대한 대표 실행 기록은 아직 없다.
 
 | 누구에게 둘 것인가 | 보고서 검사를 예로 들면 |
 |---|---|

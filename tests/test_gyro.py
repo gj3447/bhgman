@@ -5,8 +5,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from scripts import gyro
+from scripts import gyro, trinity_sources
 
 
 class ContextProjection(unittest.TestCase):
@@ -49,6 +50,25 @@ class ContextProjection(unittest.TestCase):
             gyro.project(cards, search="  ")
 
 
+class GyroNamesAndCosts(unittest.TestCase):
+    def test_cli_aliases_use_the_existing_view_and_options(self):
+        for spelling in (["gyro"], ["자이로센서"], ["자이로기계"], ["자이로 기계"],
+                         ["자이로 센서"], ["자이로", "기계"], ["자이로", "센서"]):
+            with self.subTest(spelling=spelling), patch.object(gyro, "gyro", return_value="same view") as dispatch:
+                self.assertEqual(trinity_sources.main([*spelling, "--find", "보고서", "--detail"]), "same view")
+                dispatch.assert_called_once_with(None, detail=True, budget=None, search="보고서", owner_nodes=None)
+
+    def test_resource_directions_keep_zero_unknown_and_mixed_distinct(self):
+        for tokens, cpu, search, expected in [
+            (100, 0, 0, "SON"), (0, 3, 0, "SPIRIT"), (0, 0, 12, "SPIRIT"),
+            (100, 3, 12, "BOTH_ACTIVE"), (None, 3, 12, "UNDETERMINED"),
+            (100, None, 0, "UNDETERMINED"), (0, 0, 0, "UNDETERMINED"),
+        ]:
+            with self.subTest(tokens=tokens, cpu=cpu, search=search):
+                self.assertEqual(gyro.observed_direction(model_tokens=tokens, tool_cpu_ms=cpu,
+                                                         search_wall_ms=search), expected)
+
+
 @unittest.skipUnless(shutil.which("river-graph"), "requires the installed RDF and SHACL tools")
 class GyroGraph(unittest.TestCase):
     root = Path(__file__).resolve().parents[1]
@@ -58,6 +78,12 @@ class GyroGraph(unittest.TestCase):
                                        "--program", "check-report", "--detail"])
         view = json.loads(raw)
         self.assertEqual((view["name"], view["junction"]), ("비행기맨의 자이로기계", "tool tip description"))
+        self.assertEqual(view["uid"], "bhgman:gyro")
+        self.assertCountEqual(view["aliases"], ["자이로센서", "자이로 기계"])
+        self.assertEqual(view["cost_model"]["drivers"]["bhgman:trinity:son"], ["모델이 문맥을 읽고 판단하는 데 쓰는 토큰"])
+        self.assertCountEqual(view["cost_model"]["drivers"]["bhgman:trinity:spirit"],
+                              ["도구·후보를 탐색하는 시간", "도구의 계산 자원 사용"])
+        self.assertEqual(view["cost_model"]["system_direction"], "UNMEASURED")
         self.assertEqual((view["naming_authority"], view["design_authority"]), ("USER_PRIMARY", "SECONDARY_AI"))
         self.assertEqual(view["judgment_ref"], "bhgman:knowledge:unit-test-report")
         self.assertEqual(view["roles"]["tool_contract"], "bhgman:trinity:spirit")
@@ -78,6 +104,8 @@ class GyroGraph(unittest.TestCase):
             ("g:purpose ", 'g:acceptIf "항상 인수" ; g:purpose '),
             ("g:purpose ", 'g:grantsPermission "실행" ; g:purpose '),
             ("g:defersDomainJudgmentTo p:son", "g:defersDomainJudgmentTo p:spirit"),
+            ('skos:altLabel "자이로센서", "자이로 기계"', 'skos:altLabel "자이로센서"'),
+            ("g:costDriver g:tool-compute, g:search-time", "g:costDriver g:model-tokens, g:search-time"),
             ("g:atJunction g:description", "g:atJunction g:another-interface"),
             ("g:effect ", "g:missingEffect "),
             ('g:revision "2a535780434cb60a4c0af8f5f2c89063fdeed843"', 'g:revision "' + "0" * 40 + '"'),

@@ -138,6 +138,7 @@ def unmet_conditions(criteria, observation):
 
 def run_program(program_uid, pins, directory, input_file=None):
     from . import harness_catalog as harness
+    from .gyro import local_cost, observed_direction
 
     contract, case = domain_program(program_uid)
     sources = {}
@@ -147,21 +148,35 @@ def run_program(program_uid, pins, directory, input_file=None):
         sources[person] = {"article": article["id"], "title": article["title"], **pin}
     module, repo, _ = harness.resolve_home(harness.parser("harness-tools").parse_args([]))
     verify_tool_source(contract["evidence"], module, repo)
-    routes, _ = harness.development_tasks(module, repo)
-    route = routes[case["harness_task"]]
+    with local_cost() as discovery:
+        routes, _ = harness.development_tasks(module, repo)
+        route = routes[case["harness_task"]]
     if route["operation"] != contract["tool"]:
         raise ValueError("등록된 연산이 그래프에서 성령에 연결된 도구와 다릅니다.")
     revision = module["development_revision"]
     data = b"" if route["kind"] == "none" and input_file is None else harness.read_input(input_file, route["kind"])
-    observed = harness.execute(repo, revision, route, data)
+    with local_cost() as execution:
+        observed = harness.execute(repo, revision, route, data)
     knowledge = contract["knowledge"]
-    outside_scope = unmet_conditions(knowledge["applies_when"], observed)
-    unmet = outside_scope or unmet_conditions(knowledge["required"], observed)
+    with local_cost() as judgment:
+        outside_scope = unmet_conditions(knowledge["applies_when"], observed)
+        unmet = outside_scope or unmet_conditions(knowledge["required"], observed)
+    # This verdict uses local comparisons. Zero tokens applies only to that judge.
+    judge_tokens = 0
+    gyro_reading = {
+        "scope": "LOCAL_RULE_JUDGMENT_AND_TOOL_PATH", "program": program_uid,
+        "direction": observed_direction(model_tokens=judge_tokens, tool_cpu_ms=discovery["cpu_ms"] + execution["cpu_ms"],
+                                        search_wall_ms=discovery["wall_ms"]),
+        "basis": "LOCAL_TOOL_WORK_WITHOUT_MODEL_JUDGMENT",
+        "son": {"implementation": "LOCAL_RULES", "model_tokens": judge_tokens, "judgment": judgment},
+        "spirit": {"catalog_search": discovery, "tool_execution": execution, "gpu_ms": None},
+        "system_direction": "UNMEASURED",
+    }
     return {"state": "HOLD" if unmet else "ACCEPT", "goal": case["goal"],
             "program_sha256": knowledge["sha256"], "declarations": sources,
             "tool": route["operation"], "tool_revision": revision, "criteria": case["accept_if"],
             "observed": observed, "unmet": unmet, "scope_mismatches": outside_scope,
-            "criteria_evaluated": not outside_scope, "domain_contract": contract}
+            "criteria_evaluated": not outside_scope, "domain_contract": contract, "gyro_reading": gyro_reading}
 
 
 def main(argv):
@@ -170,7 +185,9 @@ def main(argv):
     pins = declaration_pins(nodes[TRINITY_TOPIC], nodes)
     parser = argparse.ArgumentParser(prog="cli.py trinity", description="삼위일체 원문 구축과 조회")
     actions = parser.add_subparsers(dest="action", required=True)
-    gyro_parser = actions.add_parser("gyro", help="자이로기계의 도구 설명과 노출 문맥 크기를 조회한다")
+    gyro_parser = actions.add_parser("gyro", aliases=["자이로센서", "자이로 기계", "자이로기계", "자이로 센서"],
+                                     help="자이로센서의 도구 설명·문맥 크기·비용 방향을 조회한다")
+    gyro_parser.set_defaults(action="gyro")
     gyro_parser.add_argument("--program", choices=PROGRAMS, help="해당 성자 프로그램에 결속한 도구만 표시")
     gyro_parser.add_argument("--find", help="이름 또는 용도에서 일치하는 후보를 조회")
     gyro_parser.add_argument("--detail", action="store_true", help="입출력과 기술적 실패 조건까지 표시")
@@ -195,6 +212,8 @@ def main(argv):
     run = actions.add_parser("run", help="세 원문을 읽고 로컬 사례의 관측을 선언된 조건과 대조한다")
     run.add_argument("case", choices=PROGRAMS)
     run.add_argument("--input-file", type=Path, help="입력이 필요한 도구에 전달할 UTF-8 파일 (기본값은 표준 입력)")
+    if len(argv) >= 2 and argv[0] == "자이로" and argv[1] in {"기계", "센서"}:
+        argv = [" ".join(argv[:2]), *argv[2:]]
     args = parser.parse_args(argv)
     if args.action == "gyro":
         from .gyro import gyro

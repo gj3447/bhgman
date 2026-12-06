@@ -1,13 +1,42 @@
 """Build a discovery or call-contract view and measure exactly the exposed tool payload."""
 import hashlib
 import json
+import resource
 from collections import Counter
+from contextlib import contextmanager
 from pathlib import Path
 import tempfile
+import time
 
 from .check_atlas import ROOT, local_file
 from .bhg_native import owner_graph, select_rows
 from .trinity_domain import river
+
+
+def observed_direction(*, model_tokens, tool_cpu_ms, search_wall_ms):
+    """Classify activity on the observed axes only; tokens and milliseconds have no common scale."""
+    if None in (model_tokens, tool_cpu_ms, search_wall_ms):
+        return "UNDETERMINED"
+    tool_work = tool_cpu_ms > 0 or search_wall_ms > 0
+    if model_tokens > 0:
+        return "BOTH_ACTIVE" if tool_work else "SON"
+    return "SPIRIT" if tool_work else "UNDETERMINED"
+
+
+@contextmanager
+def local_cost():
+    """Measure a synchronous CLI stage, including CPU time of its reaped children."""
+    def cpu_seconds():
+        children = resource.getrusage(resource.RUSAGE_CHILDREN)
+        return time.process_time() + children.ru_utime + children.ru_stime
+
+    reading = {}
+    start_cpu, start_wall = cpu_seconds(), time.perf_counter()
+    try:
+        yield reading
+    finally:
+        reading["wall_ms"] = round((time.perf_counter() - start_wall) * 1000, 3)
+        reading["cpu_ms"] = round((cpu_seconds() - start_cpu) * 1000, 3)
 
 
 def tool_payload(cards, detail):
@@ -85,8 +114,15 @@ def gyro(program=None, *, detail=False, budget=None, search=None, owner_nodes=No
             river("shacl", "--input", snapshot, "--shapes", shapes)
             rows = select_rows(snapshot, query)
     cards, gates, knowledge, risks = {}, {}, {}, {}
+    aliases, drivers = set(), {}
     inventory = []
     for row in rows:
+        if "alias" in row:
+            aliases.add(row["alias"])
+            continue
+        if "toward" in row:
+            drivers.setdefault(row["toward"], set()).add(row["driver"])
+            continue
         if "capability" in row:
             inventory.append(row)
             continue
@@ -102,13 +138,18 @@ def gyro(program=None, *, detail=False, budget=None, search=None, owner_nodes=No
         if "program" in row:
             cards[row["tool"]]["programs"].add(row["program"])
             knowledge[row["program"]] = row["knowledge"]
-    if hashlib.sha256(local_file(ROOT, profile["path"]).read_bytes()).hexdigest() != profile["digest"]:
-        raise ValueError("자이로기계 명명 원문의 SHA-256이 다릅니다.")
+    for path, digest in ((profile["path"], profile["digest"]), (profile["costPath"], profile["costDigest"])):
+        if hashlib.sha256(local_file(ROOT, path).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"자이로 원문의 SHA-256이 다릅니다: {path}")
     answer = {
-        "name": profile["name"], "junction": profile["junction"], "source": profile["path"],
+        "uid": profile["uid"], "name": profile["name"], "aliases": sorted(aliases), "alias_source": profile["costPath"],
+        "junction": profile["junction"], "source": profile["path"],
         "naming_authority": profile["namingAuthority"], "design_authority": profile["designAuthority"], "design": profile["design"],
         "roles": {"tool_contract": profile["contractOwner"], "domain_judgment": profile["judge"], "permissions": profile["enforcer"]},
         "judgment_ref": knowledge.get(program),
+        "cost_model": {"authority": profile["costAuthority"], "source": profile["costPath"],
+                       "drivers": {role: sorted(values) for role, values in drivers.items()},
+                       "system_direction": "UNMEASURED"},
         "balance": list(risks.values()), "mos_acceptance_proposal": list(gates.values()), "study": pin,
         **project(list(cards.values()), program, detail, budget, search),
     }

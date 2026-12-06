@@ -3,6 +3,7 @@
 @prefix t: <urn:bhgman:trinity-contract:> .
 @prefix dc: <http://purl.org/dc/terms/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -18,6 +19,10 @@ g:GateShape a sh:NodeShape ; sh:targetObjectsOf g:proposedGate ;
     sh:property [ sh:path g:order ; sh:datatype xsd:integer ; sh:minInclusive 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;
     sh:property [ sh:path g:check ; sh:node g:Text ; sh:minCount 1 ; sh:maxCount 1 ] .
 g:MechanismShape a sh:NodeShape ; sh:targetNode <bhgman:gyro> ; sh:class g:Mechanism ;
+    sh:property [ sh:path skos:altLabel ; sh:hasValue "자이로센서" ] ;
+    sh:property [ sh:path skos:altLabel ; sh:hasValue "자이로 기계" ] ;
+    sh:property [ sh:path g:aliasSource ; sh:hasValue <bhgman:source:gyro-balance-user> ; sh:maxCount 1 ] ;
+    sh:property [ sh:path g:costModel ; sh:hasValue g:workload ; sh:maxCount 1 ] ;
     sh:property [ sh:path g:ofPersona ; sh:hasValue <bhgman:persona:airplane-man> ; sh:maxCount 1 ] ;
     sh:property [ sh:path g:respondsTo ; sh:in (g:ambiguity g:overload g:encroachment) ; sh:minCount 3 ; sh:maxCount 3 ] ;
     sh:property [ sh:path dc:title ; sh:hasValue "비행기맨의 자이로기계" ; sh:maxCount 1 ] ;
@@ -28,6 +33,21 @@ g:MechanismShape a sh:NodeShape ; sh:targetNode <bhgman:gyro> ; sh:class g:Mecha
     sh:property [ sh:path prov:wasDerivedFrom ; sh:hasValue <bhgman:source:gyro-user> ; sh:maxCount 1 ] ;
     sh:property [ sh:path g:designAuthority ; sh:hasValue "SECONDARY_AI" ; sh:maxCount 1 ] ;
     sh:property [ sh:path g:design ; sh:node g:Text ; sh:minCount 1 ; sh:maxCount 1 ] .
+g:WorkloadShape a sh:NodeShape ; sh:targetObjectsOf g:costModel ;
+    sh:property [ sh:path g:authority ; sh:hasValue "USER_PRIMARY" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:hasValue <bhgman:source:gyro-balance-user> ; sh:maxCount 1 ] ;
+    sh:property [ sh:path g:direction ; sh:in (g:son-load g:spirit-load) ; sh:minCount 2 ; sh:maxCount 2 ] .
+g:SonLoadShape a sh:NodeShape ; sh:targetNode g:son-load ;
+    sh:property [ sh:path g:toward ; sh:hasValue p:son ; sh:maxCount 1 ] ;
+    sh:property [ sh:path g:costDriver ; sh:hasValue g:model-tokens ; sh:maxCount 1 ] .
+g:SpiritLoadShape a sh:NodeShape ; sh:targetNode g:spirit-load ;
+    sh:property [ sh:path g:toward ; sh:hasValue p:spirit ; sh:maxCount 1 ] ;
+    sh:property [ sh:path g:costDriver ; sh:in (g:tool-compute g:search-time) ; sh:minCount 2 ; sh:maxCount 2 ] .
+g:DriverShape a sh:NodeShape ; sh:targetObjectsOf g:costDriver ;
+    sh:property [ sh:path dc:title ; sh:node g:Text ; sh:minCount 1 ; sh:maxCount 1 ] .
+g:BalanceSourceShape a sh:NodeShape ; sh:targetNode <bhgman:source:gyro-balance-user> ;
+    sh:property [ sh:path g:path ; sh:hasValue "provenance/20261206-gyro-balance-user.txt" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path g:sha256 ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ; sh:minCount 1 ; sh:maxCount 1 ] .
 g:JunctionShape a sh:NodeShape ; sh:targetNode g:description ;
     sh:property [ sh:path dc:title ; sh:hasValue "tool tip description" ; sh:maxCount 1 ] ;
     sh:property [ sh:path g:describesContractOf ; sh:hasValue p:spirit ; sh:maxCount 1 ] ;

@@ -2,8 +2,11 @@
 @prefix p: <bhgman:trinity:> .
 @prefix dc: <http://purl.org/dc/terms/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 
 <bhgman:gyro> a g:Mechanism ; dc:title "비행기맨의 자이로기계" ;
+    skos:altLabel "자이로센서", "자이로 기계" ; g:aliasSource <bhgman:source:gyro-balance-user> ;
+    g:costModel g:workload ;
     g:ofPersona <bhgman:persona:airplane-man> ;
     g:junction g:description ; g:namingAuthority "USER_PRIMARY" ;
     prov:wasDerivedFrom <bhgman:source:gyro-user> ;
@@ -12,6 +15,15 @@
     g:design "도구의 구별과 정확한 호출에 필요한 설명을 노출하고, 수단 선택은 에이전트에, 범위·합격 기준은 성자 프로그램에 둔다." .
 <bhgman:source:gyro-user> g:path "provenance/20261206-gyro-user.txt" ;
     g:sha256 "15defd2df5db59dcd420369e7a5b624b7265a0ea77f0c8e3ec33d9f1b4266eb8" .
+g:workload g:authority "USER_PRIMARY" ; prov:wasDerivedFrom <bhgman:source:gyro-balance-user> ;
+    g:direction g:son-load, g:spirit-load .
+<bhgman:source:gyro-balance-user> g:path "provenance/20261206-gyro-balance-user.txt" ;
+    g:sha256 "98eb02e6d8446e36a91d476f16011fc582b241836c0c88848748dff6ecd173d3" .
+g:son-load g:toward p:son ; g:costDriver g:model-tokens .
+g:spirit-load g:toward p:spirit ; g:costDriver g:tool-compute, g:search-time .
+g:model-tokens dc:title "모델이 문맥을 읽고 판단하는 데 쓰는 토큰" .
+g:tool-compute dc:title "도구의 계산 자원 사용" .
+g:search-time dc:title "도구·후보를 탐색하는 시간" .
 g:description dc:title "tool tip description" ; g:describesContractOf p:spirit ;
     g:defersDomainJudgmentTo p:son ; g:permissionEnforcedBy p:father .
 

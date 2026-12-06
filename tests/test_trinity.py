@@ -203,6 +203,13 @@ class DomainKnowledgeTests(unittest.TestCase):
             self.assertEqual(result["scope_mismatches"], ["case"])
             self.assertEqual(result["unmet"], ["case"])
             self.assertFalse(result["criteria_evaluated"])
+            reading = result["gyro_reading"]
+            self.assertEqual(reading["son"]["model_tokens"], 0)
+            self.assertEqual(reading["system_direction"], "UNMEASURED")
+            self.assertIsNone(reading["spirit"]["gpu_ms"])
+            for stage in (reading["son"]["judgment"], reading["spirit"]["catalog_search"], reading["spirit"]["tool_execution"]):
+                self.assertGreaterEqual(stage["wall_ms"], 0)
+                self.assertGreaterEqual(stage["cpu_ms"], 0)
             execute.reset_mock()
             with patch.object(domain, "git_blob", return_value=b"another tool source"):
                 with self.assertRaisesRegex(ValueError, "해시"):

@@ -20,7 +20,7 @@
 
 `python3 cli.py trinity`로 역할과 연구 판본을 조회한다. 원본에 접근할 수 있는 환경에서는 `python3 cli.py trinity build`로 성부 10개·성자 10개·성령 9개 조항과 근거 발화를 담은 로컬 자료집을 만든다. `python3 cli.py trinity run recover-file`은 파일 생성 직후 중단을 재현하고, 재개 시 쓰기 횟수와 마지막 파일 내용을 판정한다. [원문 구축·조회와 실행 방법](docs/RESEARCH_ATLAS.md#trinity-sources)
 
-**비행기맨의 자이로기계**는 성자와 성령이 만나는 `tool tip description`에서 설명과 판단의 균형을 다룬다. `python3 cli.py trinity gyro --program check-report`로 지금 필요한 도구의 짧은 설명을 보고, `--detail`로 호출 계약을 펼친다. [자이로의 원리와 반례](docs/RESEARCH_ATLAS.md#gyro)
+**자이로센서**와 **자이로 기계**는 같은 비행기맨 장치다. 접합부는 `tool tip description`이다. 판단을 모델에 많이 맡길수록 성자 쪽 토큰 부담을, 도구로 더 많이 탐색하고 계산할수록 성령 쪽 계산량과 탐색 시간을 본다. `python3 cli.py trinity 자이로센서`와 `python3 cli.py trinity 자이로 기계`는 같은 조회를 연다. 실제 로컬 사례의 계측값은 `trinity run`의 `gyro_reading`에 나온다. [자이로의 원리와 측정 범위](docs/RESEARCH_ATLAS.md#gyro)
 
 ## 에이전트 OS와 개발 도구
 

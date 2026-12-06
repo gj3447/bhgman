@@ -2,18 +2,28 @@ PREFIX g: <bhgman:gyro:>
 PREFIX t: <urn:bhgman:trinity-contract:>
 PREFIX dc: <http://purl.org/dc/terms/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
-SELECT ?name ?junction ?namingAuthority ?design ?designAuthority ?path ?digest ?contractOwner
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?uid ?name ?junction ?namingAuthority ?design ?designAuthority ?path ?digest ?contractOwner
        ?judge ?enforcer ?tool ?revision ?purpose ?effect ?input ?output ?failure ?program ?knowledge
        ?study ?module ?studyRevision ?studyDigest ?gate ?order ?check ?risk ?indicator ?adjust
-       ?capability ?capName ?availability ?inventoryRevision ?inventoryDigest ?sourceUrl WHERE {
-  <bhgman:gyro> dc:title ?name ; g:junction ?boundary ; g:namingAuthority ?namingAuthority ;
+       ?capability ?capName ?availability ?inventoryRevision ?inventoryDigest ?sourceUrl
+       ?alias ?toward ?driver ?costAuthority ?costPath ?costDigest WHERE {
+  VALUES ?uid { <bhgman:gyro> }
+  ?uid dc:title ?name ; g:junction ?boundary ; g:namingAuthority ?namingAuthority ;
       g:design ?design ; g:designAuthority ?designAuthority ; prov:wasDerivedFrom ?source .
   ?boundary dc:title ?junction ; g:describesContractOf ?contractOwner ;
       g:defersDomainJudgmentTo ?judge ; g:permissionEnforcedBy ?enforcer .
   ?source g:path ?path ; g:sha256 ?digest .
+  ?uid g:costModel ?model ; g:aliasSource ?costSource .
+  ?model g:authority ?costAuthority ; prov:wasDerivedFrom ?costSource .
+  ?costSource g:path ?costPath ; g:sha256 ?costDigest .
   <bhgman:gyro> g:acceptanceStudy ?study .
   ?study g:module ?module ; g:revision ?studyRevision ; g:sha256 ?studyDigest .
   { <bhgman:gyro> g:application/g:proposedGate ?gate . ?gate g:order ?order ; g:check ?check }
+  UNION
+  { <bhgman:gyro> skos:altLabel ?alias }
+  UNION
+  { ?model g:direction ?direction . ?direction g:toward ?toward ; g:costDriver/dc:title ?driver }
   UNION
   { <bhgman:gyro> g:respondsTo ?risk . ?risk g:indicator ?indicator ; g:adjust ?adjust }
   UNION
@@ -24,4 +34,4 @@ SELECT ?name ?junction ?namingAuthority ?design ?designAuthority ?path ?digest ?
   { ?tip a g:ToolTip ; g:atJunction ?boundary ; g:forTool ?tool ; g:revision ?revision ; g:purpose ?purpose ;
         g:effect ?effect ; g:input ?input ; g:output ?output ; g:failure ?failure .
     OPTIONAL { ?program t:usesTool ?tool ; t:usesKnowledge ?knowledge } }
-} ORDER BY ?order ?gate ?risk ?tool ?program ?capability
+} ORDER BY ?order ?gate ?risk ?tool ?program ?capability ?alias ?toward ?driver
