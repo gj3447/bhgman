@@ -2,6 +2,8 @@ PREFIX ph: <bhgman:philosophy:>
 PREFIX dc: <http://purl.org/dc/terms/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX tc: <urn:bhgman:trinity-contract:>
 
 # Return one row per assertion or comparison. Sources and papers vary independently.
 SELECT * WHERE {
@@ -14,6 +16,24 @@ SELECT * WHERE {
   UNION {
     ?topic prov:wasDerivedFrom ?source .
     ?source dc:title ?sourceTitle ; ph:kind ?sourceKind ; ph:path ?path ; ph:anchor ?anchor ; ph:sha256 ?digest .
+    OPTIONAL { ?source dc:source ?upstream }
+    OPTIONAL { ?source ph:revision ?evidenceRevision }
+  }
+  UNION {
+    ?topic ph:claim ?claim .
+    ?claim rdf:subject ?subject ; rdf:predicate ?predicate ; rdf:object ?object ;
+           dc:description ?description ; ph:authority ?claimAuthority ; dc:source ?claimSource .
+  }
+  UNION {
+    ?topic ph:example ?example .
+    ?example ph:modelsConcept ?linkConcept ; rdf:subject ?observation ; rdf:predicate ?meaning ; rdf:object ?requirement .
+    ?requirement ph:program ?program ; tc:judgedBy ?judge ; ph:product ?product ; ph:productRevision ?requiredRevision ;
+                 ph:toolVersion ?requiredTool ; ph:allowedFailures ?allowedFailures .
+    ?observation tc:executedBy ?executor ; tc:observedBy ?observer ; ph:executionBasis ?field ; ph:run ?run ;
+                 ph:product ?observedProduct ; ph:productRevision ?observedRevision ; ph:toolVersion ?tool ; ph:failed ?failed .
+    BIND(IF(?product != ?observedProduct || ?requiredRevision != ?observedRevision || ?requiredTool != ?tool,
+            "SCOPE_MISMATCH", IF(?failed > ?allowedFailures, "CRITERION_FAILED", "CRITERION_MET")) AS ?reason)
+    BIND(IF(?reason = "CRITERION_MET", "PASS", "HOLD") AS ?exampleDecision)
   }
   UNION {
     ?comparison ph:topic ?topic ; ph:relation ?relation ; ph:basis ?basis ; ph:limit ?boundary ; ph:work ?work .
@@ -23,4 +43,4 @@ SELECT * WHERE {
     OPTIONAL { ?work ph:version ?version }
   }
 }
-ORDER BY ?topic ?source ?focus ?open ?related ?comparison
+ORDER BY ?topic ?source ?focus ?open ?related ?comparison ?claim ?example

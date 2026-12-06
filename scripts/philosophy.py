@@ -14,6 +14,7 @@ from .trinity_domain import river
 
 def source_record(root, revision, row, originals):
     path = row["path"]
+    revision = row.get("evidenceRevision", revision)
     raw = git_blob(root, revision, path)
     if hashlib.sha256(raw).hexdigest() != row["digest"]:
         raise ValueError(f"근거 판본의 SHA-256 불일치: {path}")
@@ -30,8 +31,10 @@ def source_record(root, revision, row, originals):
         if not attributed_to_user:
             raise ValueError(f"사용자 발화와 다른 자료의 출처 구분이 맞지 않습니다: {path}")
     record = {"uid": row["source"], "kind": row["sourceKind"], "title": row["sourceTitle"],
-              "path": path, "anchor": row["anchor"], "sha256": row["digest"],
+              "path": path, "revision": revision, "anchor": row["anchor"], "sha256": row["digest"],
               "url": f"https://github.com/gj3447/bhgman/blob/{revision}/{quote(path)}#L{line}"}
+    if "upstream" in row:
+        record["original_url"] = row["upstream"]
     if original is not None:
         if original["local_path"] != path or original["sha256"] != row["digest"]:
             raise ValueError(f"연구 아틀라스의 근거와 불일치: {path}")
@@ -91,6 +94,22 @@ def read_map(topic=None, root=ROOT):
             facet["draws_on"].append(row["related"])
         elif "model" in row:
             facet["technical_records"].append(row["model"])
+        elif "claim" in row:
+            facet.setdefault("claims", []).append({
+                "uid": row["claim"], "subject": row["subject"], "predicate": row["predicate"], "object": row["object"],
+                "description": row["description"], "authority": row["claimAuthority"], "source": row["claimSource"],
+            })
+        elif "example" in row:
+            facet.setdefault("examples", []).append({
+                "uid": row["example"], "scope": "ILLUSTRATIVE_ONLY", "link_concept": row["linkConcept"],
+                "meaning": row["meaning"], "decision": row["exampleDecision"], "reason": row["reason"],
+                "requirement": {"uid": row["requirement"], "program": row["program"], "judge": row["judge"],
+                                "product": row["product"], "revision": row["requiredRevision"],
+                                "tool": row["requiredTool"], "allowed_failures": int(row["allowedFailures"])},
+                "observation": {"uid": row["observation"], "executor": row["executor"], "observer": row["observer"],
+                                "field": row["field"], "run": row["run"], "product": row["observedProduct"],
+                                "revision": row["observedRevision"], "tool": row["tool"], "failed": int(row["failed"])},
+            })
         elif "work" in row:
             keys = ("comparison", "relation", "basis", "boundary", "work", "workTitle", "workKind",
                     "by", "url", "locator", "year", "revision", "version", "license")

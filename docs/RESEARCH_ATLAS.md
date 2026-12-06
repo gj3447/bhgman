@@ -158,6 +158,28 @@ USL 출력의 `source.digest`는 입력 그래프를, `receipt.resultDigest`는 
 입체운행구름에 맡긴 작업의 실행 결과는 해당 실행 ID에서 확인한다. HSWM native 실행과 지속 학습은
 승인된 실행 경로의 결과와 다음 사용에서 확인한다. [공통 HSWM 규약](../skills/bhgman/references/hswm-contract.md)
 
+<a id="omc-hswm-usl"></a>
+
+### 비행기맨 철학의 관계 한 건을 USL로 읽기
+
+철학 그래프의 `USL → 확장한다 → HSWM` 관계를 USL의 `property-graph/v2` 어댑터로 전달하는 예다. 두 개념의 원래 UID, 관계 방향, 발화의 판본 URL과 해시를 함께 전달한다. 비행기맨 저장소에서 실행하며 형제 디렉터리의 USL 개발 환경과 `jq`를 사용한다.
+
+```bash
+(
+set -euo pipefail
+bridge_graph=$(mktemp)
+trap 'unlink "$bridge_graph"' EXIT
+python3 cli.py philosophy --topic omc-hswm-usl | jq -e '
+  . as $report | .topics[0].claims[] | select(.uid == "bhgman:philosophy:usl-hswm")
+  | {nodes: [{uid: .subject}, {uid: .object}], relations: [{uid, type: .predicate,
+      from_uid: .subject, to_uid: .object, properties: {description, authority,
+      source: $report.sources[.source].url, sha256: $report.sources[.source].sha256}}]}' > "$bridge_graph"
+(cd ../USL && node --import tsx src/cli.ts adapt --graph "$bridge_graph" --namespace bhgman.philosophy --kg-source symposium --operation context --focus sym:Concept:usl --target sym:Concept:hswm --via bhgman:philosophy:usl-hswm:source:target --max-hops 1 --compact)
+)
+```
+
+결과의 `identities.resources`와 `identities.links`에서 원래 두 UID와 관계 ID를 확인할 수 있다. `result.context.routes`는 선택한 관계를 출발점에서 도착점으로 한 번 따라간다. 이 예제가 확인하는 범위는 의미 관계의 전달이다. [세 개념과 MOS의 판정 예시](PHILOSOPHY.md#omc-hswm-usl)
+
 ## 에이전트 OS의 세 층
 
 사용자는 비행기맨의 기본 골자를 세 가지로 말했다. [2026-12-03 사용자 발화 원문](../provenance/20261203-architecture-stack-user.txt)

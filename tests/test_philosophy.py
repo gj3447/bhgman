@@ -58,6 +58,11 @@ class PhilosophyGraph(unittest.TestCase):
             original + '\nph:voice ph:authority "USER_PRIMARY" .',
             original.replace("/blob/b993ce902243a6d7b607c3895b4f67789d69e245/", "/blob/master/"),
             original.replace("ph:relation ph:Counterpoint", "ph:relation ph:ProvesIdentity"),
+            original.replace("rdf:subject <sym:Concept:usl> ; rdf:predicate ph:extends ; rdf:object <sym:Concept:hswm>",
+                             "rdf:subject <sym:Concept:hswm> ; rdf:predicate ph:extends ; rdf:object <sym:Concept:usl>"),
+            original.replace('ph:authority "SECONDARY_AI" ; dc:source <bhgman:source:constitution-v17>',
+                             'ph:authority "USER_PRIMARY" ; dc:source <bhgman:source:constitution-v17>'),
+            original.replace("tc:observedBy <bhgman:trinity:spirit>", "tc:observedBy <bhgman:trinity:son>"),
         ]
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "mutated.ttl"
@@ -66,6 +71,40 @@ class PhilosophyGraph(unittest.TestCase):
                     path.write_text(data)
                     with self.assertRaisesRegex(ValueError, "Conforms: False"):
                         river("shacl", "--input", path, "--shapes", graph / "philosophy.shacl.ttl")
+
+    def test_bridge_exposes_source_backed_claims_and_scoped_examples(self):
+        result = read_map("omc-hswm-usl")
+        topic, = result["topics"]
+        claims = {c["uid"].rsplit(":", 1)[1]: c for c in topic["claims"]}
+        self.assertEqual(claims["usl-hswm"]["subject"], "sym:Concept:usl")
+        self.assertEqual(claims["usl-hswm"]["object"], "sym:Concept:hswm")
+        self.assertEqual(claims["usl-longinus"]["object"], "sym:AbstractNode:롱기누스")
+        self.assertEqual(claims["usl-hswm"]["source"], "source:user:usl-definition")
+        self.assertEqual(claims["usl-longinus"]["source"], "source:user:usl-definition")
+        for c in claims.values():
+            source = result["sources"][c["source"]]
+            self.assertEqual(source["kind"].endswith("UserWords"), c["authority"] == "USER_PRIMARY")
+        self.assertIn("/USL/blob/", result["sources"]["source:user:usl-definition"]["original_url"])
+        self.assertNotEqual(result["sources"]["source:user:usl-definition"]["revision"], result["source_revision"])
+        outcomes = {(x["observation"]["revision"], x["decision"], x["reason"]) for x in topic["examples"]}
+        self.assertEqual(outcomes, {("R3", "PASS", "CRITERION_MET"), ("R2", "HOLD", "SCOPE_MISMATCH")})
+        self.assertTrue(all(x["scope"] == "ILLUSTRATIVE_ONLY" for x in topic["examples"]))
+
+    def test_decision_is_computed_from_the_linked_observation(self):
+        graph = ROOT / "graph"
+        data = (graph / "philosophy.ttl").read_text()
+        observation = 'ph:product ph:product-A ; ph:productRevision "R3" ; ph:toolVersion ph:inspector-v1 ; ph:failed 0'
+        self.assertEqual(data.count(observation), 1)
+        changes = [("product-A", "product-B", "SCOPE_MISMATCH"), ("inspector-v1", "inspector-v2", "SCOPE_MISMATCH"),
+                   ("failed 0", "failed 1", "CRITERION_FAILED")]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "example.ttl"
+            for before, after, reason in changes:
+                with self.subTest(after=after):
+                    path.write_text(data.replace(observation, observation.replace(before, after)))
+                    rows = river("rdf-query", "--input", path, "--query", graph / "philosophy.rq", "--engine", "oxigraph")["rows"]
+                    bound, = [r for r in rows if (r.get("example") or {}).get("value") == "bhgman:philosophy:matching-revision"]
+                    self.assertEqual((bound["exampleDecision"]["value"], bound["reason"]["value"]), ("HOLD", reason))
 
     def test_provenance_checks_bytes_passage_and_user_attribution(self):
         poem = self.report["sources"]["source:history:faith-poem"]

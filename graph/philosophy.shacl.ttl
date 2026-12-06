@@ -5,6 +5,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix tc: <urn:bhgman:trinity-contract:> .
 
 ph:MapShape a sh:NodeShape ; sh:targetNode ph:map ; sh:class ph:Synthesis ;
     sh:property [ sh:path ph:subject ; sh:hasValue <bhgman:persona:airplane-man> ; sh:maxCount 1 ] ;
@@ -22,7 +23,7 @@ ph:StudyShape a sh:NodeShape ; sh:targetNode <research:work:bhgman-philosophy-20
     sh:property [ sh:path ph:module ; sh:hasValue <research:module:985e2169-6f9b-4627-b21a-2ea6c33426be> ; sh:maxCount 1 ] .
 
 ph:FacetShape a sh:NodeShape ; sh:targetClass ph:Facet ;
-    sh:targetNode ph:voice, ph:height, ph:cloud, ph:cover, ph:methods, ph:translation, ph:feedback, ph:trinity, ph:gyro ;
+    sh:targetNode ph:voice, ph:height, ph:cloud, ph:cover, ph:methods, ph:translation, ph:feedback, ph:trinity, ph:gyro, ph:omc-hswm-usl ;
     sh:class ph:Facet ; sh:closed true ; sh:ignoredProperties (rdf:type) ; sh:property ph:Title, ph:Limit ;
     sh:property [ sh:path [ sh:inversePath ph:facet ] ; sh:hasValue ph:map ] ;
     sh:property [ sh:path ph:question ; sh:datatype xsd:string ; sh:minLength 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;
@@ -31,9 +32,12 @@ ph:FacetShape a sh:NodeShape ; sh:targetClass ph:Facet ;
     sh:property [ sh:path ph:focus ; sh:nodeKind sh:IRI ; sh:minCount 1 ] ;
     sh:property [ sh:path ph:openQuestion ; sh:nodeKind sh:IRI ] ;
     sh:property [ sh:path ph:drawsOn ; sh:class ph:Facet ] ;
+    sh:property [ sh:path ph:claim ; sh:class rdf:Statement ] ;
+    sh:property [ sh:path ph:example ; sh:class ph:ExampleBinding ] ;
     sh:property [ sh:path rdfs:seeAlso ; sh:nodeKind sh:IRI ] .
 
 ph:EvidenceShape a sh:NodeShape ; sh:targetClass ph:Evidence ; sh:property ph:Title, ph:Digest ;
+    sh:property [ sh:path ph:revision ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{40}$" ; sh:maxCount 1 ] ;
     sh:property [ sh:path [ sh:inversePath prov:wasDerivedFrom ] ; sh:class ph:Facet ; sh:minCount 1 ] ;
     sh:property [ sh:path ph:kind ; sh:in (ph:AuthorPoem ph:UserWords ph:RecordedUserWords ph:HistoricalReading ph:SourceDocument ph:EngineeringDesign) ; sh:minCount 1 ; sh:maxCount 1 ] ;
     sh:property [ sh:path ph:path ; sh:datatype xsd:string ; sh:minLength 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;
@@ -68,3 +72,62 @@ ph:SoftwareShape a sh:NodeShape ; sh:targetClass ph:OpenSource ; sh:property ph:
 
 ph:PaperShape a sh:NodeShape ; sh:targetClass ph:Paper ;
     sh:property [ sh:path dc:issued ; sh:datatype xsd:gYear ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+ph:ClaimShape a sh:NodeShape ; sh:targetObjectsOf ph:claim ;
+    sh:targetNode ph:cloud-connect, ph:cloud-native, ph:son-hswm, ph:usl-hswm, ph:usl-longinus, ph:mos-judgment ;
+    sh:class rdf:Statement ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path [ sh:inversePath ph:claim ] ; sh:class ph:Facet ; sh:minCount 1 ] ;
+    sh:property [ sh:path rdf:subject ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path rdf:object ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path rdf:predicate ; sh:in (ph:connectsTo ph:isNativeTo ph:programmedWith ph:extends ph:minimalUnitOf tc:judgedBy) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path dc:description ; sh:datatype xsd:string ; sh:minLength 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path dc:source ; sh:class ph:Evidence ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ph:authority ; sh:in ("USER_PRIMARY" "SECONDARY_AI") ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:sparql [ sh:message "The facet must cite the claim source, and a primary claim requires user words." ;
+        sh:select """PREFIX ph: <bhgman:philosophy:> PREFIX dc: <http://purl.org/dc/terms/>
+          PREFIX prov: <http://www.w3.org/ns/prov#>
+          SELECT $this WHERE { ?facet ph:claim $this . $this dc:source ?s ; ph:authority ?a . ?s ph:kind ?k .
+            FILTER (NOT EXISTS { ?facet prov:wasDerivedFrom ?s } ||
+                    (?a = "USER_PRIMARY" && ?k NOT IN (ph:UserWords, ph:RecordedUserWords))) }""" ] .
+
+# Predicates in this scoped model have distinct, directed roles.
+ph:MosJudgmentSourceShape a sh:NodeShape ; sh:targetNode ph:mos-judgment ;
+    sh:property [ sh:path ph:authority ; sh:hasValue "SECONDARY_AI" ] ;
+    sh:property [ sh:path dc:source ; sh:hasValue <bhgman:source:constitution-v17> ] .
+
+ph:RoleShape a sh:NodeShape ; sh:targetObjectsOf ph:claim ;
+    sh:sparql [ sh:message "The claim does not bind the declared roles in their stated direction." ;
+        sh:select """PREFIX ph: <bhgman:philosophy:> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+          PREFIX tc: <urn:bhgman:trinity-contract:>
+          SELECT $this WHERE { $this rdf:subject ?s ; rdf:predicate ?p ; rdf:object ?o .
+            FILTER (!(
+              (?p IN (ph:connectsTo, ph:isNativeTo) && ?s = <bhgman:persona:airplane-man> && ?o = <bhgman:basis:orbital-motion-cloud>) ||
+              (?p = ph:programmedWith && ?s = <bhgman:trinity:son> && ?o = <sym:Concept:hswm>) ||
+              (?p = ph:extends && ?s = <sym:Concept:usl> && ?o = <sym:Concept:hswm>) ||
+              (?p = ph:minimalUnitOf && ?s = <sym:Concept:usl> && ?o = <sym:AbstractNode:롱기누스>) ||
+              (?p = tc:judgedBy && ?s = <bhgman:program:mos> && ?o = <bhgman:trinity:son>))) }""" ] .
+
+ph:ExampleBindingShape a sh:NodeShape ; sh:targetClass ph:ExampleBinding ;
+    sh:targetNode ph:matching-revision, ph:previous-revision ;
+    sh:class ph:ExampleBinding ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path [ sh:inversePath ph:example ] ; sh:hasValue ph:omc-hswm-usl ] ;
+    sh:property [ sh:path ph:modelsConcept ; sh:hasValue <sym:Concept:usl> ; sh:maxCount 1 ] ;
+    sh:property [ sh:path rdf:subject ; sh:class ph:ExampleObservation ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path rdf:predicate ; sh:hasValue ph:candidateEvidenceFor ; sh:maxCount 1 ] ;
+    sh:property [ sh:path rdf:object ; sh:class ph:ExampleRequirement ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+ph:Product sh:path ph:product ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 .
+ph:ProductRevision sh:path ph:productRevision ; sh:datatype xsd:string ; sh:minLength 1 ; sh:minCount 1 ; sh:maxCount 1 .
+ph:ToolVersion sh:path ph:toolVersion ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 .
+ph:ExampleRequirementShape a sh:NodeShape ; sh:targetClass ph:ExampleRequirement ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property ph:Product, ph:ProductRevision, ph:ToolVersion ;
+    sh:property [ sh:path ph:program ; sh:hasValue <bhgman:program:mos> ; sh:maxCount 1 ] ;
+    sh:property [ sh:path tc:judgedBy ; sh:hasValue <bhgman:trinity:son> ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ph:allowedFailures ; sh:datatype xsd:integer ; sh:minInclusive 0 ; sh:minCount 1 ; sh:maxCount 1 ] .
+ph:ExampleObservationShape a sh:NodeShape ; sh:targetClass ph:ExampleObservation ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property ph:Product, ph:ProductRevision, ph:ToolVersion ;
+    sh:property [ sh:path tc:executedBy ; sh:hasValue <bhgman:trinity:father> ; sh:maxCount 1 ] ;
+    sh:property [ sh:path tc:observedBy ; sh:hasValue <bhgman:trinity:spirit> ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ph:executionBasis ; sh:hasValue <bhgman:basis:orbital-motion-cloud> ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ph:run ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ph:failed ; sh:datatype xsd:integer ; sh:minInclusive 0 ; sh:minCount 1 ; sh:maxCount 1 ] .

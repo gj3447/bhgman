@@ -3,13 +3,15 @@
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix tc: <urn:bhgman:trinity-contract:> .
 
 # Each facet is an interpretation. Its sources retain their own authority and scope.
 ph:map a ph:Synthesis ; ph:subject <bhgman:persona:airplane-man> ;
     dc:creator "Codex" ; dc:created "2026-12-06"^^xsd:date ;
     ph:authority "SECONDARY_AI" ; ph:sourceRevision "142d7bbc0340e37cf9b04d54e1472658e2256e01" ;
     prov:wasDerivedFrom <research:work:bhgman-philosophy-20261206:WHAT_IS> ;
-    ph:facet ph:voice, ph:height, ph:cloud, ph:cover, ph:methods, ph:translation, ph:feedback, ph:trinity, ph:gyro .
+    ph:facet ph:voice, ph:height, ph:cloud, ph:cover, ph:methods, ph:translation, ph:feedback, ph:trinity, ph:gyro, ph:omc-hswm-usl .
 
 <research:work:bhgman-philosophy-20261206:WHAT_IS> ph:module <research:module:985e2169-6f9b-4627-b21a-2ea6c33426be> ;
     ph:revision "d3075321e44fbb926fdf4f364a204bab8dd90045" ;
@@ -91,7 +93,50 @@ ph:gyro a ph:Facet ; dc:title "자이로센서 · 자이로 기계" ;
     ph:focus <bhgman:trinity:son>, <bhgman:trinity:spirit> ;
     ph:drawsOn ph:trinity, ph:feedback ; rdfs:seeAlso <bhgman:gyro> .
 
+ph:omc-hswm-usl a ph:Facet ; dc:title "비행기맨에게 입체운행구름·HSWM·USL은 어떤 관계인가" ;
+    ph:question "구름에서 얻은 관측은 어떤 연결을 거쳐 성자의 판정에 쓰이는가?" ;
+    ph:reading "입체운행구름은 비행기맨이 접속하고 힘을 발휘하는 장이며 실행 자원이 있는 기반이다. 사용자는 HSWM의 의미 그래프 자체가 에이전트로 컴파일되는 코드라고 설명했다. 성자는 HSWM으로 도메인 지식과 판정 기준을 표현한다. 롱기누스의 최소단위인 USL은 외부 자원 사이의 관계에 뜻을 담아 HSWM에서 필요한 근거를 읽을 수 있게 한다." ;
+    ph:limit "관계의 선언, 원본의 관측, 해당 판본에 대한 판정은 서로 다른 사실이다. 실행 권한은 자원 소유자가 정하며 아래 MOS 사례는 설명용이다." ;
+    ph:drawsOn ph:cloud, ph:trinity, ph:methods ;
+    ph:focus <bhgman:persona:airplane-man>, <bhgman:definition:agent-os>, <bhgman:basis:orbital-motion-cloud>, <bhgman:trinity:son> ;
+    rdfs:seeAlso <sym:Concept:hswm>, <sym:Concept:usl>, <bhgman:native:profile> ;
+    prov:wasDerivedFrom <source:user:tributary-arrival>, <source:user:cloud-native>, <source:user:trinity>,
+        <source:user:hswm-graph-is-code>, <source:user:usl-definition>, <bhgman:source:constitution-v17> ;
+    ph:claim ph:cloud-connect, ph:cloud-native, ph:son-hswm, ph:usl-hswm, ph:usl-longinus, ph:mos-judgment ;
+    ph:example ph:matching-revision, ph:previous-revision .
+
+# The subject/predicate/object are the content of the claim. dc:source identifies its evidence.
+ph:cloud-connect a rdf:Statement ; rdf:subject <bhgman:persona:airplane-man> ; rdf:predicate ph:connectsTo ; rdf:object <bhgman:basis:orbital-motion-cloud> ;
+    ph:authority "USER_PRIMARY" ; dc:source <source:user:tributary-arrival> ; dc:description "비행기맨이 인역강 지류를 타고 도착해 입체운행구름에 접속한다." .
+ph:cloud-native a rdf:Statement ; rdf:subject <bhgman:persona:airplane-man> ; rdf:predicate ph:isNativeTo ; rdf:object <bhgman:basis:orbital-motion-cloud> ;
+    ph:authority "USER_PRIMARY" ; dc:source <source:user:cloud-native> ; dc:description "비행기맨은 구름에서 힘을 얻는 구름 native 존재다." .
+ph:son-hswm a rdf:Statement ; rdf:subject <bhgman:trinity:son> ; rdf:predicate ph:programmedWith ; rdf:object <sym:Concept:hswm> ;
+    ph:authority "USER_PRIMARY" ; dc:source <source:user:trinity> ; dc:description "사용자는 성자를 HSWM 프로그래밍으로 지정했다." .
+ph:usl-hswm a rdf:Statement ; rdf:subject <sym:Concept:usl> ; rdf:predicate ph:extends ; rdf:object <sym:Concept:hswm> ;
+    ph:authority "USER_PRIMARY" ; dc:source <source:user:usl-definition> ; dc:description "USL은 서로 다른 자원 사이의 연결에 의미를 담는 HSWM 확장 개념이다." .
+ph:usl-longinus a rdf:Statement ; rdf:subject <sym:Concept:usl> ; rdf:predicate ph:minimalUnitOf ; rdf:object <sym:AbstractNode:롱기누스> ;
+    ph:authority "USER_PRIMARY" ; dc:source <source:user:usl-definition> ; dc:description "사용자는 USL을 롱기누스의 최소단위라고 명명했다." .
+ph:mos-judgment a rdf:Statement ; rdf:subject <bhgman:program:mos> ; rdf:predicate tc:judgedBy ; rdf:object <bhgman:trinity:son> ;
+    ph:authority "SECONDARY_AI" ; dc:source <bhgman:source:constitution-v17> ; dc:description "기술 헌법을 적용하면 성자가 제품·개정·인수 기준에 맞춰 성령의 관측을 판정한다." .
+
+# Two illustrative candidate links. The query compares the endpoints before applying the criterion.
+ph:matching-revision a ph:ExampleBinding ; ph:modelsConcept <sym:Concept:usl> ; rdf:subject ph:inspection-r3 ; rdf:predicate ph:candidateEvidenceFor ; rdf:object ph:mos-requirement .
+ph:previous-revision a ph:ExampleBinding ; ph:modelsConcept <sym:Concept:usl> ; rdf:subject ph:inspection-r2 ; rdf:predicate ph:candidateEvidenceFor ; rdf:object ph:mos-requirement .
+ph:mos-requirement a ph:ExampleRequirement ; ph:program <bhgman:program:mos> ; tc:judgedBy <bhgman:trinity:son> ;
+    ph:product ph:product-A ; ph:productRevision "R3" ; ph:toolVersion ph:inspector-v1 ; ph:allowedFailures 0 .
+ph:inspection-r3 a ph:ExampleObservation ; tc:executedBy <bhgman:trinity:father> ; tc:observedBy <bhgman:trinity:spirit> ;
+    ph:executionBasis <bhgman:basis:orbital-motion-cloud> ; ph:run ph:demo-run-3 ;
+    ph:product ph:product-A ; ph:productRevision "R3" ; ph:toolVersion ph:inspector-v1 ; ph:failed 0 .
+ph:inspection-r2 a ph:ExampleObservation ; tc:executedBy <bhgman:trinity:father> ; tc:observedBy <bhgman:trinity:spirit> ;
+    ph:executionBasis <bhgman:basis:orbital-motion-cloud> ; ph:run ph:demo-run-2 ;
+    ph:product ph:product-A ; ph:productRevision "R2" ; ph:toolVersion ph:inspector-v1 ; ph:failed 0 .
+
 # Anchors refer only to the named passage in the pinned public source copy.
+<source:user:usl-definition> a ph:Evidence ; ph:kind ph:UserWords ; dc:title "롱기누스의 최소단위와 HSWM 확장에 관한 사용자 발화 발췌" ;
+    ph:path "provenance/20260907-usl-user.txt" ; ph:anchor "롱기누스의 최소단위" ;
+    ph:revision "3c1bc88556ff2be6652c3e0f893aa58adf1d3d02" ;
+    dc:source <https://github.com/gj3447/USL/blob/83a08733e2943240e1c5242a8308afd48cdfd3a5/archive/2026-09-14-before-consolidation/README.md#L3> ;
+    ph:sha256 "ed8d2a7f73f60af2caefe490103b91cc618eecd0acd22ce951e8103faef2078b" .
 <bhgman:source:self-definition> a ph:Evidence ; ph:kind ph:HistoricalReading ; dc:title "자기 선언과 그 공학적 번역에 관한 역사 문헌" ;
     ph:path "history/bhgman_essence/essence/00-self-definition.md" ; ph:anchor "## The self-claim (verbatim, translated)" ;
     ph:sha256 "f07880562e60c6794ec81af06639c3f4f507c6c1e78448c28f34af9a46d73f39" .
