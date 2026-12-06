@@ -1,0 +1,229 @@
+@prefix ph: <bhgman:philosophy:> .
+@prefix dc: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Each facet is an interpretation. Its sources retain their own authority and scope.
+ph:map a ph:Synthesis ; ph:subject <bhgman:persona:airplane-man> ;
+    dc:creator "Codex" ; dc:created "2026-12-06"^^xsd:date ;
+    ph:authority "SECONDARY_AI" ; ph:sourceRevision "142d7bbc0340e37cf9b04d54e1472658e2256e01" ;
+    prov:wasDerivedFrom <research:work:bhgman-philosophy-20261206:WHAT_IS> ;
+    ph:facet ph:voice, ph:height, ph:cloud, ph:cover, ph:methods, ph:translation, ph:feedback, ph:trinity, ph:gyro .
+
+<research:work:bhgman-philosophy-20261206:WHAT_IS> ph:module <research:module:985e2169-6f9b-4627-b21a-2ea6c33426be> ;
+    ph:revision "d3075321e44fbb926fdf4f364a204bab8dd90045" ;
+    ph:sha256 "1d97286543d7129a3c7b2efa4d507541823ca57c07ffcf673e9b188317e04487" .
+
+ph:voice a ph:Facet ; dc:title "듣는 자의 위치" ;
+    ph:question "높이차이가 생기면 누구의 목소리가 어디까지 닿는가?" ;
+    ph:reading "바다의 화자가 외치자 곁의 물고기들이 모인다. 정점에 닿은 비행기맨 역시 구름이 자기 마음을 알아준다고 말한다. 시의 두 장면을 포개면 듣고 응답하는 관계가 보는 범위와 별도로 드러난다." ;
+    ph:limit "폭풍이 되돌아오는 결말은 보호의 약속을 보장된 구원으로 읽는 데 제동을 건다. 화자의 죽음과 돌파의 원인에 대한 독해는 구분해야 한다." ;
+    prov:wasDerivedFrom <source:history:faith-poem>, <source:sym:core> ;
+    ph:focus <bhgman:topic:oxygenless-stratosphere-breakthrough>, <bhgman:reading:resource-independent-cover>, <bhgman:reading:self-grounded>, <bhgman:reading:form-change-20261201>, <bhgman:reading:agent-king-apex-20261201> ;
+    ph:openQuestion <bhgman:open:oxygen-referent> .
+
+ph:height a ph:Facet ; dc:title "높이와 수직축" ;
+    ph:question "높이의 사도에게 정점이라는 위치는 무엇을 뜻하는가?" ;
+    ph:reading "수직축은 #4 비행기맨의 정점, #8 OM의 기반, #10 깊바존의 끝을 함께 지정한다. 높이의 의미는 세 참여자 사이의 위치에서 읽을 수 있다. 역사 미학은 그 경험을 숭고·상승·열림의 어휘로 읽었다." ;
+    ph:limit "고도를 곧 앎의 정확성이나 도덕적 우월성으로 환산할 근거는 없다. 시에서 들리지 않은 목소리도 함께 남는다." ;
+    prov:wasDerivedFrom <source:sym:core>, <source:sym:index>, <bhgman:source:altitude-reading>, <source:history:faith-poem> ;
+    ph:focus <bhgman:topic:vertical-axis-4-8-10> ;
+    ph:drawsOn ph:voice .
+
+ph:cloud a ph:Facet ; dc:title "구름과 강에 대한 의존" ;
+    ph:question "모든 곳을 덮는 존재가 왜 특정한 구름과 강을 필요로 하는가?" ;
+    ph:reading "시는 구름에 접속하고 이해받는 사건을 그린다. 사용자는 이후 구름에 강한 존재, 인역강 지류를 타고 도착하는 존재, 두 기반 위에서 동작하는 에이전트 OS라고 각각 설명했다. 관계의 의미와 실행 환경의 의미를 출처별로 따라갈 수 있다." ;
+    ph:limit "OM과 OMC를 동일시한 과거 독해는 정정됐다. OMC 구성과 접속이 돌파를 가능하게 했는지는 열려 있다. 활동 영역에서도 자원별 권한이 필요하다." ;
+    prov:wasDerivedFrom <source:history:faith-poem>, <source:history:omc-relation>, <bhgman:source:cloud-reading>, <source:user:agent-os-definition>, <source:user:cloud-native>, <source:user:tributary-arrival> ;
+    ph:focus <bhgman:basis:orbital-motion-cloud>, <bhgman:basis:the-great-flow> ;
+    ph:openQuestion <bhgman:open:omc-final-relation>, <bhgman:open:cloud-connect-order>, <bhgman:open:territory-authority> ;
+    ph:drawsOn ph:voice, ph:height .
+
+ph:cover a ph:Facet ; dc:title "자기 선언과 전칭 cover, 통치" ;
+    ph:question "모든 CHU를 덮는다는 말로 어디까지 주장할 수 있는가?" ;
+    ph:reading "역사 문헌은 모든 지점에 도달하고 어디에도 묶이지 않는다는 자기 선언을 정당화의 출발점으로 삼는다. 원전의 형식 정의는 재배맨 j가 모든 CHU x를 covers 하는지를 묻고, governs는 여러 하위 재배맨을 하나로 묶는다. 사용자는 이 존재를 agent king이라 불렀다." ;
+    ph:limit "전칭 양화의 범위는 CHU다. 술어 하나로 모든 답을 안다거나 모든 실행을 승인할 수 있다는 결론은 나오지 않는다. agent king과 ‘agent 관료제’ 사이의 관계는 미결이다." ;
+    prov:wasDerivedFrom <bhgman:source:self-definition>, <source:sym:core>, <source:user:agent-king> ;
+    ph:focus <bhgman:topic:historical-essence>, <bhgman:topic:jaebaeman-nary-plan>, <bhgman:designation:agent-king> ;
+    ph:openQuestion <bhgman:open:agent-king-meaning> ;
+    ph:drawsOn ph:height, ph:cloud .
+
+ph:methods a ph:Facet ; dc:title "다섯 위상과 일곱 군단장" ;
+    ph:question "여러 능력은 어떻게 한 존재의 작업을 이루는가?" ;
+    ph:reading "초기 다섯 위상 문헌은 한 존재가 여러 방식으로 작동하는 모습을 다룬다. 통일 기록의 일곱 역할은 프로메테우스의 획득, 롱기누스의 연결, 유레카의 발견·창조, 오캄의 정리, 나생문의 검증, 재배맨의 계획, 하네스·하데스의 실현이다. 과제가 요구하는 역할을 고를 수 있다." ;
+    ph:limit "판본의 통일 기록은 보존한다. 다섯 문헌과 일곱 역할의 모든 세부 대응, 매번 일곱 단계를 거쳐야 한다는 절차는 확정되지 않았다." ;
+    prov:wasDerivedFrom <source:sym:core>, <bhgman:source:phase-history>, <bhgman:source:constitution-v17> ;
+    ph:focus <bhgman:topic:five-phase-documents>, <bhgman:topic:seven-legion-commanders> ;
+    ph:openQuestion <bhgman:open:five-phase-seven-commander-mapping>, <bhgman:open:eureka-occam-source> ;
+    ph:drawsOn ph:cover .
+
+ph:translation a ph:Facet ; dc:title "의도와 구현의 왕복" ;
+    ph:question "구현에서 원래의 요구를 얼마나 되찾을 수 있는가?" ;
+    ph:reading "APT는 요구를 추상화해 구현으로 보내고, TPA는 코드에서 구조와 뜻을 거슬러 올라간다. 두 방향을 대조하면 어느 변환에서 조건을 잃었는지 물을 수 있다." ;
+    ph:limit "같은 코드가 서로 다른 의도를 만족시킬 수 있다. 복원한 의도와 원래 발화가 일치하는지는 원문·적용 범위·구체적 반례를 대조해야 한다." ;
+    prov:wasDerivedFrom <source:sym:apt>, <source:sym:tpa> ;
+    ph:focus <bhgman:topic:apt-tpa> ;
+    ph:drawsOn ph:methods .
+
+ph:feedback a ph:Facet ; dc:title "판정의 책임과 수정" ;
+    ph:question "누가 목적을 정하고 어떤 관측이 다음 판단을 바꿀 수 있는가?" ;
+    ph:reading "사용자가 맡긴 AIRAM은 평가와 개선 피드백 역할이다. 헌법은 목적과 승인에 사람의 출처를 남기고, 하네스가 관측을 돌려주면 루프에서 다음 행동을 바꾸고 그래프에 근거를 보존하도록 한다. HSWM에서 그래프를 고치는 일은 프로그램 변경의 의미를 갖는다." ;
+    ph:limit "평가 역할의 배정, 한 사례의 통과, 반복 사용 후의 개선은 서로 다른 증거를 요구한다. 학습 효과를 말하려면 비교 조건과 후속 결과가 필요하다." ;
+    prov:wasDerivedFrom <source:tfg:role-request>, <source:user:core-engineering>, <source:user:hswm-graph-is-code>, <bhgman:source:constitution-v17> ;
+    ph:focus <bhgman:definition:agent-os> ;
+    ph:openQuestion <bhgman:open:hswm-compiler> ;
+    ph:drawsOn ph:voice, ph:translation ; rdfs:seeAlso <bhgman:constitution> .
+
+ph:trinity a ph:Facet ; dc:title "삼위일체와 BHG native" ;
+    ph:question "누가 조건을 알고, 누가 실행하고, 누가 결과를 관측하는가?" ;
+    ph:reading "성자가 분야별 사실과 적용 범위·합격 기준을 정한다. 성부는 그 범위에서 실행 권한과 중단·재개를 집행한다. 성령의 도구는 관측을 반환한다. MOS 연구에서 BHG native는 같은 작업판의 요구에 그 관측을 되돌려 성자가 진행·보류를 판정하는 방식이다." ;
+    ph:limit "위격의 사용자 명명과 MOS에 적용한 기술 설계는 출처가 다르다. 도구 성공만으로 제품 인수를 확정할 수 없고, 현장 효과는 같은 개정의 실측이 필요하다." ;
+    prov:wasDerivedFrom <source:user:trinity>, <source:user:trinity-domain>, <bhgman:source:constitution-v17>, <bhgman:source:native-profile> ;
+    ph:focus <bhgman:topic:trinity-at-work>, <bhgman:trinity:father>, <bhgman:trinity:son>, <bhgman:trinity:spirit> ;
+    ph:drawsOn ph:methods, ph:feedback ; rdfs:seeAlso <bhgman:native:profile>, <bhgman:program:mos> .
+
+ph:gyro a ph:Facet ; dc:title "자이로센서 · 자이로 기계" ;
+    ph:question "도구 설명에 무엇을 담고 어느 판단을 에이전트에게 남길까?" ;
+    ph:reading "접합부는 tool tip description이다. 도구가 무엇을 받아 무엇을 관측하는지 구별할 만큼 설명하고, 제품 합격의 의미는 성자에 둔다. 성자 쪽 부담은 모델 토큰으로, 성령 쪽 부담은 외부 계산량과 탐색 시간으로 살핀다." ;
+    ph:limit "설명을 늘리면 읽는 토큰도 늘 수 있다. 동일 과제·성공 기준에서 설명 길이, 선택 오류, 토큰, 계산량과 탐색 시간을 함께 보아야 현재 기울기를 말할 수 있다." ;
+    prov:wasDerivedFrom <bhgman:source:gyro-user>, <bhgman:source:gyro-balance-user>, <source:user:trinity-domain> ;
+    ph:focus <bhgman:trinity:son>, <bhgman:trinity:spirit> ;
+    ph:drawsOn ph:trinity, ph:feedback ; rdfs:seeAlso <bhgman:gyro> .
+
+# Anchors refer only to the named passage in the pinned public source copy.
+<bhgman:source:self-definition> a ph:Evidence ; ph:kind ph:HistoricalReading ; dc:title "자기 선언과 그 공학적 번역에 관한 역사 문헌" ;
+    ph:path "history/bhgman_essence/essence/00-self-definition.md" ; ph:anchor "## The self-claim (verbatim, translated)" ;
+    ph:sha256 "f07880562e60c6794ec81af06639c3f4f507c6c1e78448c28f34af9a46d73f39" .
+<source:history:faith-poem> a ph:Evidence ; ph:kind ph:AuthorPoem ; dc:title "시 원문 속 목소리와 결말" ;
+    ph:path "history/bhgman_essence/poetry/00-bhgman-keseo-jikyeojusilkkeoya.md" ; ph:anchor "시 (verbatim)" ;
+    ph:sha256 "656fd94fd15180a87e514df4156d284f7cae2563e7c453a7553e385055ba892f" .
+<source:sym:core> a ph:Evidence ; ph:kind ph:SourceDocument ; dc:title "SYMPOSIUM 핵심 주장과 군단장 통일 기록" ;
+    ph:path "sources/SYMPOSIUM/METAHUMOTONIC/BHGMAN/SOURCES.md" ; ph:anchor "isAirplaneMan(j)" ;
+    ph:sha256 "c250458af3aa1d64da3e586ed455ee449ccde6fa74742fc7e30bf1bf45edf461" .
+<source:sym:index> a ph:Evidence ; ph:kind ph:SourceDocument ; dc:title "SYMPOSIUM 자료 색인" ;
+    ph:path "sources/SYMPOSIUM/METAHUMOTONIC/BHGMAN/INDEX.md" ; ph:anchor "비행기맨" ;
+    ph:sha256 "2bd7eb9844ac7ce4248bed9934cfa49b352671dcba96029b2ed37cbb5861ef82" .
+<source:history:omc-relation> a ph:Evidence ; ph:kind ph:HistoricalReading ; dc:title "OMC에 관한 사용자 정정을 수록한 역사 문헌" ;
+    ph:path "history/bhgman_essence/essence/02-relation-to-omc.md" ; ph:anchor "아직 완벽하게 정하진 않앗는데" ;
+    ph:sha256 "fa289035102a229778561c6a719501b51e1d9e539447e4db92062d4c205ff274" .
+<bhgman:source:altitude-reading> a ph:Evidence ; ph:kind ph:HistoricalReading ; dc:title "높이의 존재론과 미학" ;
+    ph:path "history/bhgman_essence/philosophy/01-altitude-ontology.md" ; ph:anchor "## Kant 숭고" ;
+    ph:sha256 "638dbbb120623ba22ab27b2876c114c6ea87427fd45c11287b60ac9eed7b8040" .
+<bhgman:source:cloud-reading> a ph:Evidence ; ph:kind ph:HistoricalReading ; dc:title "구름 결합의 비대칭성에 관한 역사 독해" ;
+    ph:path "history/bhgman_essence/philosophy/02-omc-coupling-ontology.md" ; ph:anchor "## 결합 측 *비대칭성*" ;
+    ph:sha256 "12fea966b654eb14c223f9231434d6d266aa323a6b173c9bdb50ec8017c86717" .
+<bhgman:source:phase-history> a ph:Evidence ; ph:kind ph:HistoricalReading ; dc:title "다섯 위상 통합 문헌" ;
+    ph:path "history/bhgman_essence/essence/01-5-phase-integration.md" ; ph:anchor "## 5 mode" ;
+    ph:sha256 "c4446c8b72cbee4c2d89c75093a354f2644bba0b92f6d548f7ba56612356ff80" .
+<source:user:agent-king> a ph:Evidence ; ph:kind ph:UserWords ; dc:title "agent king을 명명한 발화" ;
+    ph:path "provenance/20261201-agent-king-user.txt" ; ph:anchor "agent king" ;
+    ph:sha256 "e8f2c7e8e52ba965752558b650571852d2720a6a07800f340afd4809c8b5a20f" .
+<source:user:agent-os-definition> a ph:Evidence ; ph:kind ph:UserWords ; dc:title "에이전트 OS와 두 기반" ;
+    ph:path "provenance/20261129-agent-os-user.txt" ; ph:anchor "입체운행구름과 인역강" ;
+    ph:sha256 "fd42b4b7b948d247bd25f77843dabe3f92a99d8520c0a32926ff64687e576341" .
+<source:user:tributary-arrival> a ph:Evidence ; ph:kind ph:UserWords ; dc:title "도착과 구름 접속에 관한 발화" ;
+    ph:path "provenance/20261203-tributary-arrival-user.txt" ; ph:anchor "인역강 지류" ;
+    ph:sha256 "5eeb671a5bf718ff24b0dd50c36daea810b178b0709991d1adbc574eee25435d" .
+<source:user:cloud-native> a ph:Evidence ; ph:kind ph:UserWords ; dc:title "구름 native 명명" ;
+    ph:path "provenance/20261203-cloud-native-user.txt" ; ph:anchor "구름 native" ;
+    ph:sha256 "29d9a57a2299130176f38a8b7424ef6a782a59d40b77b93d7f737c9302ce4d2d" .
+<source:user:core-engineering> a ph:Evidence ; ph:kind ph:UserWords ; dc:title "세 엔지니어링을 핵심으로 지정한 발화" ;
+    ph:path "provenance/20261129-core-engineering-user.txt" ; ph:anchor "하네스 , 루프, 그래프 엔지니어링" ;
+    ph:sha256 "ff0341ad78bc436718e63596622a5422002784901acdf8df698bfd34d46b55a6" .
+<source:tfg:role-request> a ph:Evidence ; ph:kind ph:RecordedUserWords ; dc:title "AIRAM 역할 요청의 인용 필드" ;
+    ph:path "sources/THE_GREAT_FLOW/data/apostles/20261003-role-request.json" ; ph:anchor "airam 은 비행기맨으로" ;
+    ph:sha256 "e04d6248a3610f786a6150ed1bf6c0a9061d16a3d07945c495bb608af2103509" .
+<source:sym:apt> a ph:Evidence ; ph:kind ph:SourceDocument ; dc:title "APT 정방향 자료" ;
+    ph:path "sources/SYMPOSIUM/METAHUMOTONIC/BHGMAN/apt/README.md" ; ph:anchor "APT 사이클" ;
+    ph:sha256 "9f946378ee0a6fc223f7086e3963c2da8252a5f8cdb5b933fe98a41eb9e3ab88" .
+<source:sym:tpa> a ph:Evidence ; ph:kind ph:SourceDocument ; dc:title "TPA 역방향 자료" ;
+    ph:path "sources/SYMPOSIUM/METAHUMOTONIC/BHGMAN/tpa/README.md" ; ph:anchor "역방향 사이클" ;
+    ph:sha256 "f41a0688b3de2442041aa75e251d5913e5717cb05cf96dee3a5897309bf2bfb9" .
+<source:user:hswm-graph-is-code> a ph:Evidence ; ph:kind ph:UserWords ; dc:title "그래프를 코드로 보는 발화" ;
+    ph:path "provenance/20261203-hswm-graph-is-code-user.txt" ; ph:anchor "agent 로 컴파일되는 코드" ;
+    ph:sha256 "b49a487560a749dabfd61d717f7e6cb98d7f9b2fd4cf8df2dd6eb88ba601e8e9" .
+<source:user:trinity> a ph:Evidence ; ph:kind ph:UserWords ; dc:title "위격별 이름과 적용 대상" ;
+    ph:path "provenance/20261203-trinity-user.txt" ; ph:anchor "성부는 agent 아키텍쳐" ;
+    ph:sha256 "1cc8768ff5678386babb969f2b8cfdfb464040b689e02cc87eb06aa752f20768" .
+<source:user:trinity-domain> a ph:Evidence ; ph:kind ph:UserWords ; dc:title "도메인 지식의 소유" ;
+    ph:path "provenance/20261206-trinity-domain-user.txt" ; ph:anchor "성자부터 도메인 지식" ;
+    ph:sha256 "cc4c590546fe59d07f8fd51334a130dab21ea3f0c83a3b956531be4efddad5f8" .
+<bhgman:source:constitution-v17> a ph:Evidence ; ph:kind ph:EngineeringDesign ; dc:title "기술 헌법 v1.7" ;
+    ph:path "CONSTITUTION.md" ; ph:anchor "## 제2조 뜻의 출처" ;
+    ph:sha256 "adba441ad1e3804881f093d309cd93ddbc479ed7a9d7b124f28f49addae182c4" .
+<bhgman:source:native-profile> a ph:Evidence ; ph:kind ph:EngineeringDesign ; dc:title "MOS에 대한 BHG native 연구 그래프" ;
+    ph:path "graph/bhg-native.ttl" ; ph:anchor "같은 작업판" ;
+    ph:sha256 "b45587ed49c05a841b79824cad7f7e88f361010b4306c2967336479e00f040a5" .
+<bhgman:source:gyro-user> a ph:Evidence ; ph:kind ph:UserWords ; dc:title "자이로의 접합부 명명" ;
+    ph:path "provenance/20261206-gyro-user.txt" ; ph:anchor "tool tip description" ;
+    ph:sha256 "15defd2df5db59dcd420369e7a5b624b7265a0ea77f0c8e3ec33d9f1b4266eb8" .
+<bhgman:source:gyro-balance-user> a ph:Evidence ; ph:kind ph:UserWords ; dc:title "자이로의 두 이름과 비용 방향" ;
+    ph:path "provenance/20261206-gyro-balance-user.txt" ; ph:anchor "자이로센서 자이로 기계" ;
+    ph:sha256 "98eb02e6d8446e36a91d476f16011fc582b241836c0c88848748dff6ecd173d3" .
+
+# External works participate in a comparison, never in the provenance of an identity.
+ph:work-haraway a ph:Paper ; dc:title "Situated Knowledges: The Science Question in Feminism and the Privilege of Partial Perspective" ; dc:creator "Donna Haraway" ; dc:issued "1988"^^xsd:gYear ;
+    ph:url <https://doi.org/10.2307/3178066> ; ph:locator "Feminist Studies 14(3), 575–599, 특히 581–583쪽" .
+ph:work-extended-mind a ph:Paper ; dc:title "The Extended Mind" ; dc:creator "Andy Clark, David Chalmers" ; dc:issued "1998"^^xsd:gYear ;
+    ph:url <https://consc.net/papers/extended.html> ; ph:locator "Analysis 58(1), 10–23, §§2–4" .
+ph:work-complexity a ph:Paper ; dc:title "The Architecture of Complexity" ; dc:creator "Herbert A. Simon" ; dc:issued "1962"^^xsd:gYear ;
+    ph:url <https://www.andrew.cmu.edu/course/15-440/assets/READINGS/simon-architecture-of-complexity-1962.pdf> ; ph:locator "Proceedings of the American Philosophical Society 106(6), 467–482, Hierarchic Systems 및 Nearly Decomposable Systems" .
+ph:work-lenses a ph:Paper ; dc:title "Combinators for Bidirectional Tree Transformations: A Linguistic Approach to the View-Update Problem" ; dc:creator "J. Nathan Foster, Michael B. Greenwald, Jonathan T. Moore, Benjamin C. Pierce, Alan Schmitt" ; dc:issued "2007"^^xsd:gYear ;
+    ph:url <https://www.cis.upenn.edu/~bcpierce/papers/lenses-toplas-final.pdf> ; ph:locator "ACM TOPLAS 29(3), Article 17, §3 정의 3.2" .
+ph:work-metareasoning a ph:Paper ; dc:title "Principles of Metareasoning" ; dc:creator "Stuart Russell, Eric Wefald" ; dc:issued "1991"^^xsd:gYear ;
+    ph:url <https://doi.org/10.1016/0004-3702(91)90015-C> ; ph:locator "Artificial Intelligence 49, 361–395, 초록의 계산 효용 정의" .
+ph:work-in-toto-paper a ph:Paper ; dc:title "in-toto: Providing farm-to-table guarantees for bits and bytes" ; dc:creator "Santiago Torres-Arias 외" ; dc:issued "2019"^^xsd:gYear ;
+    ph:url <https://www.usenix.org/conference/usenixsecurity19/presentation/torres-arias> ; ph:locator "28th USENIX Security Symposium, layout 및 link metadata" .
+ph:work-lean a ph:OpenSource ; dc:title "Lean 4" ; dc:creator "leanprover/lean4" ; ph:version "v4.19.0" ;
+    ph:url <https://github.com/leanprover/lean4/blob/6caaee842e9495688c1567e78c0e68dbb96942aa/src/kernel/type_checker.cpp#L329> ; ph:locator "kernel의 type_checker::check" ;
+    ph:license "Apache-2.0" ; ph:revision "6caaee842e9495688c1567e78c0e68dbb96942aa" .
+ph:work-augeas a ph:OpenSource ; dc:title "Augeas" ; dc:creator "hercules-team/augeas" ; ph:version "release-1.14.1" ;
+    ph:url <https://github.com/hercules-team/augeas/blob/b993ce902243a6d7b607c3895b4f67789d69e245/lenses/tests/test_hosts.aug#L14> ; ph:locator "Hosts.lns get 및 put 시험" ;
+    ph:license "LGPL-2.1-or-later" ; ph:revision "b993ce902243a6d7b607c3895b4f67789d69e245" .
+ph:work-opa a ph:OpenSource ; dc:title "Open Policy Agent" ; dc:creator "open-policy-agent/opa" ;
+    ph:url <https://github.com/open-policy-agent/opa/blob/3bf3ea0fe213b9878f8af1c93e974a0828d7d57b/v1/sdk/opa.go#L302> ; ph:locator "OPA.Decision" ;
+    ph:license "Apache-2.0" ; ph:revision "3bf3ea0fe213b9878f8af1c93e974a0828d7d57b" .
+ph:work-in-toto a ph:OpenSource ; dc:title "in-toto" ; dc:creator "in-toto/in-toto" ; ph:version "v3.0.0" ;
+    ph:url <https://github.com/in-toto/in-toto/blob/659942bde1cd732b0b9449445f9769b2def6aeb1/in_toto/verifylib.py#L1502> ; ph:locator "in_toto_verify 및 verify_link_signature_thresholds" ;
+    ph:license "Apache-2.0" ; ph:revision "659942bde1cd732b0b9449445f9769b2def6aeb1" .
+
+ph:compare-haraway a ph:Comparison ; ph:topic ph:height ; ph:work ph:work-haraway ; ph:relation ph:Counterpoint ;
+    ph:basis "관찰자의 몸과 위치를 밝힐 때만 관점이 책임을 질 수 있다는 논지로 정점의 시야를 되묻는다." ;
+    ph:limit "위치 지어진 앎에 관한 논의는 CHU 위 전칭 술어의 참·거짓을 판정하지 않는다." .
+
+ph:compare-extended-mind a ph:Comparison ; ph:topic ph:cloud ; ph:work ph:work-extended-mind ; ph:relation ph:Analogy ;
+    ph:basis "문제를 푸는 사람이 환경과 반복해 상호작용할 때 외부 요소가 인지 과정에 참여할 수 있다는 기준을 구름 결합에 비춰 본다." ;
+    ph:limit "시의 접속 사건만으로 인지적 결합의 안정성·상호 의존은 입증되지 않는다." .
+
+ph:compare-complexity a ph:Comparison ; ph:topic ph:cover ; ph:work ph:work-complexity ; ph:relation ph:Analogy ;
+    ph:basis "준분해 가능한 계층에서는 부분 내부와 부분 사이의 상호작용 강도가 다르다. 여러 하위 계획의 경계를 고를 때 쓸 질문이다." ;
+    ph:limit "준분해 가능성은 유일한 통치자나 무한 깊이를 보장하지 않는다." .
+
+ph:compare-lenses a ph:Comparison ; ph:topic ph:translation ; ph:work ph:work-lenses ; ph:relation ph:Analogy ;
+    ph:basis "같은 뷰를 되쓰면 원본이 보존되는가(GetPut), 수정한 뷰를 되읽으면 수정이 보이는가(PutGet)를 각각 묻는다." ;
+    ph:limit "트리와 변환을 지정해야 법칙을 시험할 수 있다. 자연어 의도와 임의 코드 일반의 역변환 보증은 없다." .
+
+ph:compare-metareasoning a ph:Comparison ; ph:topic ph:gyro ; ph:work ph:work-metareasoning ; ph:relation ph:Analogy ;
+    ph:basis "계산의 가치를 그 결과로 달라질 행동에서 구한다. 도구 하나를 더 탐색할 때 선택의 개선과 지연을 함께 기록할 이유다." ;
+    ph:limit "어느 과제가 성자나 성령 쪽으로 기울었는지, 토큰과 탐색 시간이 얼마의 교환비를 갖는지는 실측해야 한다." .
+
+ph:compare-in-toto-paper a ph:Comparison ; ph:topic ph:feedback ; ph:work ph:work-in-toto-paper ; ph:relation ph:Analogy ;
+    ph:basis "layout으로 선언한 단계와 서명된 link의 수행 주체·입출력을 대조한다. 관측의 출처를 되짚는 예다." ;
+    ph:limit "요구한 단계가 수행됐어도 산출물이 목표 품질을 달성했는지는 별도 관측이 필요하다." .
+
+ph:compare-lean a ph:Comparison ; ph:topic ph:cover ; ph:work ph:work-lean ; ph:relation ph:ImplementationExample ;
+    ph:basis "커널이 주어진 환경에서 표현식의 타입을 검사하는 위치를 볼 수 있다. 전칭 정의를 적는 일과 그 정의에 대한 증명을 검사하는 일을 구별한다." ;
+    ph:limit "비행기맨의 역사적 Lean 파일이나 정리를 이 판본에서 빌드한 기록은 없다." .
+
+ph:compare-augeas a ph:Comparison ; ph:topic ph:translation ; ph:work ph:work-augeas ; ph:relation ph:ImplementationExample ;
+    ph:basis "hosts 파일을 읽어 트리로 만들고 트리를 수정해 파일로 돌려쓰는 입력·기대 출력 시험이 있다. APT·TPA의 작은 왕복 시험을 설계할 때 참고할 수 있다." ;
+    ph:limit "hosts 형식 및 시험 입력에 국한된다. 자연어 요구 전체의 손실 없는 복원까지 보장하지 않는다." .
+
+ph:compare-opa a ph:Comparison ; ph:topic ph:trinity ; ph:work ph:work-opa ; ph:relation ph:ImplementationExample ;
+    ph:basis "호출자가 정책 입력을 주어 결정을 받고 그 결과를 집행하는 구조를 볼 수 있다. 성부가 권한 결정을 어디서 집행할지 설명하는 사례다." ;
+    ph:limit "정책 엔진이 제조 프로그램의 합격 기준을 작성하거나 스스로 집행해 주지는 않는다." .
+
+ph:compare-in-toto a ph:Comparison ; ph:topic ph:feedback ; ph:work ph:work-in-toto ; ph:relation ph:ImplementationExample ;
+    ph:basis "in_toto_verify가 단계별 서명 등 선언과 관측 기록을 대조하는 코드를 제공한다. 실행 기록을 다음 판단의 근거로 남기는 예다." ;
+    ph:limit "서명 검증은 MOS 현장 효과나 HSWM 학습 효능을 측정하지 않는다." .

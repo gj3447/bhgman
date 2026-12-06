@@ -1,0 +1,26 @@
+PREFIX ph: <bhgman:philosophy:>
+PREFIX dc: <http://purl.org/dc/terms/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Return one row per assertion or comparison. Sources and papers vary independently.
+SELECT * WHERE {
+  ph:map ph:facet ?topic ; ph:sourceRevision ?snapshot ; ph:authority ?authority .
+  { ?topic dc:title ?title ; ph:question ?question ; ph:reading ?reading ; ph:limit ?limit }
+  UNION { ?topic ph:focus ?focus }
+  UNION { ?topic ph:openQuestion ?open }
+  UNION { ?topic ph:drawsOn ?related }
+  UNION { ?topic rdfs:seeAlso ?model }
+  UNION {
+    ?topic prov:wasDerivedFrom ?source .
+    ?source dc:title ?sourceTitle ; ph:kind ?sourceKind ; ph:path ?path ; ph:anchor ?anchor ; ph:sha256 ?digest .
+  }
+  UNION {
+    ?comparison ph:topic ?topic ; ph:relation ?relation ; ph:basis ?basis ; ph:limit ?boundary ; ph:work ?work .
+    ?work a ?workKind ; dc:title ?workTitle ; dc:creator ?by ; ph:locator ?locator ; ph:url ?url .
+    OPTIONAL { ?work ph:revision ?revision ; ph:license ?license }
+    OPTIONAL { ?work dc:issued ?year }
+    OPTIONAL { ?work ph:version ?version }
+  }
+}
+ORDER BY ?topic ?source ?focus ?open ?related ?comparison

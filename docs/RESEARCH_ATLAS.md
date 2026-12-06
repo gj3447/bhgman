@@ -5,6 +5,8 @@
 [`graph/research-atlas.json`](../graph/research-atlas.json)에 있으며, 그 파일의 해시·리비전이
 이 문서의 근거 범위를 고정한다.
 
+시·형식 정의·기술 헌법을 함께 읽으려면 [비행기맨의 철학](PHILOSOPHY.md)에서 시작한다. `python3 cli.py philosophy --topic height`로 수직축의 참여자, 높이에 대한 독해와 반론, 판본별 원문 위치를 함께 확인할 수 있다.
+
 ## 비행기맨은 어떤 시스템인가?
 
 사용자는 비행기맨을 **입체운행구름과 인역강을 기반으로 동작하는 에이전트 OS**로 정의했다. [2026-11-29 사용자 발화 원문](../provenance/20261129-agent-os-user.txt)

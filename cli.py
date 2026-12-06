@@ -97,6 +97,9 @@ def trinity(atlas):
 
 
 def main():
+    if sys.argv[1:2] == ["philosophy"]:
+        from scripts.philosophy import main as philosophy
+        return philosophy(sys.argv[2:])
     if sys.argv[1:2] == ["trinity"] and len(sys.argv) > 2:
         from scripts.trinity_sources import main as trinity_sources
         try:
@@ -120,7 +123,7 @@ def main():
             return 1
     command = sys.argv[1] if len(sys.argv) == 2 else ""
     if command not in {"identity", "show", "check", "trinity"}:
-        raise SystemExit("usage: cli.py identity|show|check|trinity|harness-tools|harness-run|territory|loop-run|commit-check")
+        raise SystemExit("usage: cli.py identity|show|check|trinity|philosophy|harness-tools|harness-run|territory|loop-run|commit-check")
     try:
         raw = (ROOT / "APOSTLE_MODULE.json").read_bytes()
         data = json.loads(raw)
