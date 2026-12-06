@@ -1,0 +1,71 @@
+@prefix r: <bhgman:readiness:> .
+@prefix t: <urn:bhgman:trinity-contract:> .
+@prefix dc: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+r:ProfileShape a sh:NodeShape ; sh:targetNode r:profile-20261206 ; sh:class r:Profile ;
+    sh:property [ sh:path r:authority ; sh:hasValue "SECONDARY_AI" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path dc:date ; sh:datatype xsd:date ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:scope ; sh:node r:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:baseline ; sh:node r:Commit ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:roleGraphDigest ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:studyRevision ; sh:node r:Commit ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:studyModule ; sh:hasValue <research:module:7108d90c-ee59-4eb0-a6c8-e7433381c342> ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:studyDigest ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:hasValue <research:work:bhgman-agent-os-readiness-20261206:HOW_TO> ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:gate ; sh:class r:Gate ; sh:minCount 1 ] .
+
+r:Text a sh:NodeShape ; sh:datatype xsd:string ; sh:minLength 1 .
+r:Commit a sh:NodeShape ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{40}$" .
+r:Title a sh:PropertyShape ; sh:path dc:title ; sh:node r:Text ; sh:minCount 1 ; sh:maxCount 1 .
+
+r:GateShape a sh:NodeShape ; sh:targetClass r:Gate ; sh:targetObjectsOf r:gate, r:dependsOn ;
+    sh:targetNode r:domain, r:authority-gate, r:recovery, r:tools, r:scheduling, r:memory, r:operations, r:evaluation, r:integration ;
+    sh:class r:Gate ; sh:nodeKind sh:IRI ; sh:property r:Title ;
+    sh:property [ sh:path [ sh:inversePath r:gate ] ; sh:hasValue r:profile-20261206 ] ;
+    sh:property [ sh:path r:priority ; sh:datatype xsd:integer ; sh:minInclusive 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:lead ; sh:class t:Person ;
+        sh:in (<bhgman:trinity:father> <bhgman:trinity:son> <bhgman:trinity:spirit>) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:state ; sh:in (r:Partial r:Unverified r:ScopedPass) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:basis ; sh:in (r:LocalRun r:Inspection) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:observed ; sh:node r:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:gap ; sh:node r:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:acceptance ; sh:node r:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:counterexample ; sh:node r:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:localPath ; sh:node r:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:drawsOn ; sh:class r:Source ; sh:minCount 1 ] ;
+    sh:property [ sh:path r:program ; sh:class t:Program ] ;
+    sh:property [ sh:path r:dependsOn ; sh:class r:Gate ] ;
+    sh:or (
+        [ sh:property [ sh:path r:state ; sh:hasValue r:ScopedPass ] ;
+          sh:property [ sh:path r:basis ; sh:hasValue r:LocalRun ] ;
+          sh:property [ sh:path r:passEvidence ; sh:hasValue <research:work:bhgman-agent-os-readiness-20261206:HOW_TO> ; sh:maxCount 1 ] ]
+        [ sh:property [ sh:path r:state ; sh:in (r:Partial r:Unverified) ] ;
+          sh:property [ sh:path r:passEvidence ; sh:maxCount 0 ] ]
+    ) ;
+    sh:sparql [ sh:message "A prerequisite must precede its dependent in the proposed sequence." ;
+      sh:select """PREFIX r: <bhgman:readiness:>
+      SELECT $this WHERE { $this r:priority ?p ; r:dependsOn/r:priority ?q . FILTER (?q >= ?p) }""" ] ;
+    sh:sparql [ sh:message "A scoped pass cannot depend on an open gate." ;
+      sh:select """PREFIX r: <bhgman:readiness:>
+      SELECT $this WHERE { $this r:state r:ScopedPass ; r:dependsOn/r:state ?s . FILTER (?s != r:ScopedPass) }""" ] ;
+    sh:sparql [ sh:message "The integrated trial must reach every prerequisite in this profile." ;
+      sh:select """PREFIX r: <bhgman:readiness:>
+      SELECT $this WHERE { FILTER ($this != r:integration) FILTER NOT EXISTS { r:integration r:dependsOn+ $this } }""" ] .
+
+r:SourceShape a sh:NodeShape ; sh:targetClass r:Source ; sh:targetObjectsOf r:drawsOn ;
+    sh:class r:Source ; sh:nodeKind sh:IRI ; sh:property r:Title ;
+    sh:property [ sh:path r:kind ; sh:in (r:Paper r:Code r:Specification) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:url ; sh:nodeKind sh:IRI ; sh:pattern "^https://" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:edition ; sh:node r:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:locator ; sh:node r:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:finding ; sh:node r:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path r:limit ; sh:node r:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:or (
+        [ sh:property [ sh:path r:kind ; sh:in (r:Paper r:Specification) ] ]
+        [ sh:property [ sh:path r:kind ; sh:hasValue r:Code ] ;
+          sh:property [ sh:path r:license ; sh:node r:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+          sh:property [ sh:path r:url ; sh:pattern "/blob/[0-9a-f]{40}/" ] ]
+    ) .

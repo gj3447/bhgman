@@ -295,6 +295,34 @@ printf '%s\n' '{"name":"integration","passed":2,"failed":0}' | python3 cli.py tr
 
 두 번째 명령은 영역 밖의 보고서이므로 건수 기준의 평가를 건너뛴다. 종료 코드 1과 함께 `scope_mismatches`에 `name`, `criteria_evaluated`에 `false`를 낸다. 파일 입력에는 `--input-file 경로`를 쓴다.
 
+<a id="agent-os-readiness"></a>
+
+### 에이전트 OS가 운영 가능한 단계에 이르려면
+
+2026-12-06 연구는 기준판 `f9d790a`에서 승인된 개발 업무를 다른 세션·워커에 넘겨도 권한, 도메인 지식 판본, 효과가 보존되는지를 물었다. 아래 순서와 인수 조건은 AI의 연구 제안이다. **9개 조건 중 현재 한정된 시험을 충족한 것은 두 사례의 도메인 교체 한 항목이다.** 최초 파일 쓰기 1회·재개 후 0회를 관측했고, 보고서에서 동일한 통과 건수도 시험 이름이 다르면 보류했다. 나머지는 부분 근거 6개, 해당 운영 조건 미검증 2개다. 이 수치는 완성도 점수가 아니다. [인수 그래프](../graph/agent-os-research.ttl)
+
+| 제안 순서 | 입증할 능력 | 판정이 갈리는 시험 |
+|---|---|---|
+| 1. 현재 구현에서 출발 | 성자의 도메인 지식과 판정 교체 | 같은 성부에서 두 성자 프로그램을 실행하고 범위 밖 관측을 보류한다. |
+| 2. 바로 착수 | 성부의 권한 집행, 중단 뒤 효과 복구 | 실제 소유자 승인 한 건만 소비하고 철회 시 효과가 0회여야 한다. 별도 워커가 같은 일을 이어받아도 독립 조회에서 외부 효과는 1회여야 한다. |
+| 3. 기반 확장 | 성령의 도구 교체, 성부의 자원 배정과 기억 격리 | 같은 계약의 다른 도구로 판정을 유지한다. 경쟁 작업 취소 후 자원을 반환하고 다음 세션에 다른 사용자의 기억이나 철회된 지식이 섞이지 않아야 한다. |
+| 4. 운영 증거 확보 | 추적·롤백, 독립 결과 평가 | 권한부터 효과까지 한 작업을 복원한다. 고정한 미공개 사례에서 기준선과 후보의 오수락·오거절·비용을 같은 예산으로 비교한다. |
+| 5. 종단 인수 | 인역강·입체운행구름·HSWM 연결 | 한 작업에서 중단·재개, 실제 효과 관측, 성자 판정, 허용된 HSWM 반영 또는 보류, 다음 세션의 판본 사용과 롤백까지 추적한다. 제조 현장 인수는 해당 소유자의 별도 범위다. |
+
+**연구와 구현의 쓰임.** AIOS는 커널의 요청 중재·스케줄링, MemGPT는 한정된 문맥과 외부 기억 간 이동, τ-bench는 도메인 정책 아래에서 최종 상태와 반복 성공을 평가하는 방법을 제공한다. 저자들의 성능 수치를 이 저장소의 측정값으로 사용하지 않았다. [AIOS §3–4](https://arxiv.org/html/2403.16971v5) · [MemGPT §2–3](https://arxiv.org/html/2310.08560v2) · [τ-bench §3–5](https://arxiv.org/html/2406.12045v1)
+
+LangGraph의 체크포인트, OPA의 정책 결정, Letta의 기억 블록, τ-bench의 평가기는 라이선스를 확인한 오픈소스 비교 대상이다. AIOS 스케줄러 소스도 읽었지만 조사한 커밋의 루트 라이선스에는 개행 한 바이트만 있었다. 코드 판본·정확한 위치·확인한 내용·적용 한계는 `--sources`로 조회한다. MCP 도구 명세와 W3C Trace Context는 각각 도구 오류와 분산 추적을 위한 비교 기준이다. [LangGraph](https://github.com/langchain-ai/langgraph/blob/1947e3b58703d9a1f62db6a29af3376c44ad0c25/libs/checkpoint/langgraph/checkpoint/base/__init__.py) · [OPA](https://www.openpolicyagent.org/docs) · [Letta](https://github.com/letta-ai/letta/blob/add2c24bfae3ade3adaff32d92fa3b03118b49e2/letta/schemas/memory.py) · [τ-bench](https://github.com/sierra-research/tau-bench/blob/59a200c6d575d595120f1cb70fea53cef0632f6b/tau_bench/envs/base.py)
+
+```sh
+python3 cli.py trinity readiness            # 전체 조건·관측·공백·인수 시험·반례
+python3 cli.py trinity readiness --next     # 선행 조건이 충족된 미완료 시험
+python3 cli.py trinity readiness --sources  # 원문별 판본·출처·적용 한계
+```
+
+조회는 기존 삼위일체 그래프와 연구 그래프를 같은 스냅샷에서 읽는다. `ScopedPass`는 명시한 범위의 로컬 실행 근거, `Partial`은 운영 인수까지 남은 부분 근거, `Unverified`는 해당 조건의 미검증을 뜻한다. `lead`는 시험을 주관할 위격이고, 도메인 지식의 소유자는 계속 성자다. `dependsOn`은 시험 판정의 선행 조건이다. 외부 원문만으로 `ScopedPass`를 선언하거나 미완료 선행 조건을 둔 채 종단 인수를 통과시킬 수 없다. 이 검사는 기록의 구조와 연결을 평가한다. 시험을 실행하는 일은 각 소유자의 몫이다. [SHACL 제약](../graph/agent-os-research.shacl.ttl) · [SPARQL 질의](../graph/agent-os-research.rq)
+
+인역강에서 `python3 scripts/research_workflow.py report --work-id bhgman-agent-os-readiness-20261206`로 기존 `bhgman-agent-os` HOW_TO 홈의 기여 UID·판본·원문 해시를 확인한다.
+
 ### 조문이 가리키는 실행 도구
 
 [기술 헌법](../CONSTITUTION.md)의 조문이 요구하는 동작 가운데 이 저장소가 직접 실행하는 것은 세 가지다.

@@ -1,0 +1,18 @@
+PREFIX r: <bhgman:readiness:>
+PREFIX dc: <http://purl.org/dc/terms/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT ?profile ?authority ?scope ?date ?baseline ?roleGraphDigest ?study ?studyModule ?studyRevision ?studyDigest ?gate ?priority ?title ?state ?lead
+       ?basis ?localPath ?observed ?gap ?acceptance ?counterexample ?dependency ?program ?source
+       ?kind ?name ?edition ?url ?locator ?finding ?limitNote ?license WHERE {
+  VALUES ?profile { r:profile-20261206 }
+  ?profile r:authority ?authority ; r:scope ?scope ; dc:date ?date ; r:baseline ?baseline ; r:roleGraphDigest ?roleGraphDigest ; prov:wasDerivedFrom ?study ;
+      r:studyModule ?studyModule ; r:studyRevision ?studyRevision ; r:studyDigest ?studyDigest ; r:gate ?gate .
+  ?gate r:priority ?priority ; dc:title ?title ; r:state ?state ; r:lead ?lead ; r:basis ?basis ;
+      r:localPath ?localPath ; r:observed ?observed ; r:gap ?gap ; r:acceptance ?acceptance ;
+      r:counterexample ?counterexample ; r:drawsOn ?source .
+  OPTIONAL { ?gate r:dependsOn ?dependency }
+  OPTIONAL { ?gate r:program ?program }
+  ?source r:kind ?kind ; dc:title ?name ; r:edition ?edition ; r:url ?url ; r:locator ?locator ;
+      r:finding ?finding ; r:limit ?limitNote .
+  OPTIONAL { ?source r:license ?license }
+} ORDER BY ?priority ?gate ?source ?dependency ?program

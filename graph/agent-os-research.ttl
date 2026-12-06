@@ -1,0 +1,126 @@
+@prefix r: <bhgman:readiness:> .
+@prefix person: <bhgman:trinity:> .
+@prefix dc: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+r:profile-20261206 a r:Profile ; r:authority "SECONDARY_AI" ; dc:date "2026-12-06"^^xsd:date ;
+    r:baseline "f9d790a0212a595dc00af79b7809543d5dc82e04" ;
+    r:roleGraphDigest "f19ca5623a8dcd7e78c3cbefe5854bf5e8eaa420a0922e99f810c5dd7889695d" ;
+    r:scope "승인된 개발 업무의 장비·세션 간 인계, 관측·복구·평가 및 HSWM 후속 사용까지의 운영 인수 제안" ;
+    prov:wasDerivedFrom <research:work:bhgman-agent-os-readiness-20261206:HOW_TO> ;
+    r:studyModule <research:module:7108d90c-ee59-4eb0-a6c8-e7433381c342> ;
+    r:studyRevision "0f9df0d0fa9d5762a3ad7694ca57887230467a18" ;
+    r:studyDigest "4bd011c970f3d6da9f93a315427c8b3481f59f805761ab1d590e83aa15ebf208" ;
+    r:gate r:domain, r:authority-gate, r:recovery, r:tools, r:scheduling, r:memory, r:operations, r:evaluation, r:integration .
+
+# Findings describe the upstream source. Limits bound the comparison with this OS.
+r:aios-paper a r:Source ; r:kind r:Paper ; dc:title "AIOS: LLM Agent Operating System" ;
+    r:edition "Mei 외 · COLM 2025 · arXiv v5" ; r:url <https://arxiv.org/html/2403.16971v5> ;
+    r:locator "§3.3–3.8, §4" ; r:finding "커널이 모델·메모리·저장소·도구 요청을 중재하고 FIFO와 라운드로빈 스케줄링을 비교한다." ;
+    r:limit "논문의 부하와 실행 환경에서 측정한 성능이다. 비행기맨의 지연이나 격리 성능은 미측정이다." .
+r:aios-code a r:Source ; r:kind r:Code ; dc:title "AIOS FIFO scheduler" ;
+    r:edition "292d98f78c835499df18cdb6de6325bba1895862" ;
+    r:url <https://github.com/agiresearch/AIOS/blob/292d98f78c835499df18cdb6de6325bba1895862/aios/scheduler/fifo_scheduler.py> ;
+    r:locator "FIFOScheduler, process_llm_requests, process_tool_requests" ;
+    r:license "미확인 · 해당 커밋 루트 LICENSE는 개행 1바이트" ;
+    r:finding "요청 종류별 처리기와 스케줄러의 시작·정지 경계를 코드에서 볼 수 있다." ;
+    r:limit "공개된 코드를 읽어 비교했다. 채택·실행·라이선스 적합성 평가는 별도다." .
+r:memgpt a r:Source ; r:kind r:Paper ; dc:title "MemGPT: Towards LLMs as Operating Systems" ;
+    r:edition "Packer 외 · 2024 · arXiv v2" ; r:url <https://arxiv.org/html/2310.08560v2> ;
+    r:locator "§2, §3.1–3.2" ; r:finding "주 문맥과 외부 기억 사이에서 자료를 이동하고 다중 세션 대화와 문서 검색으로 평가한다." ;
+    r:limit "문맥 회수 성능은 도메인 지식의 진위, 삭제 이행, 지속 학습의 증거를 각각 대체할 수 없다." .
+r:letta a r:Source ; r:kind r:Code ; dc:title "Letta memory blocks" ; r:license "Apache-2.0" ;
+    r:edition "0.6.10 · add2c24bfae3ade3adaff32d92fa3b03118b49e2" ;
+    r:url <https://github.com/letta-ai/letta/blob/add2c24bfae3ade3adaff32d92fa3b03118b49e2/letta/schemas/memory.py> ;
+    r:locator "Memory, BasicBlockMemory, ChatMemory" ; r:finding "고정 릴리스의 코어 메모리는 이름이 있는 블록들을 문맥으로 조립한다." ;
+    r:limit "이 자료 모델을 조사했다. 설치·성능·사용자 간 격리는 검증하지 않았다." .
+r:langgraph a r:Source ; r:kind r:Code ; dc:title "LangGraph checkpoint saver" ; r:license "MIT" ;
+    r:edition "1947e3b58703d9a1f62db6a29af3376c44ad0c25" ;
+    r:url <https://github.com/langchain-ai/langgraph/blob/1947e3b58703d9a1f62db6a29af3376c44ad0c25/libs/checkpoint/langgraph/checkpoint/base/__init__.py> ;
+    r:locator "BaseCheckpointSaver.get_tuple, put, put_writes" ;
+    r:finding "체크포인트와 실행 도중 발생한 쓰기를 구분해 보관하고 되읽는 인터페이스가 있다." ;
+    r:limit "외부 서비스 효과의 중복 제거는 대상 서비스의 계약과 관측이 필요하다. 이 비교 판은 로컬 설치 판과 별도로 기록했다." .
+r:opa a r:Source ; r:kind r:Code ; dc:title "Open Policy Agent" ; r:license "Apache-2.0" ;
+    r:edition "3bf3ea0fe213b9878f8af1c93e974a0828d7d57b" ;
+    r:url <https://github.com/open-policy-agent/opa/blob/3bf3ea0fe213b9878f8af1c93e974a0828d7d57b/v1/sdk/opa.go> ;
+    r:locator "v1/sdk, OPA.Decision" ; r:finding "구조화된 입력의 정책 결정을 SDK 경계에서 반환한다. 결정의 집행은 호출 측 책임이다." ;
+    r:limit "비행기맨에서 승인·거부의 실제 효과 또는 모든 경로의 집행을 보장해 주지는 않는다." .
+r:tau-paper a r:Source ; r:kind r:Paper ; dc:title "τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains" ;
+    r:edition "Yao 외 · 2024 · arXiv v1" ; r:url <https://arxiv.org/html/2406.12045v1> ; r:locator "§3–5" ;
+    r:finding "정책이 있는 모의 판매·항공 업무의 최종 DB 상태를 평가하고 반복 성공 일관성을 pass^k로 측정한다." ;
+    r:limit "모사 사용자와 그 데이터셋에서의 결과다. 제조나 비행기맨의 실제 성공률을 예측하지 않는다." .
+r:tau-code a r:Source ; r:kind r:Code ; dc:title "τ-bench evaluator" ; r:license "MIT" ;
+    r:edition "59a200c6d575d595120f1cb70fea53cef0632f6b" ;
+    r:url <https://github.com/sierra-research/tau-bench/blob/59a200c6d575d595120f1cb70fea53cef0632f6b/tau_bench/envs/base.py> ;
+    r:locator "Env.calculate_reward, get_data_hash" ; r:finding "평가기가 목표 행동을 적용한 기준 상태와 실제 상태, 요구된 결과를 대조한다." ;
+    r:limit "비교 대상으로 소스를 읽었다. 외부 벤치마크를 실행하지 않았다." .
+r:mcp a r:Source ; r:kind r:Specification ; dc:title "Model Context Protocol · Tools" ;
+    r:edition "2025-06-18" ; r:url <https://modelcontextprotocol.io/specification/2025-06-18/server/tools> ;
+    r:locator "Listing Tools, Calling Tools, Output Schema, Error Handling" ;
+    r:finding "도구 발견과 호출, 출력 스키마, 프로토콜 오류와 도구 실행 오류의 표현을 규정한다." ;
+    r:limit "도구 등록과 호출 성공은 권한 부여나 업무 합격 판정을 뜻하지 않는다." .
+r:trace a r:Source ; r:kind r:Specification ; dc:title "W3C Trace Context" ;
+    r:edition "W3C Recommendation · 2021-11-23" ; r:url <https://www.w3.org/TR/2021/REC-trace-context-1-20211123/> ;
+    r:locator "§3.2 traceparent, §4 Processing Model" ; r:finding "서비스 경계를 넘는 요청과 부모 작업의 추적 식별자를 전파한다." ;
+    r:limit "상관관계 식별자는 승인, 영속 작업 ID, 효과 중복 제거 키와 별도로 관리해야 한다." .
+
+# The decision, scope, source and falsifying observation remain distinct per gate.
+r:domain a r:Gate ; r:priority 1 ; dc:title "도메인 지식과 판정 교체" ; r:lead person:son ; r:state r:ScopedPass ;
+    r:passEvidence <research:work:bhgman-agent-os-readiness-20261206:HOW_TO> ;
+    r:program <bhgman:program:recover-file>, <bhgman:program:check-report> ; r:drawsOn r:tau-paper, r:tau-code ;
+    r:localPath "graph/trinity-domain.ttl" ; r:basis r:LocalRun ;
+    r:observed "같은 실행기에서 파일 복구와 unit/2/0은 ACCEPT, unit/1/1은 건수 미충족, integration/2/0은 적용 범위 밖 HOLD였다." ;
+    r:gap "현재 판정 범위는 두 개발 업무다. 새로운 도메인은 고유한 적용 조건·근거·독립 관측이 필요하다." ;
+    r:acceptance "두 프로그램에서 성자 소유의 근거·판본을 찾고 같은 관측 건수라도 범위 밖이면 기준 평가 전에 보류한다." ;
+    r:counterexample "integration 보고서를 unit 인수에 사용하거나 성령이 기준 소유자가 되면 실패다." .
+r:authority-gate a r:Gate ; r:priority 2 ; dc:title "신원·권한·철회 집행" ; r:lead person:father ; r:state r:Partial ;
+    r:dependsOn r:domain ; r:drawsOn r:opa ; r:localPath "tests/test_agent_os.py" ; r:basis r:LocalRun ;
+    r:observed "승인 범위·만료·중복 소비를 포함하는 로컬 테스트 묶음이 통과했다. 서비스 승인 성공 경로는 대역을 썼다." ;
+    r:gap "실제 소유자 서비스와 독립 권한으로 분리된 집행점에서의 성공·철회 시험이 남았다." ;
+    r:acceptance "비운영 자원에서 실제 승인 1건으로 대상 쓰기 1회만 허용한다. 철회·만료·다른 대상은 쓰기 0회이고 감사 이력과 대상 상태가 일치해야 한다." ;
+    r:counterexample "승인 수신 뒤 실행 직전 철회한 작업이 대상 상태를 바꾼다." .
+r:recovery a r:Gate ; r:priority 3 ; dc:title "영속 작업과 외부 효과 복구" ; r:lead person:father ; r:state r:Partial ;
+    r:dependsOn r:domain ; r:program <bhgman:program:recover-file> ; r:drawsOn r:langgraph ;
+    r:localPath "programs/recover-file.json" ; r:basis r:LocalRun ;
+    r:observed "전용 디렉터리에서 생성 직후 중단을 재현했다. 최초 쓰기 1회, 재개 후 0회, 최종 바이트 일치를 관측했다." ;
+    r:gap "다른 장비의 워커, 외부 효과를 낸 직후 응답이 끊긴 경우, 결과 조회 불능에서의 운영 복구는 미검증이다." ;
+    r:acceptance "같은 작업 ID를 별도 워커가 이어받아 효과 전후 중단을 각각 복구한다. 독립 조회에서 효과 1회이고 결과 미상은 보류한다." ;
+    r:counterexample "체크포인트는 성공이지만 대상에 효과가 두 번 남거나, 조회 불능을 성공으로 기록한다." .
+r:tools a r:Gate ; r:priority 4 ; dc:title "도구 계약·교체·오류 구분" ; r:lead person:spirit ; r:state r:Partial ;
+    r:dependsOn r:authority-gate ; r:drawsOn r:mcp ; r:localPath "scripts/trinity_sources.py" ; r:basis r:LocalRun ;
+    r:observed "두 사례는 등록된 CLI 하네스 연산과 고정 판본을 대조한 뒤 관측을 받았다." ;
+    r:gap "같은 계약의 CLI와 MCP 구현 교체, 스키마 버전 불일치, 도구 오류의 복원을 한 작업에서 확인해야 한다." ;
+    r:acceptance "동일 입력을 두 어댑터에 주어 동일한 타입의 관측과 성자 판정을 얻고, 미지원 판과 도구 오류는 판정 전에 식별한다." ;
+    r:counterexample "등록에는 성공했지만 오류 응답을 정상 관측으로 채점한다." .
+r:scheduling a r:Gate ; r:priority 5 ; dc:title "작업 격리·스케줄링·예산" ; r:lead person:father ; r:state r:Partial ;
+    r:dependsOn r:authority-gate ; r:drawsOn r:aios-paper, r:aios-code ; r:localPath "scripts/agent_os.py" ; r:basis r:LocalRun ;
+    r:observed "로컬 루프의 누적 반복·시간 예산, 무진전 차단과 재개 테스트가 통과했다." ;
+    r:gap "경쟁 작업의 배정·기아·취소 후 자원 반환에 대한 다중 워커 측정이 없다." ;
+    r:acceptance "소유자가 정한 같은 자원 한도에서 짧은 작업과 긴 작업을 함께 실행한다. 대기·사용량을 각각 기록하고 취소 뒤 점유를 반환하며 다른 작업은 자기 예산 안에서 끝낸다." ;
+    r:counterexample "재개하면 사용 예산이 초기화되거나 취소한 작업이 유일한 실행 슬롯을 계속 점유한다." .
+r:memory a r:Gate ; r:priority 6 ; dc:title "세션 간 기억·범위·철회" ; r:lead person:father ; r:state r:Unverified ;
+    r:dependsOn r:authority-gate, r:recovery ; r:drawsOn r:memgpt, r:letta ; r:localPath "graph/constitution.json" ; r:basis r:Inspection ;
+    r:observed "원문과 도메인 판본을 조회하는 경로가 있다. 장비가 바뀌어도 이어지는 신원·상태는 헌법의 남은 항목이다." ;
+    r:gap "새 세션의 문맥 예산 안에서 성자 지식의 올바른 판본만 복원하고 철회된 기억을 배제하는 시험이 없다." ;
+    r:acceptance "두 사용자·두 도메인의 합성 기록을 분리한다. 새 세션이 허용된 판본만 회수하고 정정·철회 뒤 낡은 사실을 다시 활성화하지 않아야 한다." ;
+    r:counterexample "문구가 유사한 다른 사용자의 사실을 회수하거나 정정 전 판으로 판단한다." .
+r:operations a r:Gate ; r:priority 7 ; dc:title "작업 추적·감사·롤백" ; r:lead person:spirit ; r:state r:Partial ;
+    r:dependsOn r:recovery ; r:drawsOn r:trace, r:langgraph ; r:localPath "scripts/trinity_domain.py" ; r:basis r:Inspection ;
+    r:observed "도메인 실행은 프로그램·그래프 해시와 도구 판을 반환하고 루프는 상태와 최근 이력을 보존한다." ;
+    r:gap "서비스 간 인과관계와 권한 철회, 백업에서의 복원·이전 판 전환을 묶은 운용 시험이 없다." ;
+    r:acceptance "작업 ID로 요구·승인·도구·효과·판정 판본을 복원한다. 한 번의 장애 후 이전 판으로 복구해 동일 작업을 중복 쓰기 없이 마친다." ;
+    r:counterexample "추적에는 성공이지만 어느 판이 대상에 효과를 냈는지 판별할 수 없다." .
+r:evaluation a r:Gate ; r:priority 8 ; dc:title "독립 결과 평가와 반복 일관성" ; r:lead person:son ; r:state r:Partial ;
+    r:dependsOn r:domain, r:tools ; r:drawsOn r:tau-paper, r:tau-code ; r:localPath "tests/test_trinity.py" ; r:basis r:LocalRun ;
+    r:observed "복구에서는 실제 파일을 다시 읽었다. 보고서에서는 입력된 건수와 범위에 따라 ACCEPT와 두 종류의 HOLD를 확인했다." ;
+    r:gap "현 기준선과 동일 예산에서 미공개 업무의 오수락·오거절·반복 성공과 비용을 독립 비교하지 않았다." ;
+    r:acceptance "별도 소유자가 고정한 목표 상태·반례와 허용 오차를 먼저 정한다. 동일 사례·예산에서 기준선과 후보를 반복해 오수락·오거절·비용 및 실패 분포를 보고한다." ;
+    r:counterexample "보고서 숫자만 통과하고 독립 관측은 실패하거나, 평가 도중 실패 사례를 제외한다." .
+r:integration a r:Gate ; r:priority 9 ; dc:title "인역강·입체운행구름·HSWM 종단 인수" ; r:lead person:father ; r:state r:Unverified ;
+    r:dependsOn r:scheduling, r:memory, r:operations, r:evaluation ; r:drawsOn r:trace, r:tau-paper ;
+    r:localPath "CONSTITUTION.md" ; r:basis r:Inspection ;
+    r:observed "인역강의 연구 홈과 입체운행구름의 구역을 조회할 수 있다. 두 도메인의 판정은 로컬 Python 경로다." ;
+    r:gap "고정 사례를 넘어 성자의 요구에서 단계와 선행 조건을 만들고 근거가 바뀐 단계만 재계획하는 경로부터 native 컴파일·후속 판본 사용·롤백까지 한 작업에서 확인해야 한다." ;
+    r:acceptance "비운영 자원에서 같은 작업 ID로 인역강 프로그램을 넘긴다. 누락된 근거로 해당 단계만 보류하고 정정 후 재개한다. 성령의 효과와 성자 판정, HSWM writer 결과 및 다음 세션의 실제 사용 판본을 독립 재조회하고 이전 판 복구를 시험한다." ;
+    r:counterexample "그래프에는 갱신이 있지만 다음 작업이 옛 판을 쓰거나, 장비 등록만으로 운영 완료를 선언한다." .

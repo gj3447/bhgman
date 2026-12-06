@@ -170,6 +170,10 @@ def main(argv):
     pins = declaration_pins(nodes[TRINITY_TOPIC], nodes)
     parser = argparse.ArgumentParser(prog="cli.py trinity", description="삼위일체 원문 구축과 조회")
     actions = parser.add_subparsers(dest="action", required=True)
+    research = actions.add_parser("readiness", help="운영 인수 조건과 선행 연구를 조회한다")
+    view = research.add_mutually_exclusive_group()
+    view.add_argument("--next", action="store_true", help="선행 조건이 충족된 미완료 시험")
+    view.add_argument("--sources", action="store_true", help="논문·공개 구현·명세와 적용 한계")
     domain = actions.add_parser("domain", help="도메인 지식의 소유·적용 조건·판정 기준·근거 판본을 검증하고 조회한다")
     domain.add_argument("case", choices=PROGRAMS, nargs="?", default="recover-file")
     build_parser = actions.add_parser("build", help="고정 원문 세 판을 가져와 비공개 로컬 자료집을 구축한다")
@@ -183,6 +187,9 @@ def main(argv):
     run.add_argument("case", choices=PROGRAMS)
     run.add_argument("--input-file", type=Path, help="입력이 필요한 도구에 전달할 UTF-8 파일 (기본값은 표준 입력)")
     args = parser.parse_args(argv)
+    if args.action == "readiness":
+        from .agent_os_research import readiness
+        return readiness(next_only=args.next, sources_only=args.sources)
     if args.action == "domain":
         contract, _ = domain_program(PROGRAMS[args.case])
         return contract
