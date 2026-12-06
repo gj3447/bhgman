@@ -1,0 +1,50 @@
+@prefix g: <bhgman:gyro:> .
+@prefix p: <bhgman:trinity:> .
+@prefix dc: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<bhgman:gyro> a g:Mechanism ; dc:title "비행기맨의 자이로기계" ;
+    g:ofPersona <bhgman:persona:airplane-man> ;
+    g:junction g:description ; g:namingAuthority "USER_PRIMARY" ;
+    prov:wasDerivedFrom <bhgman:source:gyro-user> ;
+    g:designAuthority "SECONDARY_AI" ;
+    g:respondsTo g:ambiguity, g:overload, g:encroachment ;
+    g:design "도구의 구별과 정확한 호출에 필요한 설명을 노출하고, 수단 선택은 에이전트에, 범위·합격 기준은 성자 프로그램에 둔다." .
+<bhgman:source:gyro-user> g:path "provenance/20261206-gyro-user.txt" ;
+    g:sha256 "15defd2df5db59dcd420369e7a5b624b7265a0ea77f0c8e3ec33d9f1b4266eb8" .
+g:description dc:title "tool tip description" ; g:describesContractOf p:spirit ;
+    g:defersDomainJudgmentTo p:son ; g:permissionEnforcedBy p:father .
+
+g:ambiguity g:indicator "비슷한 도구의 오선택, 잘못된 인자, 예상하지 못한 효과가 반복된다." ;
+    g:adjust "혼동된 후보에만 구별점·단위·입출력 예시를 보강하고 같은 과제로 다시 잰다." .
+g:overload g:indicator "관련 없는 설명을 함께 읽느라 문맥 비용이 커지고 올바른 선택은 늘지 않는다." ;
+    g:adjust "현재 요구에서 후보를 먼저 좁히고 선택한 도구의 상세 계약을 연다." .
+g:encroachment g:indicator "도구가 같은 관측을 반환해도 제품의 합격 기준이 바뀔 때 설명을 함께 고쳐야 한다." ;
+    g:adjust "업무 기준은 성자의 판본에 두고, 설명에는 관측의 의미와 기술적 한계를 남긴다." .
+
+<bhgman:gyro> g:application <bhgman:program:mos> ; g:acceptanceStudy <research:work:bhgman-gyro-20261206:HOW_TO> .
+<research:work:bhgman-gyro-20261206:HOW_TO> g:module <research:module:7108d90c-ee59-4eb0-a6c8-e7433381c342> ;
+    g:revision "17dbd45f5a030bb487bcfa87d7dc6bdd903c4082" ;
+    g:sha256 "e3c94fef56bd801a9cd843a9f23042a608a42b4ea1df6cb5f65e38bcf64d5cc9" .
+<bhgman:program:mos> g:proposedGate g:first-product, g:change, g:transfer, g:field .
+g:first-product g:order 1 ; g:check "한 제품·개정에서 발행 입력부터 산출물과 독립 검사까지 추적하고, 열려 있는 요구는 근거와 함께 보류한다." .
+g:change g:order 2 ; g:check "입력 한 종류만 변경해 의존 단계만 다시 계산하고 처음부터의 결과와 대조한다. 변경 없는 입력의 새 계산은 0건이어야 한다." .
+g:transfer g:order 3 ; g:check "개발에 쓰지 않은 제품·공간에서 같은 성부로 접수·질문·재개·산출물 열람까지 재현하고 옛 판이 섞이면 보류한다." .
+g:field g:order 4 ; g:check "동일 생산판의 트윈 예측과 소유자의 현장 실측을 대조하고 담당자의 인수를 확인한다." .
+
+# These are authored views of the two tools used by the public trinity programs.
+# The program selects the tool with t:usesTool in trinity-domain.ttl.
+g:report-tip a g:ToolTip ; g:atJunction g:description ; g:forTool <urn:harness-engineering:op-check-report> ;
+    g:revision "2a535780434cb60a4c0af8f5f2c89063fdeed843" ;
+    g:purpose "제공된 시험 보고서의 필드 형식을 검사한다." ;
+    g:effect "보고서를 읽으며 시험 자체를 실행하지 않는다." ;
+    g:input "JSON 객체의 name은 비어 있지 않은 문자열, passed와 failed는 0 이상의 정수다." ;
+    g:output "검사한 name, passed, failed를 반환한다." ;
+    g:failure "필수 필드 누락·잘못된 타입·추가 필드는 형식 오류다." .
+g:recovery-tip a g:ToolTip ; g:atJunction g:description ; g:forTool <urn:harness-engineering:op-recover-file> ;
+    g:revision "2a535780434cb60a4c0af8f5f2c89063fdeed843" ;
+    g:purpose "파일 생성 직후 중단된 고정 사례를 재개해 쓰기와 최종 내용을 관측한다." ;
+    g:effect "전용 임시 디렉터리에 파일을 쓴다." ;
+    g:input "입력 없는 after-create 사례다." ;
+    g:output "처음과 재개 시점의 쓰기 횟수 및 최종 내용에 관한 관측을 반환한다." ;
+    g:failure "외부 입력을 주면 거부한다." .

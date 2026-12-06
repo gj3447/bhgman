@@ -170,6 +170,12 @@ def main(argv):
     pins = declaration_pins(nodes[TRINITY_TOPIC], nodes)
     parser = argparse.ArgumentParser(prog="cli.py trinity", description="삼위일체 원문 구축과 조회")
     actions = parser.add_subparsers(dest="action", required=True)
+    gyro_parser = actions.add_parser("gyro", help="자이로기계의 도구 설명과 노출 문맥 크기를 조회한다")
+    gyro_parser.add_argument("--program", choices=PROGRAMS, help="해당 성자 프로그램에 결속한 도구만 표시")
+    gyro_parser.add_argument("--find", help="이름 또는 용도에서 일치하는 후보를 조회")
+    gyro_parser.add_argument("--detail", action="store_true", help="입출력과 기술적 실패 조건까지 표시")
+    gyro_parser.add_argument("--owner", action="store_true", help="인역강 비공개 연구의 MOS 기능 상태도 함께 조회")
+    gyro_parser.add_argument("--budget-bytes", type=int, help="지정한 UTF-8 바이트 예산과 비교")
     native_parser = actions.add_parser("native", help="BHG native의 기술·작업 흐름·MOS 적용 근거를 조회한다")
     native_parser.add_argument("--owner", action="store_true", help="접근 가능한 인역강 연구 원본에서 사례별 계획과 근거 위치를 읽는다")
     native_parser.add_argument("--development", action="store_true", help="고정 시각의 MOS 개발 현황을 조회한다. --owner와 함께 쓰면 보류·비교 관측과 후속 검사를 포함한다")
@@ -190,6 +196,10 @@ def main(argv):
     run.add_argument("case", choices=PROGRAMS)
     run.add_argument("--input-file", type=Path, help="입력이 필요한 도구에 전달할 UTF-8 파일 (기본값은 표준 입력)")
     args = parser.parse_args(argv)
+    if args.action == "gyro":
+        from .gyro import gyro
+        return gyro(PROGRAMS.get(args.program), detail=args.detail, budget=args.budget_bytes,
+                    search=args.find, owner_nodes=nodes if args.owner else None)
     if args.action == "native":
         from .bhg_native import native
         return native(nodes, owner=args.owner, development=args.development)
