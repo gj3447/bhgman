@@ -318,6 +318,21 @@ python3 cli.py trinity native --owner  # 인역강의 고정 비공개 연구에
 
 공개 조회에는 Python과 `river-graph`가 필요하다. `--owner`는 등록된 인역강 연구 홈의 Git 원문을 해시 대조한 뒤 자료를 결합한다. 두 조회 모두 저장한 연구 판본을 읽으며 제조 작업을 시작하지 않는다. 인역강에서는 `python3 scripts/research_workflow.py report --work-id bhgman-native-mos-20261206`으로 같은 연구를 찾을 수 있다. [RDF 모델](../graph/bhg-native.ttl) · [SHACL 제약](../graph/bhg-native.shacl.ttl) · [SPARQL 질의](../graph/bhg-native.rq)
 
+<a id="mos-development"></a>
+
+### 특정 시점에 MOS가 어떻게 개발되고 있었는가
+
+2026-12-06 18:18 KST에 읽은 작업판을 기존 BHG native 연구에 후속 관측으로 연결했다. 선택된 카드와 계획을 당시의 프로그램·부모 계약·분해 지문으로 식별한다. 분해 지문과 작업 키가 일치할 때만 기존 사례별 작업과 선행 관계를 재사용한다. 각 사례에서 이전에 보류한 이유와 다음에 할 검사를 그 사례의 작업에 연결했다.
+
+개발 기록은 세 가지 질문에 답한다. 비교 후보가 늘었을 때 실제로 사람에게 남은 질문도 줄었는가? 성자 그래프에 등록한 추정 지식을 설비 단계가 소비해 판정할 수 있는가? 작업을 재전달했을 때 어느 수신자 조건에서 실제 효과가 한 번만 발생했는가? 소유 조회는 각 답의 적용 범위·앞뒤 조건·측정 단위·Git 원문을 함께 반환한다.
+
+```sh
+python3 cli.py trinity native --development | jq '.development'
+python3 cli.py trinity native --development --owner | jq '.development | {observed_at,board,findings}'
+```
+
+첫 명령은 공개된 관측 시각·연구 판본·해시를 읽는다. 두 번째 명령은 비공개 인역강 HOW_TO 홈에서 두 연구 판본의 Git 원문을 검증하고 사례와 측정값을 결합한다. 계획의 `RUN`은 제안 행동이고, 실제 반영은 소유 실험의 관측이다. 변경되는 작업판을 다시 조사한 결과는 별도 시점으로 기록한다. 인역강의 작업 ID는 `bhgman-mos-development-20261206`이다. [개발 관측의 SHACL 제약](../graph/mos-development.shacl.ttl) · [SPARQL 질의](../graph/mos-development.rq)
+
 <a id="agent-os-readiness"></a>
 
 ### 에이전트 OS가 운영 가능한 단계에 이르려면

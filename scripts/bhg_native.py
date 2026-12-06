@@ -23,15 +23,60 @@ def owner_graph(profile, nodes):
     return blocks[0].encode("utf-8")
 
 
-def rows(graph, snapshot):
-    river("shacl", "--input", snapshot, "--shapes", graph / "bhg-native.shacl.ttl")
-    result = river("rdf-query", "--input", snapshot, "--query", graph / "bhg-native.rq", "--engine", "oxigraph")
+def select_rows(snapshot, query):
+    result = river("rdf-query", "--input", snapshot, "--query", query, "--engine", "oxigraph")
     if not result["rows"]:
-        raise ValueError("BHG native 기술과 근거를 찾을 수 없습니다.")
+        raise ValueError(f"{query.name} 질의에 대응하는 BHG native 근거가 없습니다.")
     return [{key: term["value"] for key, term in row.items() if term is not None} for row in result["rows"]]
 
 
-def native(nodes, *, owner=False):
+def rows(graph, snapshot):
+    river("shacl", "--input", snapshot, "--shapes", graph / "bhg-native.shacl.ttl")
+    return select_rows(snapshot, graph / "bhg-native.rq")
+
+
+def development_snapshot(graph, snapshot, nodes, owner):
+    query = graph / "mos-development.rq"
+    metadata = select_rows(snapshot, query)
+    if len(metadata) != 1 or "workKey" in metadata[0] or "record" in metadata[0]:
+        raise ValueError("개발 관측의 공개 참조와 소유 연구 내용이 섞였습니다.")
+    profile = metadata[0]
+    result = {"uid": profile["snapshot"], "observed_at": profile["observedAt"], "scope": profile["description"],
+              "field_acceptance": profile["fieldAcceptance"],
+              "study": {"uid": profile["study"], "module": profile["module"],
+                        "revision": profile["revision"], "sha256": profile["digest"]}}
+    if not owner:
+        return result
+
+    snapshot.write_bytes(snapshot.read_bytes() + b"\n" + owner_graph(profile, nodes))
+    shapes = snapshot.with_name("combined-shapes.ttl")
+    shapes.write_bytes((graph / "bhg-native.shacl.ttl").read_bytes() + b"\n" +
+                       (graph / "mos-development.shacl.ttl").read_bytes())
+    river("shacl", "--input", snapshot, "--shapes", shapes)
+    evidence = select_rows(snapshot, query)
+    first = evidence[0]
+    result["board"] = {key: first[key] for key in ("workKey", "cardStatus", "proposedAction", "divisionState",
+                                                    "boardBasis", "lastDecision", "programDigest", "parentDigest", "divisionDigest")}
+    result["board"]["source"] = {"url": first["boardUrl"], "revision": first["boardRevision"], "sha256": first["boardHash"]}
+    findings = {}
+    for row in evidence:
+        item = findings.setdefault(row["record"], {
+            "uid": row["record"], "kind": row["kind"], "title": row["title"], "basis": row["basis"],
+            "state": row["state"], "finding": row["finding"], "scope": row["scope"], "next": row["next"],
+            "next_basis": "board_record" if "nextUrl" in row else "study_followup",
+            "source": {"url": row["url"], "revision": row["sourceRevision"], "sha256": row["sourceHash"]},
+        })
+        for key in ("case", "jobKey", "nextUrl", "documented", "estimated", "baseline", "variant"):
+            if key in row:
+                item[key] = row[key]
+        if "key" in row:
+            item.setdefault("measures", {})[row["key"]] = {
+                "before": int(row["before"]), "after": int(row["after"]), "unit": row["unit"]}
+    result["findings"] = list(findings.values())
+    return result
+
+
+def native(nodes, *, owner=False, development=False):
     graph = ROOT / "graph"
     public = (graph / "bhg-native.ttl").read_bytes()
     with tempfile.TemporaryDirectory() as directory:
@@ -46,6 +91,8 @@ def native(nodes, *, owner=False):
             records = rows(graph, snapshot)
             if any("origin" not in row for row in records) or not any("job" in row for row in records):
                 raise ValueError("소유 연구에 필요한 근거 위치 또는 사례별 작업이 없습니다.")
+        if development:
+            observation = development_snapshot(graph, snapshot, nodes, owner)
     request = local_file(ROOT, profile["request"]).read_bytes()
     if hashlib.sha256(request).hexdigest() != profile["requestDigest"]:
         raise ValueError("BHG native 명명의 근거 요청이 고정 판본과 다릅니다.")
@@ -90,4 +137,6 @@ def native(nodes, *, owner=False):
         for observed in evidence.values():
             observed["primary_sources"] = sorted(observed["primary_sources"])
         answer["planned_jobs"] = [{**job, "requires": sorted(job["requires"])} for job in jobs.values()]
+    if development:
+        answer["development"] = observation
     return answer

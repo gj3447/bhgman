@@ -1,0 +1,30 @@
+PREFIX d: <bhgman:mos-development:>
+PREFIX n: <bhgman:native:>
+PREFIX dc: <http://purl.org/dc/terms/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT ?snapshot ?observedAt ?fieldAcceptance ?description ?study ?module ?revision ?digest
+       ?workKey ?cardStatus ?proposedAction ?divisionState ?boardBasis ?lastDecision
+       ?programDigest ?parentDigest ?divisionDigest ?boardUrl ?boardRevision ?boardHash
+       ?record ?kind ?title ?basis ?state ?finding ?scope ?next ?url ?sourceRevision ?sourceHash
+       ?case ?jobKey ?nextUrl ?documented ?estimated ?baseline ?variant ?key ?before ?after ?unit WHERE {
+  n:profile d:development ?snapshot ; n:studyModule ?module .
+  ?snapshot d:observedAt ?observedAt ; n:fieldAcceptance ?fieldAcceptance ; dc:description ?description ; prov:wasDerivedFrom ?study ;
+            n:studyRevision ?revision ; n:studyDigest ?digest .
+  OPTIONAL {
+    ?snapshot d:board ?board .
+    ?board d:workKey ?workKey ; d:cardStatus ?cardStatus ; d:proposedAction ?proposedAction ;
+           d:divisionState ?divisionState ; d:basis ?boardBasis ; d:lastDecision ?lastDecision ;
+           d:programDigest ?programDigest ; d:parentDigest ?parentDigest ; d:divisionDigest ?divisionDigest ; d:source ?boardSource .
+    ?boardSource prov:atLocation ?boardUrl ; d:revision ?boardRevision ; d:sha256 ?boardHash .
+  }
+  OPTIONAL {
+    ?snapshot d:record ?record .
+    ?record a ?kind ; dc:title ?title ; d:basis ?basis ; d:state ?state ; d:finding ?finding ;
+            d:scope ?scope ; d:next ?next ; d:source ?source .
+    ?source prov:atLocation ?url ; d:revision ?sourceRevision ; d:sha256 ?sourceHash .
+    OPTIONAL { ?record d:case ?case ; d:job/n:jobKey ?jobKey ; d:nextSource/prov:atLocation ?nextUrl }
+    OPTIONAL { ?record d:documented ?documented ; d:estimated ?estimated }
+    OPTIONAL { ?record d:baseline ?baseline ; d:variant ?variant ; d:measure ?measure .
+               ?measure d:key ?key ; d:before ?before ; d:after ?after ; d:unit ?unit }
+  }
+} ORDER BY ?record ?key

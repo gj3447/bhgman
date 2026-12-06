@@ -5,6 +5,15 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix d: <bhgman:mos-development:> .
+
+d:StudyShape a sh:NodeShape ; sh:targetObjectsOf d:development ;
+    sh:property [ sh:path n:fieldAcceptance ; sh:hasValue n:Unverified ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:observedAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path dc:description ; sh:node n:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:hasValue <research:work:bhgman-mos-development-20261206:HOW_TO> ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:studyRevision ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{40}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:studyDigest ; sh:node n:Digest ; sh:minCount 1 ; sh:maxCount 1 ] .
 
 n:Text a sh:NodeShape ; sh:datatype xsd:string ; sh:minLength 1 .
 n:Digest a sh:NodeShape ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" .

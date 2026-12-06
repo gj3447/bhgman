@@ -3,6 +3,15 @@
 @prefix dc: <http://purl.org/dc/terms/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix d: <bhgman:mos-development:> .
+
+n:profile d:development d:at-1818 .
+d:at-1818 d:observedAt "2026-12-06T18:18:00+09:00"^^xsd:dateTime ;
+    n:fieldAcceptance n:Unverified ;
+    dc:description "작업판의 계획과 모델 보류를 대조하고, 후보·질문, 추정 지식·설비 대조, 전달·효과의 개발 범위를 기록한 시점 관측" ;
+    prov:wasDerivedFrom <research:work:bhgman-mos-development-20261206:HOW_TO> ;
+    n:studyRevision "639de61992e32a282a9812c191371f7586516881" ;
+    n:studyDigest "1b1a27c0aacfec945e3e37a71572d0f57fa20f7ffe362f627139bfc25354a8a2" .
 
 n:profile a n:WorkProfile ; dc:title "BHG native" ; dc:date "2026-12-06"^^xsd:date ;
     n:authority "SECONDARY_AI_WORKING_DEFINITION" ;

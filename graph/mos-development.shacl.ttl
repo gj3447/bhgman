@@ -1,0 +1,94 @@
+@prefix d: <bhgman:mos-development:> .
+@prefix n: <bhgman:native:> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix dc: <http://purl.org/dc/terms/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+d:Text a sh:NodeShape ; sh:datatype xsd:string ; sh:minLength 1 .
+d:Digest a sh:NodeShape ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" .
+d:Source a sh:PropertyShape ; sh:path d:source ; sh:class d:GitArtifact ; sh:minCount 1 ; sh:maxCount 1 .
+
+d:SnapshotShape a sh:NodeShape ; sh:targetNode d:at-1818 ;
+    sh:property [ sh:path d:board ; sh:class d:Board ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:record ; sh:qualifiedValueShape [ sh:class d:CaseReview ] ; sh:qualifiedMinCount 2 ] ;
+    sh:property [ sh:path d:record ; sh:qualifiedValueShape [ sh:class d:CandidateTrial ] ; sh:qualifiedMinCount 1 ] ;
+    sh:property [ sh:path d:record ; sh:qualifiedValueShape [ sh:class d:LoadKnowledge ] ; sh:qualifiedMinCount 1 ] ;
+    sh:property [ sh:path d:record ; sh:qualifiedValueShape [ sh:class d:ResumeTrial ] ; sh:qualifiedMinCount 1 ] ;
+    sh:sparql [ sh:message "Every case on the selected board needs a follow-up." ;
+      sh:select """PREFIX d: <bhgman:mos-development:> PREFIX n: <bhgman:native:>
+        SELECT $this WHERE { $this d:board/d:previousDivision/n:plannedJob/n:case ?case .
+        FILTER NOT EXISTS { $this d:record ?r . ?r a d:CaseReview ; d:case ?case } }""" ] .
+
+d:BoardShape a sh:NodeShape ; sh:targetObjectsOf d:board ; sh:class d:Board ; sh:property d:Source ;
+    sh:property [ sh:path d:previousDivision ; sh:hasValue n:plan-read ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:basis ; sh:hasValue n:QueryReplay ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:divisionState ; sh:hasValue n:Planned ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:cardStatus ; sh:hasValue "ready" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:proposedAction ; sh:hasValue "RUN" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:workKey ; sh:node d:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:lastDecision ; sh:node d:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:parentDigest ; sh:node d:Digest ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:programDigest ; sh:node d:Digest ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:divisionDigest ; sh:node d:Digest ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:sparql [ sh:message "Reuse only jobs from the same work key and division digest." ;
+      sh:select """PREFIX d: <bhgman:mos-development:> PREFIX n: <bhgman:native:>
+        SELECT $this WHERE { $this d:previousDivision ?prev ; d:workKey ?w ; d:divisionDigest ?h .
+        FILTER NOT EXISTS { ?prev n:selectedWork ?w ; n:divisionDigest ?h ; n:plannedJob ?j } }""" ] .
+
+d:RecordShape a sh:NodeShape ; sh:targetObjectsOf d:record ; sh:property d:Source ;
+    sh:property [ sh:path dc:title ; sh:node d:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:finding ; sh:node d:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:scope ; sh:node d:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:next ; sh:node d:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:basis ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:state ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:xone ( [ sh:class d:CaseReview ] [ sh:class d:CandidateTrial ] [ sh:class d:LoadKnowledge ] [ sh:class d:ResumeTrial ] ) .
+
+d:CaseShape a sh:NodeShape ; sh:targetClass d:CaseReview ;
+    sh:property [ sh:path d:state ; sh:hasValue n:ModelHeld ] ;
+    sh:property [ sh:path d:basis ; sh:hasValue n:OwnerRunRecord ] ;
+    sh:property [ sh:path d:case ; sh:node d:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:job ; sh:class n:PlannedJob ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:nextSource ; sh:class d:GitArtifact ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:sparql [ sh:message "The next check must reference a dependent job in this case and the observed board source." ;
+      sh:select """PREFIX d: <bhgman:mos-development:> PREFIX n: <bhgman:native:>
+        SELECT $this WHERE { $this d:case ?case ; d:job ?job ; d:nextSource ?source .
+        FILTER NOT EXISTS { ?s d:record $this ; d:board ?board .
+        ?board d:source ?source ; d:previousDivision/n:plannedJob ?job . ?job n:case ?case ; n:requiresJob ?prior } }""" ] .
+
+d:ComparisonShape a sh:NodeShape ; sh:targetClass d:CandidateTrial, d:ResumeTrial ;
+    sh:property [ sh:path d:basis ; sh:hasValue n:OwnerRunRecord ] ;
+    sh:property [ sh:path d:baseline ; sh:node d:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:variant ; sh:node d:Text ; sh:minCount 1 ; sh:maxCount 1 ; sh:disjoint d:baseline ] ;
+    sh:sparql [ sh:message "Each metric key identifies one comparison per record." ;
+      sh:select """PREFIX d: <bhgman:mos-development:> SELECT $this WHERE {
+        $this d:measure ?a, ?b . ?a d:key ?k . ?b d:key ?k . FILTER (?a != ?b) }""" ] .
+d:CandidateShape a sh:NodeShape ; sh:targetClass d:CandidateTrial ;
+    sh:property [ sh:path d:state ; sh:hasValue d:CandidateCoverageOnly ] ;
+    sh:property [ sh:path (d:measure d:key) ; sh:hasValue "missing_candidates" ] ;
+    sh:property [ sh:path (d:measure d:key) ; sh:hasValue "attempts" ] ;
+    sh:property [ sh:path (d:measure d:key) ; sh:hasValue "human_questions" ] .
+d:ResumeShape a sh:NodeShape ; sh:targetClass d:ResumeTrial ;
+    sh:property [ sh:path d:state ; sh:hasValue d:ReceiverScoped ] ;
+    sh:property [ sh:path (d:measure d:key) ; sh:hasValue "deliveries" ] ;
+    sh:property [ sh:path (d:measure d:key) ; sh:hasValue "effects" ] .
+d:LoadShape a sh:NodeShape ; sh:targetClass d:LoadKnowledge ;
+    sh:property [ sh:path d:basis ; sh:hasValue d:OwnerKnowledge ] ;
+    sh:property [ sh:path d:state ; sh:hasValue d:IntegrationOpen ] ;
+    sh:property [ sh:path d:documented ; sh:node d:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:estimated ; sh:node d:Text ; sh:minCount 1 ; sh:maxCount 1 ; sh:disjoint d:documented ] .
+
+d:MetricShape a sh:NodeShape ; sh:targetObjectsOf d:measure ;
+    sh:property [ sh:path d:key ; sh:node d:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:unit ; sh:node d:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:before ; sh:datatype xsd:integer ; sh:minInclusive 0 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:after ; sh:datatype xsd:integer ; sh:minInclusive 0 ; sh:minCount 1 ; sh:maxCount 1 ] .
+d:GitShape a sh:NodeShape ; sh:targetObjectsOf d:source, d:nextSource ; sh:class d:GitArtifact ;
+    sh:property [ sh:path d:revision ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{40}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path d:sha256 ; sh:node d:Digest ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:atLocation ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:sparql [ sh:message "The source URL must cite the declared commit." ;
+      sh:select """PREFIX d: <bhgman:mos-development:> PREFIX prov: <http://www.w3.org/ns/prov#>
+        SELECT $this WHERE { $this d:revision ?r ; prov:atLocation ?url .
+        FILTER (!STRSTARTS(STR(?url),"https://") || !CONTAINS(STR(?url), CONCAT("/blob/", ?r, "/"))) }""" ] .

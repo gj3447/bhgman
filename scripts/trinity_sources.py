@@ -172,6 +172,7 @@ def main(argv):
     actions = parser.add_subparsers(dest="action", required=True)
     native_parser = actions.add_parser("native", help="BHG native의 기술·작업 흐름·MOS 적용 근거를 조회한다")
     native_parser.add_argument("--owner", action="store_true", help="접근 가능한 인역강 연구 원본에서 사례별 계획과 근거 위치를 읽는다")
+    native_parser.add_argument("--development", action="store_true", help="고정 시각의 MOS 개발 현황을 조회한다. --owner와 함께 쓰면 보류·비교 관측과 후속 검사를 포함한다")
     research = actions.add_parser("readiness", help="운영 인수 조건과 선행 연구를 조회한다")
     view = research.add_mutually_exclusive_group()
     view.add_argument("--next", action="store_true", help="선행 조건이 충족된 미완료 시험")
@@ -191,7 +192,7 @@ def main(argv):
     args = parser.parse_args(argv)
     if args.action == "native":
         from .bhg_native import native
-        return native(nodes, owner=args.owner)
+        return native(nodes, owner=args.owner, development=args.development)
     if args.action == "readiness":
         from .agent_os_research import readiness
         return readiness(next_only=args.next, sources_only=args.sources)

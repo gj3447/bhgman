@@ -35,6 +35,7 @@ class NativeGraph(unittest.TestCase):
     def test_public_cli_separates_proposed_definition_plan_trial_and_field_acceptance(self):
         raw = subprocess.check_output([sys.executable, self.root / "cli.py", "trinity", "native"])
         result = json.loads(raw)
+        self.assertNotIn("development", result)
         self.assertEqual(result["authority"], "SECONDARY_AI_WORKING_DEFINITION")
         self.assertEqual(result["application"], "bhgman:program:mos")
         self.assertEqual(result["field_acceptance"], "bhgman:native:Unverified")
@@ -84,3 +85,62 @@ class NativeGraph(unittest.TestCase):
             path.write_text(public + fixture.replace('n:case "A"', 'n:case "B"', 1))
             with self.assertRaisesRegex(ValueError, "Conforms: False"):
                 native.rows(self.graph, path)
+
+    def test_public_development_returns_only_the_followup_reference(self):
+        atlas = json.loads((self.graph / "research-atlas.json").read_bytes())
+        nodes = {node["uid"]: node for node in atlas["nodes"]}
+        with patch.object(native, "owner_graph", side_effect=AssertionError("unexpected private read")):
+            result = native.native(nodes, development=True)
+        dev = result["development"]
+        self.assertEqual(set(dev), {"uid", "observed_at", "scope", "study", "field_acceptance"})
+        self.assertEqual(dev["study"]["uid"], "research:work:bhgman-mos-development-20261206:HOW_TO")
+        self.assertNotEqual(dev["study"]["revision"], result["study"]["revision"])
+
+    def test_development_preserves_conditions_and_rejects_evidence_promotion(self):
+        # Anonymous two-case board and independent facts; no private data or checkouts needed.
+        digest, rev = "0" * 64, "1" * 40
+        public = (self.graph / "bhg-native.ttl").read_text()
+        original = f'n:plan-read n:selectedWork "demo" ; n:divisionDigest "{digest}" ; n:plannedJob d:a, d:b .\n'
+        records = f'''
+          d:at-1818 d:board d:board1 ; d:record d:left, d:right, d:trial, d:load, d:restart .
+          d:board1 a d:Board ; d:workKey "demo" ; d:previousDivision n:plan-read ; d:basis n:QueryReplay ;
+            d:cardStatus "ready" ; d:proposedAction "RUN" ; d:divisionState n:Planned ; d:lastDecision "held" ;
+            d:parentDigest "{digest}" ; d:programDigest "{digest}" ; d:divisionDigest "{digest}" ; d:source d:origin .
+          d:origin a d:GitArtifact ; d:revision "{rev}" ; d:sha256 "{digest}" ;
+            prov:atLocation <https://example.invalid/repo/blob/{rev}/file> .
+          d:trial a d:CandidateTrial ; d:basis n:OwnerRunRecord ; d:state d:CandidateCoverageOnly .
+          d:load a d:LoadKnowledge ; d:basis d:OwnerKnowledge ; d:state d:IntegrationOpen ;
+            d:documented "reference" ; d:estimated "model" .
+          d:restart a d:ResumeTrial ; d:basis n:OwnerRunRecord ; d:state d:ReceiverScoped .
+        '''
+        for node in ("left", "right", "trial", "load", "restart"):
+            records += f'd:{node} dc:title "{node}" ; d:finding "seen" ; d:scope "fixture" ; d:next "recheck" ; d:source d:origin .\n'
+        for case, job, node in (("A", "a", "left"), ("B", "b", "right")):
+            original += f'd:{job} a n:PlannedJob ; n:case "{case}" ; n:jobKey "{job}" ; n:method "inspect" ; n:requiresJob d:{job}0 .\n'
+            original += f'n:plan-read n:plannedJob d:{job}0 . d:{job}0 a n:PlannedJob ; n:case "{case}" ; n:jobKey "{job}0" ; n:method "prepare" .\n'
+            records += f'd:{node} a d:CaseReview ; d:case "{case}" ; d:job d:{job} ; d:basis n:OwnerRunRecord ; d:state n:ModelHeld ; d:nextSource d:origin .\n'
+        for node, keys in (("trial", ["missing_candidates", "attempts", "human_questions"]),
+                           ("restart", ["deliveries", "effects"])):
+            records += f'd:{node} d:baseline "first" ; d:variant "second" .\n'
+            for key in keys:
+                records += f'd:{node} d:measure [ d:key "{key}" ; d:unit "count" ; d:before 3 ; d:after 2 ] .\n'
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "snapshot.ttl"
+            path.write_text(public + original)
+            with patch.object(native, "owner_graph", return_value=records.encode()):
+                result = native.development_snapshot(self.graph, path, {}, True)
+            findings = {row["title"]: row for row in result["findings"]}
+            self.assertEqual(findings["restart"]["measures"]["effects"], {"before": 3, "after": 2, "unit": "count"})
+            self.assertEqual(findings["left"]["jobKey"], "a")
+            self.assertEqual(findings["left"]["next_basis"], "board_record")
+            self.assertEqual(findings["restart"]["next_basis"], "study_followup")
+            self.assertEqual(result["board"]["divisionState"], "bhgman:native:Planned")
+            for old, new in [('d:workKey "demo"', 'd:workKey "foreign"'), ("d:job d:a ;", "d:job d:b ;"),
+                             ("d:state d:CandidateCoverageOnly", "d:state d:QuestionsResolved"),
+                             ("d:state d:IntegrationOpen", "d:state d:EquipmentAccepted"),
+                             ('d:key "effects"', 'd:key "deliveries"'), ('d:after 2', 'd:after -1')]:
+                with self.subTest(change=new):
+                    self.assertIn(old, records)
+                    path.write_text(public + original + records.replace(old, new, 1))
+                    with self.assertRaisesRegex(ValueError, "Conforms: False"):
+                        native.river("shacl", "--input", path, "--shapes", self.graph / "mos-development.shacl.ttl")
