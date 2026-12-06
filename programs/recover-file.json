@@ -1,6 +1,7 @@
 {
   "goal": "파일 생성 직후 중단된 작업을 같은 체크포인트에서 재개해, 한 번 기록된 기준 바이트를 보존한다.",
   "harness_task": "recover-file",
+  "scope_fields": ["case", "policy"],
   "role_articles": {
     "성부": "f-os-scope",
     "성자": "f-verdict-owner",

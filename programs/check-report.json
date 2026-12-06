@@ -1,0 +1,15 @@
+{
+  "goal": "이 사례에서 지정한 unit 시험 두 건을 모두 통과한 보고서를 인수한다.",
+  "harness_task": "check-report",
+  "scope_fields": ["name"],
+  "role_articles": {
+    "성부": "f-os-scope",
+    "성자": "f-knowledge-here",
+    "성령": "f-no-verdict"
+  },
+  "accept_if": {
+    "name": "unit",
+    "passed": 2,
+    "failed": 0
+  }
+}

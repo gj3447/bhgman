@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -9,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from scripts import trinity_sources as sources
+from scripts import trinity_domain as domain
 
 
 class TrinityQueryTests(unittest.TestCase):
@@ -18,6 +20,7 @@ class TrinityQueryTests(unittest.TestCase):
         result = json.loads(output)
         self.assertEqual(result["persona"], "sym:Character:비행기맨")
         self.assertEqual(result["summary_authority"], "SECONDARY_AI")
+        self.assertEqual(result["domain_knowledge_owner"], "bhgman:trinity:son")
         expected = {
             "성부": ("agent 아키텍쳐", "에이전트 OS", "bhgman-agent-architecture"),
             "성자": ("hswm 프로그래밍", "판정 기준", "bhgman-hswm-programming"),
@@ -106,8 +109,106 @@ class TrinitySourceTests(unittest.TestCase):
 class RecoveryVerdictTests(unittest.TestCase):
     def test_missing_wrong_or_unmeasured_effect_holds_even_after_recovery(self):
         criteria = {"resumed": 0, "outcome": "recovered", "content": "expected"}
-        self.assertEqual(sources.recovery_verdict(criteria, dict(criteria)), [])
+        self.assertEqual(sources.unmet_conditions(criteria, dict(criteria)), [])
         for result in [{**criteria, "resumed": 1}, {**criteria, "resumed": False},
                        {"outcome": "recovered", "content": "expected"}]:
-            self.assertEqual(sources.recovery_verdict(criteria, result), ["resumed"])
-        self.assertEqual(sources.recovery_verdict(criteria, {**criteria, "content": "foreign"}), ["content"])
+            self.assertEqual(sources.unmet_conditions(criteria, result), ["resumed"])
+        self.assertEqual(sources.unmet_conditions(criteria, {**criteria, "content": "foreign"}), ["content"])
+
+
+@unittest.skipUnless(shutil.which("river-graph"), "the standard graph tests require river-graph")
+class DomainKnowledgeTests(unittest.TestCase):
+    root = Path(__file__).resolve().parents[1]
+    graph = root / "graph/trinity-domain.ttl"
+    shapes = root / "graph/trinity-domain.shacl.ttl"
+
+    def test_query_resolves_role_scope_and_typed_case_criteria(self):
+        result, case = domain.domain_program(sources.PROGRAMS['recover-file'])
+        knowledge = result["knowledge"]
+        self.assertEqual(knowledge["owner"], result["roles"]["judge"])
+        self.assertEqual(knowledge["owner"], "bhgman:trinity:son")
+        self.assertEqual(result["roles"]["observer"], "bhgman:trinity:spirit")
+        self.assertEqual(result["roles"]["executor"], "bhgman:trinity:father")
+        self.assertEqual(knowledge["domain"], "bhgman:domain:document-recovery")
+        self.assertEqual(knowledge["applies_when"], {"case": "after-create", "policy": "inspect-file"})
+        self.assertEqual(knowledge["required"]["resumed"], 0)
+        self.assertEqual(case["accept_if"], knowledge["applies_when"] | knowledge["required"])
+        self.assertEqual(result["constitution"]["user_source"]["authority"], "USER_PRIMARY")
+        self.assertEqual(result["tool"], "urn:harness-engineering:op-recover-file")
+
+    def test_shapes_reject_wrong_ownership_missing_scope_and_misplaced_judgment(self):
+        original = self.graph.read_text()
+        changes = [
+            ("t:ownedBy person:son", "t:ownedBy person:father"),
+            ("t:ownedBy person:son", "t:ownedBy person:son, person:spirit"),
+            ("t:judgedBy person:son", "t:judgedBy person:spirit"),
+            ("t:usesKnowledge <bhgman:knowledge:file-recovery>", "t:missing <bhgman:knowledge:file-recovery>"),
+            ("person:father a t:Person .", 'person:father a t:Person ; t:statement "현장 기준" .'),
+            ("a t:Tool ;", 'a t:Tool ; t:criteriaDocument "몰래 둔 기준" ;'),
+            ("t:scope ", "t:unregisteredScope "),
+            ("prov:wasDerivedFrom <bhgman:evidence:file-recovery-observer>", "t:missing <bhgman:evidence:file-recovery-observer>"),
+            ("t:observesDomain <bhgman:domain:document-recovery>", "t:observesDomain <bhgman:domain:test-report>"),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            trial = Path(tmp) / "trial.ttl"
+            for old, new in changes:
+                with self.subTest(change=new):
+                    self.assertIn(old, original)
+                    trial.write_text(original.replace(old, new, 1))
+                    with self.assertRaisesRegex(ValueError, "Conforms: False"):
+                        domain.river("shacl", "--input", trial, "--shapes", self.shapes)
+
+    def test_missing_program_cannot_pass_vacuously_and_changed_criteria_fail(self):
+        with self.assertRaisesRegex(ValueError, "한 건"):
+            domain.domain_program("bhgman:program:missing")
+        original_file = domain.local_file
+        with tempfile.TemporaryDirectory() as tmp:
+            different = Path(tmp) / "program.json"
+            different.write_text("{}")
+            def wrong_record(root, value):
+                return different if value == "programs/recover-file.json" else original_file(root, value)
+            with patch.object(domain, "local_file", side_effect=wrong_record):
+                with self.assertRaisesRegex(ValueError, "SHA-256"):
+                    domain.domain_program(sources.PROGRAMS['recover-file'])
+
+    def test_other_domain_can_keep_same_execution_and_observation_roles(self):
+        recovery, _ = domain.domain_program(sources.PROGRAMS["recover-file"])
+        report, _ = domain.domain_program(sources.PROGRAMS["check-report"])
+        self.assertEqual(report["roles"], recovery["roles"])
+        self.assertEqual(report["graph_sha256"], recovery["graph_sha256"])
+        self.assertEqual(report["knowledge"]["owner"], recovery["knowledge"]["owner"])
+        self.assertNotEqual(report["tool"], recovery["tool"])
+        self.assertNotEqual(report["knowledge"]["domain"], recovery["knowledge"]["domain"])
+        self.assertEqual(report["knowledge"]["applies_when"], {"name": "unit"})
+        self.assertEqual(report["knowledge"]["required"], {"passed": 2, "failed": 0})
+
+    def test_run_holds_on_foreign_scope_and_rejects_stale_tool_before_effect(self):
+        from scripts import harness_catalog as harness
+        contract, case = domain.domain_program(sources.PROGRAMS['recover-file'])
+        evidence = contract["evidence"]
+        module = {"module_uid": evidence["module"], "development_revision": evidence["revision"]}
+        pins = {person: {} for person in case["role_articles"]}
+        def docs(directory, person, pin):
+            return {"articles": [{"id": case["role_articles"][person], "title": person}]}
+        route = {"kind": "none", "operation": contract["tool"]}
+        observed = {**case["accept_if"], "case": "another-run", "resumed": 3}
+        with (patch.object(sources, "domain_program", return_value=(contract, case)),
+              patch.object(sources, "read_source", side_effect=docs),
+              patch.object(harness, "resolve_home", return_value=(module, self.root, None)),
+              patch.object(harness, "development_tasks", return_value=({case["harness_task"]: route}, {})),
+              patch.object(harness, "execute", return_value=observed) as execute):
+            with patch.object(sources, "verify_tool_source"):
+                result = sources.run_program(sources.PROGRAMS['recover-file'], pins, self.root)
+            self.assertEqual(result["state"], "HOLD")
+            self.assertEqual(result["scope_mismatches"], ["case"])
+            self.assertEqual(result["unmet"], ["case"])
+            self.assertFalse(result["criteria_evaluated"])
+            execute.reset_mock()
+            with patch.object(domain, "git_blob", return_value=b"another tool source"):
+                with self.assertRaisesRegex(ValueError, "해시"):
+                    sources.run_program(sources.PROGRAMS['recover-file'], pins, self.root)
+            execute.assert_not_called()
+            module["development_revision"] = "0" * 40
+            with self.assertRaisesRegex(ValueError, "판본"):
+                sources.run_program(sources.PROGRAMS['recover-file'], pins, self.root)
+            execute.assert_not_called()

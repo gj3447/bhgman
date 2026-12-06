@@ -14,7 +14,9 @@
 
 **비행기맨은 성부·성자·성령의 삼위일체다.** 사용자는 성부를 ‘agent 아키텍쳐’, 성자를 ‘hswm 프로그래밍’, 성령을 ‘mcp cli 도구들’이라고 불렀다. [위격을 명명한 원문](provenance/20261203-trinity-user.txt) · [삼위일체를 명시한 원문](provenance/20261206-trinity-user.txt)
 
-한 작업에서 **성자**는 무엇을 근거로 진행하거나 보류할지 정한다. **성부**는 그 요구를 읽어 일을 나누고, 누가 실행할 수 있는지 확인하며, 중단된 일을 같은 상태에서 이어간다. **성령**의 도구가 실행하고 관측값을 돌려주면, 성자는 그 결과를 기준에 대조하고 성부는 다음 단계를 연다. 제조에서 이 관계가 적용되는 곳이 **MOS(Manufacturing OS)**다. [역할별 연구 근거와 작업 예시](docs/RESEARCH_ATLAS.md#trinity)
+**도메인 지식은 성자부터 정의한다.** 성부는 도메인과 독립적으로 권한·작업 상태·재개를 관리한다. 성자는 분야별 사실과 그 근거·적용 범위·합격 기준을 소유한다. 성령은 그 분야에 맞는 도구로 계산하거나 측정하고, 성자는 그 관측을 해석한다. 제조에서 이 관계가 적용되는 곳이 **MOS(Manufacturing OS)**다. [기술 헌법 제1조](CONSTITUTION.md#article-1) · [역할별 연구 근거](docs/RESEARCH_ATLAS.md#trinity)
+
+`python3 cli.py trinity domain recover-file`과 `python3 cli.py trinity domain check-report`로 파일 복구와 시험 보고서 인수의 적용 조건·판정 기준·근거 판본을 비교할 수 있다. 두 사례가 같은 실행 구조를 쓰고, 각 성자 프로그램이 자기 도메인의 관측을 판정한다. [그래프 계약과 실행 예시](docs/RESEARCH_ATLAS.md#trinity-domain)
 
 `python3 cli.py trinity`로 역할과 연구 판본을 조회한다. 원본에 접근할 수 있는 환경에서는 `python3 cli.py trinity build`로 성부 10개·성자 10개·성령 9개 조항과 근거 발화를 담은 로컬 자료집을 만든다. `python3 cli.py trinity run recover-file`은 파일 생성 직후 중단을 재현하고, 재개 시 쓰기 횟수와 마지막 파일 내용을 판정한다. [원문 구축·조회와 실행 방법](docs/RESEARCH_ATLAS.md#trinity-sources)
 

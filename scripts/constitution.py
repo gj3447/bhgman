@@ -86,6 +86,15 @@ def validate(root, data):
             module = evidence[:-3].replace("/", ".")
             if not any(arg == evidence or arg == module or arg.startswith(module + ".") for arg in command[1:] if isinstance(arg, str)):
                 fail(f"article {number} check does not run its evidence")
+    domain_source = "bhgman:constitution:source:trinity-domain"
+    if domain_source in sources or "domain_contract" in articles[0] or pin["version"] == "1.7":
+        if domain_source not in articles[0]["sources"] or sources[domain_source]["authority"] != "USER_PRIMARY":
+            fail("article 1 lacks the user's domain-knowledge boundary")
+        contract = articles[0].get("domain_contract", {})
+        if set(contract) != {"data", "shapes", "query"}:
+            fail("article 1 must identify the domain graph, shapes and query")
+        for path in contract.values():
+            local_file(root, path)
     return articles, sources
 
 

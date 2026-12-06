@@ -86,11 +86,14 @@ def trinity(atlas):
             "owner_declaration": pins.get(uid),
         })
     source_paths = {s["uid"]: s["local_path"] for s in atlas["source_artifacts"]}
-    return {
+    result = {
         "persona": nodes[topic["subject_uid"]]["stable_entity_uid"], "definition": topic["text"],
         "persons": persons, "summary_authority": topic["authority"],
         "user_sources": [source_paths[uid] for uid in topic["sources"]], "research": topic["research"],
     }
+    if "bhgman:cq:domain-knowledge-owner" in answers:
+        result["domain_knowledge_owner"] = answers["bhgman:cq:domain-knowledge-owner"]
+    return result
 
 
 def main():

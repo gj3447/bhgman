@@ -1,0 +1,67 @@
+@prefix t: <urn:bhgman:trinity-contract:> .
+@prefix person: <bhgman:trinity:> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Roles carry identity. Scoped facts and thresholds belong on the Son's knowledge record.
+t:PersonShape a sh:NodeShape ;
+    sh:targetNode person:father, person:son, person:spirit ;
+    sh:targetClass t:Person ; sh:in (person:father person:son person:spirit) ;
+    sh:closed true ;
+    sh:property [ sh:path rdf:type ; sh:hasValue t:Person ; sh:maxCount 1 ] .
+
+t:ArticleShape a sh:NodeShape ;
+    sh:targetNode <bhgman:constitution:article:1> ; sh:class t:Article ;
+    sh:property [ sh:path t:authority ; sh:hasValue "SECONDARY_AI" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:hasValue <bhgman:constitution:source:trinity-domain> ] .
+
+t:ProgramShape a sh:NodeShape ;
+    sh:targetClass t:Program ; sh:targetSubjectsOf t:usesKnowledge, t:usesTool, t:judgedBy, t:executedBy, t:observedBy ;
+    sh:class t:Program ; sh:nodeKind sh:IRI ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path t:governedBy ; sh:hasValue <bhgman:constitution:article:1> ; sh:maxCount 1 ] ;
+    sh:property [ sh:path t:executedBy ; sh:hasValue person:father ; sh:maxCount 1 ] ;
+    sh:property [ sh:path t:judgedBy ; sh:hasValue person:son ; sh:maxCount 1 ] ;
+    sh:property [ sh:path t:observedBy ; sh:hasValue person:spirit ; sh:maxCount 1 ] ;
+    sh:property [ sh:path t:usesTool ; sh:class t:Tool ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path t:usesKnowledge ; sh:class t:DomainKnowledge ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:sparql [
+        sh:message "The tool must observe the domain to which the knowledge applies." ;
+        sh:select """PREFIX t: <urn:bhgman:trinity-contract:>
+            SELECT $this WHERE {
+                $this t:usesKnowledge/t:appliesTo ?domain ; t:usesTool ?tool .
+                FILTER NOT EXISTS { ?tool t:observesDomain ?domain }
+            }"""
+    ] .
+
+t:ToolShape a sh:NodeShape ; sh:targetClass t:Tool ; sh:targetObjectsOf t:usesTool ;
+    sh:targetSubjectsOf t:operatedBy, t:observesDomain ; sh:class t:Tool ; sh:nodeKind sh:IRI ;
+    sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path t:operatedBy ; sh:hasValue person:spirit ; sh:maxCount 1 ] ;
+    sh:property [ sh:path t:observesDomain ; sh:class t:Domain ; sh:minCount 1 ] .
+
+t:KnowledgeShape a sh:NodeShape ;
+    sh:targetClass t:DomainKnowledge ; sh:targetObjectsOf t:usesKnowledge ;
+    sh:targetSubjectsOf t:ownedBy, t:criteriaDocument, t:statement, t:appliesTo, t:scope ;
+    sh:class t:DomainKnowledge ; sh:nodeKind sh:IRI ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path t:ownedBy ; sh:hasValue person:son ; sh:maxCount 1 ] ;
+    sh:property [ sh:path t:appliesTo ; sh:class t:Domain ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path t:scope ; sh:datatype xsd:string ; sh:minLength 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path t:statement ; sh:datatype xsd:string ; sh:minLength 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path t:criteriaDocument ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property t:Digest ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:class t:GitSource ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+t:DomainShape a sh:NodeShape ; sh:targetObjectsOf t:appliesTo ; sh:nodeKind sh:IRI ;
+    sh:property [ sh:path rdfs:label ; sh:datatype xsd:string ; sh:minLength 1 ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+t:SourceShape a sh:NodeShape ; sh:targetClass t:GitSource ; sh:nodeKind sh:IRI ;
+    sh:property [ sh:path t:module ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path t:revision ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{40}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path t:path ; sh:datatype xsd:string ; sh:minLength 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property t:Digest .
+
+t:Digest a sh:PropertyShape ; sh:path t:sha256 ; sh:datatype xsd:string ;
+    sh:pattern "^[0-9a-f]{64}$" ; sh:minCount 1 ; sh:maxCount 1 .

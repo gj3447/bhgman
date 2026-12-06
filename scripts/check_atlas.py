@@ -375,6 +375,7 @@ def check_trinity(atlas, nodes, cqs, paths):
 HOMES_PIN = "source:user:trinity-research-homes"
 TRINITY_IDENTITY_PIN = "source:user:trinity-identity"
 TRINITY_TOPIC = "bhgman:topic:trinity-at-work"
+DOMAIN_PIN = "source:user:trinity-domain"
 
 
 def declaration_pins(topic, nodes):
@@ -642,6 +643,11 @@ def validate(root, atlas, *, flow_repo=None, module_repo=None, harness_repo=None
         check_trinity_at_work(atlas, nodes, cqs, paths, research_repo)
     elif TRINITY_TOPIC in nodes:
         fail("the common trinity task requires atlas schema 13")
+    question = cqs.get("bhgman:cq:domain-knowledge-owner")
+    if DOMAIN_PIN in paths or question is not None:
+        if (not question or question["answer_uid"] != "bhgman:trinity:son"
+                or question["source_pins"] != [DOMAIN_PIN, TRINITY_PIN]):
+            fail("domain knowledge must resolve to the Son with the user's evidence")
     for node in nodes.values():
         if node["type"] != "Constitution": continue
         declared = json.loads(local_file(root, node.get("declaration_path")).read_text(encoding="utf-8")).get("constitution") or {}
@@ -694,7 +700,7 @@ def self_test(**options):
     def before(schema, *pins):
         """The atlas as it stood earlier: every record that cites one of the later messages is absent."""
         old = copy.deepcopy(good); old["schema"] = f"bhgman-research-atlas/{schema}"
-        if schema < 13: pins = (*pins, TRINITY_IDENTITY_PIN)
+        if schema < 13: pins = (*pins, TRINITY_IDENTITY_PIN, DOMAIN_PIN)
         if schema < 10: pins = (*pins, APPLY_PIN)
         if schema < 12:
             pins = (*pins, DECIDE_PIN); old["retired"] = [r for r in old["retired"] if r["uid"] == MOS_QUESTION]

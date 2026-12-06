@@ -1,0 +1,64 @@
+@prefix t: <urn:bhgman:trinity-contract:> .
+@prefix person: <bhgman:trinity:> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+person:father a t:Person .
+person:son a t:Person .
+person:spirit a t:Person .
+
+<bhgman:constitution:article:1> a t:Article ;
+    t:authority "SECONDARY_AI" ;
+    prov:wasDerivedFrom <bhgman:constitution:source:trinity-domain> .
+
+<bhgman:program:recover-file> a t:Program ;
+    t:governedBy <bhgman:constitution:article:1> ;
+    t:executedBy person:father ;
+    t:judgedBy person:son ;
+    t:observedBy person:spirit ;
+    t:usesTool <urn:harness-engineering:op-recover-file> ;
+    t:usesKnowledge <bhgman:knowledge:file-recovery> .
+
+<bhgman:domain:document-recovery> a t:Domain ; rdfs:label "문서 복구" .
+
+<urn:harness-engineering:op-recover-file> a t:Tool ;
+    t:operatedBy person:spirit ; t:observesDomain <bhgman:domain:document-recovery> .
+
+<bhgman:knowledge:file-recovery> a t:DomainKnowledge ;
+    t:ownedBy person:son ;
+    t:appliesTo <bhgman:domain:document-recovery> ;
+    t:scope "전용 작업 공간에서 파일을 생성한 직후 중단되고, 같은 체크포인트에서 그 파일을 검사하여 재개하는 사례" ;
+    t:statement "최종 바이트가 같아도 복구 과정에서 파일을 다시 썼다면 한 번만 기록하라는 요구를 위반한다." ;
+    t:criteriaDocument "programs/recover-file.json" ;
+    t:sha256 "929265b43999097b502181dc055d75eddef9cac1af33327634b2d1d83848bd70" ;
+    prov:wasDerivedFrom <bhgman:evidence:file-recovery-observer> .
+
+<bhgman:evidence:file-recovery-observer> a t:GitSource ;
+    t:module <research:module:56fee77d-e079-445a-806b-63cedc62c701> ;
+    t:revision "2a535780434cb60a4c0af8f5f2c89063fdeed843" ;
+    t:path "recovery.py" ;
+    t:sha256 "805ac70dbed7a7a6fcf9dcb595d84d28aebd49a5df1fe68690f5d5a85db93511" .
+
+<bhgman:program:check-report> a t:Program ;
+    t:governedBy <bhgman:constitution:article:1> ;
+    t:executedBy person:father ; t:judgedBy person:son ; t:observedBy person:spirit ;
+    t:usesTool <urn:harness-engineering:op-check-report> ;
+    t:usesKnowledge <bhgman:knowledge:unit-test-report> .
+
+<bhgman:domain:test-report> a t:Domain ; rdfs:label "시험 보고서 인수" .
+<urn:harness-engineering:op-check-report> a t:Tool ;
+    t:operatedBy person:spirit ; t:observesDomain <bhgman:domain:test-report> .
+
+<bhgman:knowledge:unit-test-report> a t:DomainKnowledge ;
+    t:ownedBy person:son ; t:appliesTo <bhgman:domain:test-report> ;
+    t:scope "두 건으로 정한 unit 시험의 결과를 담은 보고서" ;
+    t:statement "보고서 형식이 유효해도 다른 시험의 결과이거나 두 건 모두 통과하지 않았다면 이 사례의 인수 요건을 충족하지 않는다." ;
+    t:criteriaDocument "programs/check-report.json" ;
+    t:sha256 "3aaca386516b81f8b7b0edcabc44fce03eab6d29584eab5b1d25ca5bbc4b09da" ;
+    prov:wasDerivedFrom <bhgman:evidence:test-report-tool> .
+
+<bhgman:evidence:test-report-tool> a t:GitSource ;
+    t:module <research:module:56fee77d-e079-445a-806b-63cedc62c701> ;
+    t:revision "2a535780434cb60a4c0af8f5f2c89063fdeed843" ;
+    t:path "dev_tasks.py" ;
+    t:sha256 "41b9cb848baa3f6359ebbf26fd09796c5eebe503cf221e607616a87eaa112dde" .

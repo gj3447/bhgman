@@ -261,6 +261,40 @@ python3 cli.py trinity run recover-file
 
 복구 사례의 목표와 판정 조건은 [프로그램 선언](../programs/recover-file.json)에 있다. `run`은 각 위격에서 사례에 쓰는 조항을 확인하고, 개발 환경에 등록된 `recover-file` 하네스를 호출한다. 하네스는 파일 생성 직후 첫 프로세스를 중단하고 새 프로세스에서 같은 체크포인트를 연다. 모니터는 파일 쓰기 종료 이벤트를 세고 최종 바이트를 읽는다. 최초 쓰기 1회, 재개 후 쓰기 0회, 기준 내용 일치를 포함한 조건이 모두 맞으면 `ACCEPT`, 하나라도 다르거나 관측이 없으면 `HOLD`와 해당 항목을 반환한다. 출력에는 도구와 프로그램의 판본도 있다. 조회한 항목의 누락과 도구 자체의 실행 오류는 각각 구분해서 보고한다. 원문 구축은 Linux의 Python·Git을 사용하고, 복구 실행에는 [인역강 하네스 개발 환경](#개발-목적으로-도구-실행하기)이 필요하다. 이 사례에서 판정 선언을 실행하는 것은 로컬 Python 코드다.
 
+<a id="trinity-domain"></a>
+
+### 도메인 지식은 누가 소유하고 어디에 적용하는가
+
+성부는 권한·작업 상태·재개를 관리한다. 분야별 사실에 의미를 부여하고 판단 기준을 선언하는 첫 위격은 성자다. 성령은 특정 분야의 도구를 구현하고 결과를 관측할 수 있다. 예를 들어 도구가 쓰기 1회를 셌을 때, 그 수 자체는 관측이고 그것이 중복 쓰기 위반인지는 성자의 요구와 작업 단계에 달려 있다. [사용자 발화](../provenance/20261206-trinity-domain-user.txt) · [헌법 제1조](../CONSTITUTION.md#article-1)
+
+```sh
+python3 cli.py trinity domain
+python3 cli.py trinity domain check-report
+river-graph shacl --input graph/trinity-domain.ttl --shapes graph/trinity-domain.shacl.ttl
+river-graph rdf-query --input graph/trinity-domain.ttl --query graph/trinity-domain.rq --engine oxigraph
+```
+
+[RDF 원본](../graph/trinity-domain.ttl)은 프로그램에서 실행자·판정자·관측자·도구·도메인 지식을 따라가게 한다. 지식 레코드에는 소유 위격, 적용 도메인, 지식이 성립하는 조건, 근거가 된 Git 판본과 판정 선언의 해시가 있다. 판정 선언의 `scope_fields`는 `accept_if` 중 적용 범위를 결정하는 필드를 가리킨다. `domain`은 공개 본체와 설치된 `river-graph`로 이 관계와 판정 선언의 해시를 검사한다. 실제 `run`에서는 위격별 비공개 원문과 등록 도구의 Git 바이트까지 대조한다. [SHACL 제약](../graph/trinity-domain.shacl.ttl) · [SPARQL 질의](../graph/trinity-domain.rq)
+
+| 입력 또는 관측 | 복구 사례에서 내리는 결정 |
+|---|---|
+| 성부가 분야별 지식을 소유하거나 성령이 판정자로 등록됨 | SHACL 위반으로 도구 호출 전에 거부 |
+| 선언 파일의 바이트, 등록 모듈·도구 판본 또는 관측 코드의 해시가 근거와 다름 | 어떤 선언·도구를 실행할지 확인할 수 없어 호출 전에 거부 |
+| 최초 쓰기 1회, 재개 쓰기 0회, 기준 바이트 일치 | 선언된 중단 지점·정책과 나머지 요구까지 일치하면 `ACCEPT` |
+| 바이트는 일치하지만 재개 때 한 번 더 기록함 | `HOLD`, `unmet`에 `resumed` |
+| 같은 수치가 다른 중단 지점에서 나왔거나 적용 조건을 관측하지 못함 | `HOLD`, `scope_mismatches`에 재확인할 필드 |
+
+이 프로필은 한 프로그램이 이번 실행에 쓸 지식 묶음과 도구를 하나씩 결속한다. 검사 대상은 선언된 관계·판본과 하네스가 돌려준 관측이다. 비공개 도구 내부에 다른 업무 판단이 숨어 있는지는 그 구현을 따로 검토해야 한다.
+
+**시험 보고서 인수**에는 같은 실행기에 다른 지식과 도구를 연결한다. 성령의 도구는 입력 보고서의 이름과 통과·실패 건수의 형식을 확인한다. 성자의 이 사례는 `unit` 시험 두 건을 모두 통과해야 인수한다. `integration` 두 건을 통과한 보고서는 유효한 보고서여도 적용 범위가 달라 `HOLD`다. 두 건은 이 사례에 정한 요구값이다. 시험 원본을 다시 실행하는 절차는 포함하지 않는다. [시험 보고서의 판정 선언](../programs/check-report.json)
+
+```sh
+printf '%s\n' '{"name":"unit","passed":2,"failed":0}' | python3 cli.py trinity run check-report
+printf '%s\n' '{"name":"integration","passed":2,"failed":0}' | python3 cli.py trinity run check-report
+```
+
+두 번째 명령은 영역 밖의 보고서이므로 건수 기준의 평가를 건너뛴다. 종료 코드 1과 함께 `scope_mismatches`에 `name`, `criteria_evaluated`에 `false`를 낸다. 파일 입력에는 `--input-file 경로`를 쓴다.
+
 ### 조문이 가리키는 실행 도구
 
 [기술 헌법](../CONSTITUTION.md)의 조문이 요구하는 동작 가운데 이 저장소가 직접 실행하는 것은 세 가지다.

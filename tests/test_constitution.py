@@ -45,6 +45,11 @@ class ConstitutionDeclaration(unittest.TestCase):
         self.rejected(lambda d: d["articles"][0]["sources"].append("bhgman:constitution:source:missing"))
         self.rejected(lambda d: d["constitution"].update(request_source="bhgman:constitution:source:poem"))
 
+    def test_knowledge_boundary_needs_the_user_source_and_executable_graph_contract(self):
+        self.rejected(lambda d: d["articles"][0]["sources"].remove("bhgman:constitution:source:trinity-domain"))
+        self.rejected(lambda d: d["articles"][0]["domain_contract"].pop("shapes"))
+        self.rejected(lambda d: d["articles"][0]["domain_contract"].update(query="graph/missing.rq"))
+
     def test_implementation_claim_needs_files_and_names_what_is_missing(self):
         self.rejected(lambda d: d["articles"][2]["implementation"].update(paths=["scripts/no_such_runner.py"]))
         self.rejected(lambda d: d["articles"][2]["implementation"].update(paths=[]))

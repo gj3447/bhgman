@@ -703,6 +703,16 @@
       "bytes": 134,
       "artifact_authority": "SOURCE_DOCUMENT",
       "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:user:trinity-domain",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-12-06",
+      "local_path": "provenance/20261206-trinity-domain-user.txt",
+      "sha256": "cc4c590546fe59d07f8fd51334a130dab21ea3f0c83a3b956531be4efddad5f8",
+      "bytes": 237,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
     }
   ],
   "nodes": [
@@ -1967,6 +1977,16 @@
         "source:user:cloud-native",
         "source:user:tributary-arrival"
       ]
+    },
+    {
+      "uid": "bhgman:claim:trinity-domain-starts-at-son",
+      "authority": "SECONDARY_AI",
+      "status": "USER_STATEMENT_SUMMARY",
+      "text": "사용자는 삼위일체의 도메인 지식이 성자부터 있어야 한다고 지정했다.",
+      "source_quote": "성자부터 도메인 지식이 있어야하는거",
+      "source_pins": [
+        "source:user:trinity-domain"
+      ]
     }
   ],
   "open_questions": [
@@ -2169,6 +2189,15 @@
       "answer_uid": "bhgman:topic:trinity-at-work",
       "source_pins": [
         "source:user:trinity-identity",
+        "source:user:trinity"
+      ]
+    },
+    {
+      "uid": "bhgman:cq:domain-knowledge-owner",
+      "question": "도메인 지식을 어느 위격에서 처음 정의하는가?",
+      "answer_uid": "bhgman:trinity:son",
+      "source_pins": [
+        "source:user:trinity-domain",
         "source:user:trinity"
       ]
     }

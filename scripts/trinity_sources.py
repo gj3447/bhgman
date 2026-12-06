@@ -11,9 +11,11 @@ import subprocess
 import tempfile
 
 from .check_atlas import ATLAS, ROOT, TRINITY_TOPIC, declaration_pins, git_blob
+from .trinity_domain import domain_program, verify_tool_source
 
 
 SOURCE_PATH = "graph/constitution.json"
+PROGRAMS = {"recover-file": "bhgman:program:recover-file", "check-report": "bhgman:program:check-report"}
 
 
 def collection_dir(pins):
@@ -126,36 +128,40 @@ def find_article(doc, article_id):
     raise ValueError(f"{doc['person']} 원문에서 조항을 찾을 수 없습니다: {article_id}")
 
 
-def recovery_verdict(criteria, observation):
+def unmet_conditions(criteria, observation):
     if not criteria:
-        raise ValueError("파일 복구 판정 기준이 비어 있습니다.")
+        raise ValueError("판정 기준이 비어 있습니다.")
     # A missing measurement, or false in place of an observed zero, cannot satisfy the program.
     return [key for key, expected in criteria.items()
             if key not in observation or type(observation[key]) is not type(expected) or observation[key] != expected]
 
 
-def run_recovery(pins, directory):
+def run_program(program_uid, pins, directory, input_file=None):
     from . import harness_catalog as harness
 
-    program = (ROOT / "programs/recover-file.json").read_bytes()
-    case = json.loads(program)
+    contract, case = domain_program(program_uid)
     sources = {}
     for person, pin in pins.items():
         doc = read_source(directory, person, pin)
         article = find_article(doc, case["role_articles"][person])
         sources[person] = {"article": article["id"], "title": article["title"], **pin}
     module, repo, _ = harness.resolve_home(harness.parser("harness-tools").parse_args([]))
+    verify_tool_source(contract["evidence"], module, repo)
     routes, _ = harness.development_tasks(module, repo)
     route = routes[case["harness_task"]]
-    if route["key"] != "recover-file" or route["kind"] != "none":
-        raise ValueError("파일 복구 사례는 등록된 무입력 복구 도구를 사용합니다.")
+    if route["operation"] != contract["tool"]:
+        raise ValueError("등록된 연산이 그래프에서 성령에 연결된 도구와 다릅니다.")
     revision = module["development_revision"]
-    observed = harness.execute(repo, revision, route, b"")
-    unmet = recovery_verdict(case["accept_if"], observed)
+    data = b"" if route["kind"] == "none" and input_file is None else harness.read_input(input_file, route["kind"])
+    observed = harness.execute(repo, revision, route, data)
+    knowledge = contract["knowledge"]
+    outside_scope = unmet_conditions(knowledge["applies_when"], observed)
+    unmet = outside_scope or unmet_conditions(knowledge["required"], observed)
     return {"state": "HOLD" if unmet else "ACCEPT", "goal": case["goal"],
-            "program_sha256": hashlib.sha256(program).hexdigest(), "declarations": sources,
+            "program_sha256": knowledge["sha256"], "declarations": sources,
             "tool": route["operation"], "tool_revision": revision, "criteria": case["accept_if"],
-            "observed": observed, "unmet": unmet}
+            "observed": observed, "unmet": unmet, "scope_mismatches": outside_scope,
+            "criteria_evaluated": not outside_scope, "domain_contract": contract}
 
 
 def main(argv):
@@ -164,6 +170,8 @@ def main(argv):
     pins = declaration_pins(nodes[TRINITY_TOPIC], nodes)
     parser = argparse.ArgumentParser(prog="cli.py trinity", description="삼위일체 원문 구축과 조회")
     actions = parser.add_subparsers(dest="action", required=True)
+    domain = actions.add_parser("domain", help="도메인 지식의 소유·적용 조건·판정 기준·근거 판본을 검증하고 조회한다")
+    domain.add_argument("case", choices=PROGRAMS, nargs="?", default="recover-file")
     build_parser = actions.add_parser("build", help="고정 원문 세 판을 가져와 비공개 로컬 자료집을 구축한다")
     config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
     build_parser.add_argument("--config", type=Path, default=config_home / "bhgman/trinity.json",
@@ -172,13 +180,17 @@ def main(argv):
     read.add_argument("person", choices=pins)
     read.add_argument("article", nargs="?", help="원문의 조항 ID")
     run = actions.add_parser("run", help="세 원문을 읽고 로컬 사례의 관측을 선언된 조건과 대조한다")
-    run.add_argument("case", choices=["recover-file"])
+    run.add_argument("case", choices=PROGRAMS)
+    run.add_argument("--input-file", type=Path, help="입력이 필요한 도구에 전달할 UTF-8 파일 (기본값은 표준 입력)")
     args = parser.parse_args(argv)
+    if args.action == "domain":
+        contract, _ = domain_program(PROGRAMS[args.case])
+        return contract
     directory = collection_dir(pins)
     if args.action == "build":
         return build(pins, args.config, directory)
     if args.action == "run":
-        return run_recovery(pins, directory)
+        return run_program(PROGRAMS[args.case], pins, directory, args.input_file)
     doc = read_source(directory, args.person, pins[args.person])
     if args.article is None:
         return doc
