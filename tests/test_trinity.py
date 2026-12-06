@@ -34,6 +34,13 @@ class TrinityQueryTests(unittest.TestCase):
                 self.assertIn(role, person["research_summary"])
                 self.assertEqual(person["research_topic"], "research:topic:" + home)
                 self.assertEqual(person["application_named_by_user"], "Manufacturing OS")
+                if person["label"] == "성령":
+                    surface, = person["tool_surfaces"]
+                    self.assertEqual(surface["external_uid"], "urn:hoh:gui:hoh-ui")
+                    self.assertEqual(set(surface["operations"]), {"controller", "monitor"})
+                    self.assertEqual(surface["implementation"]["read"], "mountHohInterface().monitor.read()")
+                else:
+                    self.assertNotIn("tool_surfaces", person)
 
 
 class TrinitySourceTests(unittest.TestCase):

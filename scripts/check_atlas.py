@@ -12,7 +12,7 @@ SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 REVISION = re.compile(r"[0-9a-f]{40}\Z")
 SCOPE = "Repository-local reading map; not a shared-KG write or runtime declaration."
 HARNESS_CQ = "bhgman:cq:harness-tools"
-SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 14)}
+SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 15)}
 READING_STATUS = {"SOURCE_DOCUMENT": {"SOURCE_OPEN_AXIS", "HISTORICAL_TRACE"},
                   "SECONDARY_AI": {"AI_READING_NOT_CANON", "AI_HYPOTHESIS_NOT_CANON"}}
 OXYGEN_READINGS = {"bhgman:reading:resource-independent-cover": "SOURCE_DOCUMENT",
@@ -643,6 +643,20 @@ def validate(root, atlas, *, flow_repo=None, module_repo=None, harness_repo=None
         check_trinity_at_work(atlas, nodes, cqs, paths, research_repo)
     elif TRINITY_TOPIC in nodes:
         fail("the common trinity task requires atlas schema 13")
+    surface_edges = [edge for edge in atlas["edges"] if edge["type"] == "HAS_TOOL_SURFACE" and edge["target"] == "bhgman:tool-surface:hoh-interface"]
+    if version >= 14:
+        surface = nodes.get("bhgman:tool-surface:hoh-interface", {})
+        pin = surface.get("implementation", {})
+        if ([e["source"] for e in surface_edges] != ["bhgman:trinity:spirit"]
+                or cqs.get("bhgman:cq:spirit-hoh-interface", {}).get("answer_uid") != surface.get("uid")
+                or surface.get("external_uid") != "urn:hoh:gui:hoh-ui"
+                or set(surface.get("operations", {})) != {"controller", "monitor"}
+                or pin.get("repository") != "https://github.com/gj3447/HOH-Interface"
+                or pin.get("scope") != "PINNED_INTERFACE_SOURCE" or pin.get("path") != "ui/control-monitor.js"
+                or not REVISION.fullmatch(pin.get("revision", "")) or not SHA256.fullmatch(pin.get("sha256", ""))):
+            fail("HOH tool surface must bind both operations of the Spirit to a pinned public implementation")
+    elif surface_edges:
+        fail("HOH tool surface requires atlas schema 14")
     question = cqs.get("bhgman:cq:domain-knowledge-owner")
     if DOMAIN_PIN in paths or question is not None:
         if (not question or question["answer_uid"] != "bhgman:trinity:son"
@@ -700,6 +714,11 @@ def self_test(**options):
     def before(schema, *pins):
         """The atlas as it stood earlier: every record that cites one of the later messages is absent."""
         old = copy.deepcopy(good); old["schema"] = f"bhgman-research-atlas/{schema}"
+        if schema < 14:
+            old["nodes"] = [n for n in old["nodes"] if n["uid"] != "bhgman:tool-surface:hoh-interface"]
+            old["edges"] = [e for e in old["edges"] if e["type"] != "HAS_TOOL_SURFACE"]
+            old["competency_queries"] = [q for q in old["competency_queries"] if q["uid"] != "bhgman:cq:spirit-hoh-interface"]
+            old["predicate_contracts"] = [p for p in old["predicate_contracts"] if p["type"] != "HAS_TOOL_SURFACE"]
         if schema < 13: pins = (*pins, TRINITY_IDENTITY_PIN, DOMAIN_PIN)
         if schema < 10: pins = (*pins, APPLY_PIN)
         if schema < 12:
@@ -717,6 +736,7 @@ def self_test(**options):
         return old
     def revised_in(atlas, uid, **fields):
         bad = copy.deepcopy(atlas); next(x for x in bad["nodes"] + bad["edges"] if x["uid"] == uid).update(fields); return bad
+    validate(ROOT, before(13), **options)
     validate(ROOT, before(12), **options)
     validate(ROOT, before(11), **options)  # an atlas written before the layer direction was decided still reads
     runtime_edge = "bhgman:edge:agent-os-runs-mos-program"
@@ -810,7 +830,9 @@ def self_test(**options):
     unlimited = copy.deepcopy(good)
     apex = next(n for n in unlimited["nodes"] if n["uid"] == king_reading)
     apex["evidence"] = [item for item in apex["evidence"] if item["role"] != "limit"]
-    for bad in (forged, endpoint, escaped, missing_basis, wrong_source, promoted, broken_home, mistaken_source, wrong_harness, missing_link,
+    for bad in (changed("bhgman:edge:spirit-hoh-interface", source="bhgman:trinity:son"),
+                changed("bhgman:tool-surface:hoh-interface", operations={"monitor": "read"}),
+                forged, endpoint, escaped, missing_basis, wrong_source, promoted, broken_home, mistaken_source, wrong_harness, missing_link,
                 canonized, unlabelled, invented, misattributed, unrequested, reversed_reading, asserted_edge,
                 dropped_source_reading, reworded, settled, old_schema, commentary, orphan_topic, no_premise, unlimited,
                 wrong_turf, granted, unsourced_turf, reworded_turf, pre_turf,

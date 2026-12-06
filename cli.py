@@ -85,6 +85,11 @@ def trinity(atlas):
             "application_named_by_user": applications[uid]["name_expansion"],
             "owner_declaration": pins.get(uid),
         })
+    for person in persons:
+        linked = [nodes[e["target"]] for e in atlas["edges"] if e["type"] == "HAS_TOOL_SURFACE" and e["source"] == person["uid"]]
+        if linked:
+            person["tool_surfaces"] = [{key: surface[key] for key in ("uid", "external_uid", "label", "operations", "implementation")}
+                                       for surface in linked]
     source_paths = {s["uid"]: s["local_path"] for s in atlas["source_artifacts"]}
     result = {
         "persona": nodes[topic["subject_uid"]]["stable_entity_uid"], "definition": topic["text"],

@@ -1,5 +1,5 @@
 {
-  "schema": "bhgman-research-atlas/13",
+  "schema": "bhgman-research-atlas/14",
   "scope": "Repository-local reading map; not a shared-KG write or runtime declaration.",
   "repository": "gj3447/bhgman",
   "generated_by": {
@@ -190,6 +190,14 @@
       "direction": "source_to_target",
       "cardinality": "many_to_many",
       "meaning": "출처가 그 위의 실제 적용으로 지목한 프로그램을 가리킨다. 적용이 구현됐거나 연결됐다고 주장하지 않으며, 그 프로그램이 무엇인지도 정하지 않는다."
+    },
+    {
+      "type": "HAS_TOOL_SURFACE",
+      "domain": "TrinityPerson",
+      "range": "ToolSurface",
+      "direction": "source_to_target",
+      "cardinality": "one_to_many",
+      "meaning": "위격에서 허용된 실행·관측을 사용자에게 제공하는 인터페이스로 연결한다. 권한과 운영 상태는 호스트가 집행한다."
     }
   ],
   "source_artifacts": [
@@ -1359,6 +1367,29 @@
           "sha256": "c674389fbd5c5f9102fba16665c30d625807c55423530c8bdf6de71e7f244e21"
         }
       }
+    },
+    {
+      "uid": "bhgman:tool-surface:hoh-interface",
+      "type": "ToolSurface",
+      "label": "HOH Interface",
+      "external_uid": "urn:hoh:gui:hoh-ui",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:trinity"
+      ],
+      "operations": {
+        "controller": "호스트가 허용한 현재 콘텐츠의 동작을 요청한다.",
+        "monitor": "같은 콘텐츠와 화면 판본을 다시 읽어 저장 상태·반응·상태 판본을 반환한다."
+      },
+      "implementation": {
+        "repository": "https://github.com/gj3447/HOH-Interface",
+        "revision": "2f779f4cb7b5e5c32a988db807e4817d09c41214",
+        "path": "ui/control-monitor.js",
+        "sha256": "1b27a043ff96232f1a711a5483062aae0ed25bf106f3b875dc79669fb6dad0cf",
+        "public_role_graph": "graph/hoh-ui.jsonld",
+        "read": "mountHohInterface().monitor.read()",
+        "scope": "PINNED_INTERFACE_SOURCE"
+      }
     }
   ],
   "edges": [
@@ -1858,6 +1889,16 @@
       "source_terms": [
         "실제 적용이 mos"
       ]
+    },
+    {
+      "uid": "bhgman:edge:spirit-hoh-interface",
+      "type": "HAS_TOOL_SURFACE",
+      "source": "bhgman:trinity:spirit",
+      "target": "bhgman:tool-surface:hoh-interface",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:trinity"
+      ]
     }
   ],
   "claims": [
@@ -2198,6 +2239,14 @@
       "answer_uid": "bhgman:trinity:son",
       "source_pins": [
         "source:user:trinity-domain",
+        "source:user:trinity"
+      ]
+    },
+    {
+      "uid": "bhgman:cq:spirit-hoh-interface",
+      "question": "어느 화면에서 성령의 콘트롤러 요청과 같은 대상의 모니터 관측을 함께 확인하는가?",
+      "answer_uid": "bhgman:tool-surface:hoh-interface",
+      "source_pins": [
         "source:user:trinity"
       ]
     }
