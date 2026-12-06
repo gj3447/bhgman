@@ -12,7 +12,7 @@ SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 REVISION = re.compile(r"[0-9a-f]{40}\Z")
 SCOPE = "Repository-local reading map; not a shared-KG write or runtime declaration."
 HARNESS_CQ = "bhgman:cq:harness-tools"
-SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 13)}
+SCHEMAS = {f"bhgman-research-atlas/{version}": version for version in range(1, 14)}
 READING_STATUS = {"SOURCE_DOCUMENT": {"SOURCE_OPEN_AXIS", "HISTORICAL_TRACE"},
                   "SECONDARY_AI": {"AI_READING_NOT_CANON", "AI_HYPOTHESIS_NOT_CANON"}}
 OXYGEN_READINGS = {"bhgman:reading:resource-independent-cover": "SOURCE_DOCUMENT",
@@ -373,6 +373,35 @@ def check_trinity(atlas, nodes, cqs, paths):
             fail("each person of the trinity keeps the user's own words and no other binding")
 
 HOMES_PIN = "source:user:trinity-research-homes"
+TRINITY_IDENTITY_PIN = "source:user:trinity-identity"
+TRINITY_TOPIC = "bhgman:topic:trinity-at-work"
+
+
+def check_trinity_at_work(atlas, nodes, cqs, paths, research_repo):
+    query = cqs.get("bhgman:cq:trinity-at-work", {})
+    topic = nodes.get(TRINITY_TOPIC, {})
+    pins = [TRINITY_IDENTITY_PIN, TRINITY_PIN]
+    if query.get("answer_uid") != TRINITY_TOPIC or query.get("source_pins") != pins or topic.get("sources") != pins:
+        fail("trinity at work must trace the identity and names to the two user statements")
+    if (topic.get("subject_uid") != "bhgman:persona:airplane-man" or topic.get("type") != "RelationTopic"
+            or topic.get("authority") != "SECONDARY_AI" or not topic.get("text")):
+        fail("the research summary must describe the existing persona")
+    quote = topic.get("source_quote")
+    if not quote or quote not in paths[TRINITY_IDENTITY_PIN].read_text(encoding="utf-8"):
+        fail("trinity identity quote absent from the user's message")
+    participants = topic.get("qualified_participants", [])
+    persons = [e["target"] for e in atlas["edges"] if e["type"] == "HAS_TRINITY_PERSON" and e["source"] == topic["subject_uid"]]
+    if sorted(p.get("person_uid", "") for p in participants) != sorted(persons) or any(not p.get("role") for p in participants):
+        fail("each person must have one role in the common task")
+    study = topic.get("research", {})
+    if (study.get("work_id") != "bhgman-trinity-20261206" or not REVISION.fullmatch(study.get("module_revision", ""))
+            or not SHA256.fullmatch(study.get("source_sha256", ""))):
+        fail("trinity summary lacks its versioned HOW_TO source")
+    if research_repo is not None:
+        path = f".research/records/{study['work_id']}/HOW_TO.source"
+        raw = git_blob(research_repo, study["module_revision"], path)
+        if hashlib.sha256(raw).hexdigest() != study["source_sha256"]:
+            fail("trinity summary cites a different HOW_TO source")
 
 
 def trinity_homes(atlas, nodes, cqs):
@@ -413,7 +442,7 @@ def check_application(atlas, nodes, paths):
 RECORD_LISTS = ("source_artifacts", "nodes", "edges", "claims", "open_questions", "competency_queries")
 FIXED_FIELDS = ("type", "source", "target", "authority", "label", "text", "question", "reading_status", "source_terms",
                 "text_path", "declaration_path", "generator", "name_expansion", "binding_state", "stated_as",
-                "evidence", "passage_quotes", "source_quote", "answer_uid")
+                "evidence", "passage_quotes", "source_quote", "answer_uid", "subject_uid", "qualified_participants", "research")
 
 
 def check_origins(root, atlas, flow_repo=None):
@@ -546,11 +575,12 @@ def validate(root, atlas, *, flow_repo=None, module_repo=None, harness_repo=None
         if any(pin not in ids for pin in pins) or not set(pins).intersection(answer.get("sources", [])): fail("CQ answer lacks matching source evidence")
     if version > 1:
         check_agent_os_definition(atlas, nodes, cqs.get("bhgman:cq:agent-os-definition"), paths)
+    research_repo = None
     if version >= 3:
         check_core_engineering(atlas, nodes, cqs.get("bhgman:cq:core-engineering-research"), paths)
         if not atlas_only:
             query = cqs["bhgman:cq:core-engineering-research"]
-            verify_research_home(nodes[query["answer_uid"]], flow_repo or root.parent / "THE_GREAT_FLOW", module_repo)
+            research_repo, _ = verify_research_home(nodes[query["answer_uid"]], flow_repo or root.parent / "THE_GREAT_FLOW", module_repo)
     elif any(node["type"] == "ResearchModule" for node in nodes.values()):
         fail("research home requires atlas schema 3")
     if version >= 4:
@@ -589,6 +619,10 @@ def validate(root, atlas, *, flow_repo=None, module_repo=None, harness_repo=None
         fail("the MOS application requires atlas schema 10")
     if version < 11 and any(x["uid"] == OWNER_PIN for x in atlas["source_artifacts"]):
         fail("the MOS identification requires atlas schema 11")
+    if version >= 13:
+        check_trinity_at_work(atlas, nodes, cqs, paths, research_repo)
+    elif TRINITY_TOPIC in nodes:
+        fail("the common trinity task requires atlas schema 13")
     for node in nodes.values():
         if node["type"] != "Constitution": continue
         declared = json.loads(local_file(root, node.get("declaration_path")).read_text(encoding="utf-8")).get("constitution") or {}
@@ -641,6 +675,7 @@ def self_test(**options):
     def before(schema, *pins):
         """The atlas as it stood earlier: every record that cites one of the later messages is absent."""
         old = copy.deepcopy(good); old["schema"] = f"bhgman-research-atlas/{schema}"
+        if schema < 13: pins = (*pins, TRINITY_IDENTITY_PIN)
         if schema < 10: pins = (*pins, APPLY_PIN)
         if schema < 12:
             pins = (*pins, DECIDE_PIN); old["retired"] = [r for r in old["retired"] if r["uid"] == MOS_QUESTION]
@@ -657,6 +692,7 @@ def self_test(**options):
         return old
     def revised_in(atlas, uid, **fields):
         bad = copy.deepcopy(atlas); next(x for x in bad["nodes"] + bad["edges"] if x["uid"] == uid).update(fields); return bad
+    validate(ROOT, before(12), **options)
     validate(ROOT, before(11), **options)  # an atlas written before the layer direction was decided still reads
     runtime_edge = "bhgman:edge:agent-os-runs-mos-program"
     pre_decision = copy.deepcopy(good); pre_decision["schema"] = "bhgman-research-atlas/11"
@@ -757,6 +793,8 @@ def self_test(**options):
                 pre_stack, named_mos, bound_mos, bound_tool, mislabelled_tool, invented_tool, asserted_runtime,
                 other_interface, unasked, extra_stack, overread, promoted_topic, orphan_kind, unlisted_stack, unbounded,
                 pre_trinity, swapped, equated, ratified, two_persons,
+                changed(TRINITY_TOPIC, qualified_participants=[]), changed(TRINITY_TOPIC, subject_uid=MOS),
+                changed(TRINITY_TOPIC, authority="USER_PRIMARY"),
                 pre_homes, homeless, shared_home, unrequested_home, what_is_home,
                 pre_apply, unapplied, connected, reworded_apply,
                 pre_decision, both_ways, self_decided, undecided, final, ratified_decision,

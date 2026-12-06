@@ -4,11 +4,11 @@ description: >-
   Apply 비행기맨's seven commander methods to HSWM modeling work: choose the
   needed knowledge, binding, optimization, abstraction, validation, planning,
   or realization operation and connect its outcome to the next use.
-  Use for explicit 비행기맨/7군단장 requests, resuming bhgman agent OS work
+  Use for explicit 비행기맨 requests including 삼위일체 and 7군단장, resuming bhgman agent OS work
   through CHU and USL, or a persistent HSWM tool-and-rule workflow.
   Ordinary edits do not need this coordinator.
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
   authority: SECONDARY_AI_IMPLEMENTATION
 ---
 
@@ -17,6 +17,10 @@ metadata:
 HSWM의 지속 그래프와 현재 과제에서 필요한 국소 연산을 선택한다.
 일곱 군단장은 작업의 역할이다. 일곱 프로세스나 고정 실행 순서를 만들지 않는다.
 현재 사용자의 목표·범위·이미 받은 승인을 유지한다.
+
+비행기맨의 삼위일체를 다룰 때는 본체 루트에서 `python3 cli.py trinity`를 조회한다.
+성부는 실행 구조, 성자는 HSWM 판단 프로그램, 성령은 실행·관측 도구를 맡는다.
+위격별 원문 표현과 연구 홈, 같은 작업에서 세 위가 만나는 예시는 [연구 아틀라스](../../docs/RESEARCH_ATLAS.md#trinity)에 있다.
 
 먼저 [공통 HSWM 규약](references/hswm-contract.md)을 읽는다. 선택한 역할의
 본문만 추가로 읽으며, 다른 역할의 진입점은 필요한 경우에만 연다.

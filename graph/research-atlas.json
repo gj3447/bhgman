@@ -1,5 +1,5 @@
 {
-  "schema": "bhgman-research-atlas/12",
+  "schema": "bhgman-research-atlas/13",
   "scope": "Repository-local reading map; not a shared-KG write or runtime declaration.",
   "repository": "gj3447/bhgman",
   "generated_by": {
@@ -693,6 +693,16 @@
       "bytes": 120,
       "artifact_authority": "SOURCE_DOCUMENT",
       "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:user:trinity-identity",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-12-06",
+      "local_path": "provenance/20261206-trinity-user.txt",
+      "sha256": "6dc996afac5b79bf381c972fa3c2f68958a93446644ca48277cfe3daeb9a6aee",
+      "bytes": 134,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
     }
   ],
   "nodes": [
@@ -1293,6 +1303,38 @@
       "manifest_path": "RESEARCH_MODULE.json",
       "manifest_revision": "bc580a7b2c8d7f990a55d5af2f9e3b4309c994e3",
       "manifest_sha256": "40371df8c841fd1deb3ea73232d950c74e6a6931b6c2b04d52ba25e4ebff74a4"
+    },
+    {
+      "uid": "bhgman:topic:trinity-at-work",
+      "type": "RelationTopic",
+      "label": "한 작업에서 함께 작동하는 비행기맨의 삼위일체",
+      "subject_uid": "bhgman:persona:airplane-man",
+      "text": "비행기맨은 성부·성자·성령의 삼위일체다.",
+      "source_quote": "비행기 맨이 삼위일체인데",
+      "authority": "SECONDARY_AI",
+      "sources": [
+        "source:user:trinity-identity",
+        "source:user:trinity"
+      ],
+      "qualified_participants": [
+        {
+          "person_uid": "bhgman:trinity:father",
+          "role": "성자의 요구와 선행 조건을 읽어 일을 나눈다. 도메인과 독립적인 에이전트 OS가 도구 호출, 권한 집행, 작업 상태와 재개 지점을 맡는다."
+        },
+        {
+          "person_uid": "bhgman:trinity:son",
+          "role": "HSWM 프로그램에 요구·근거·판정 기준을 선언한다. 보편지식과 적용 범위가 있는 도메인 지식을 사용해 관측 뒤의 진행·보류·재검을 판단한다."
+        },
+        {
+          "person_uid": "bhgman:trinity:spirit",
+          "role": "CLI·MCP 도구로 실행하고 관측한다. 콘트롤러는 허용된 변경을 수행하고, 모니터는 어느 입력과 판본에서 무엇이 일어났는지 돌려준다."
+        }
+      ],
+      "research": {
+        "work_id": "bhgman-trinity-20261206",
+        "module_revision": "083923e630dde86302904a9dfb0418e622617c3d",
+        "source_sha256": "764be406251e0e4299d7bd6b4b82e742e835481a9bbb48b63600ff70240e0907"
+      }
     }
   ],
   "edges": [
@@ -1991,15 +2033,6 @@
       ]
     },
     {
-      "uid": "bhgman:open:trinity-and-stack",
-      "question": "성자인 'hswm 프로그래밍'은 앞서 말한 'HSWM 기반 MOS 프로그램'과 같은 층인가, 그 프로그램을 만드는 일인가? 성부·성령도 앞선 발화의 에이전트 OS·도구 종류와 같은 것을 가리키는가?",
-      "state": "NOT_ASSERTED",
-      "sources": [
-        "source:user:trinity",
-        "source:user:architecture-stack"
-      ]
-    },
-    {
       "uid": "bhgman:open:hswm-compiler",
       "question": "시맨틱 그래프를 agent로 컴파일하는 것은 무엇이고, 컴파일된 agent는 어떤 형태인가?",
       "state": "NOT_ASSERTED",
@@ -2115,6 +2148,15 @@
       "source_pins": [
         "source:user:trinity-research-homes"
       ]
+    },
+    {
+      "uid": "bhgman:cq:trinity-at-work",
+      "question": "비행기맨의 삼위는 한 작업에서 무엇을 주고받으며, 어느 연구 기록에서 확인할 수 있는가?",
+      "answer_uid": "bhgman:topic:trinity-at-work",
+      "source_pins": [
+        "source:user:trinity-identity",
+        "source:user:trinity"
+      ]
     }
   ],
   "retired": [
@@ -2137,6 +2179,11 @@
       "uid": "bhgman:open:mos-layer-direction",
       "reason": "사용자가 맡긴 결정으로 답했다.",
       "replaced_by": "bhgman:claim:mos-layer-direction-decided"
+    },
+    {
+      "uid": "bhgman:open:trinity-and-stack",
+      "reason": "2026-12-06 세 위격의 소유 연구에서 성자의 판단 프로그램, 성부의 실행 구조, 성령의 도구 역할을 대조했다. MOS는 제조 적용 사례이며 컴파일러와 산출물에 관한 질문은 별도로 남아 있다.",
+      "replaced_by": "bhgman:topic:trinity-at-work"
     }
   ]
 }

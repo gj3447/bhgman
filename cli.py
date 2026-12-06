@@ -68,6 +68,29 @@ def harness_tools(argv):
     return catalog(argv)
 
 
+def trinity(atlas):
+    nodes = {node["uid"]: node for node in atlas["nodes"]}
+    answers = {q["uid"]: q["answer_uid"] for q in atlas["competency_queries"]}
+    topic = nodes[answers["bhgman:cq:trinity-at-work"]]
+    homes = {e["source"]: nodes[e["target"]] for e in atlas["edges"] if e["type"] == "RESEARCHED_IN"}
+    applications = {e["source"]: nodes[e["target"]] for e in atlas["edges"] if e["type"] == "APPLIED_IN"}
+    persons = []
+    for participant in topic["qualified_participants"]:
+        uid = participant["person_uid"]
+        person = nodes[uid]
+        persons.append({
+            "uid": uid, "label": person["label"], "stated_as": person["stated_as"],
+            "research_summary": participant["role"], "research_topic": homes[uid]["topic_uid"],
+            "application_named_by_user": applications[uid]["name_expansion"],
+        })
+    source_paths = {s["uid"]: s["local_path"] for s in atlas["source_artifacts"]}
+    return {
+        "persona": nodes[topic["subject_uid"]]["stable_entity_uid"], "definition": topic["text"],
+        "persons": persons, "summary_authority": topic["authority"],
+        "user_sources": [source_paths[uid] for uid in topic["sources"]], "research": topic["research"],
+    }
+
+
 def main():
     if sys.argv[1:2] and sys.argv[1] in {"territory", "loop-run", "commit-check"}:
         from scripts.agent_os import main as agent_os
@@ -82,8 +105,8 @@ def main():
             print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
             return 1
     command = sys.argv[1] if len(sys.argv) == 2 else ""
-    if command not in {"identity", "show", "check"}:
-        raise SystemExit("usage: cli.py identity|show|check|harness-tools|harness-run|territory|loop-run|commit-check")
+    if command not in {"identity", "show", "check", "trinity"}:
+        raise SystemExit("usage: cli.py identity|show|check|trinity|harness-tools|harness-run|territory|loop-run|commit-check")
     try:
         raw = (ROOT / "APOSTLE_MODULE.json").read_bytes()
         data = json.loads(raw)
@@ -92,12 +115,15 @@ def main():
             value = {"ok": not problems, "errors": problems, "schema": data.get("schema"),
                      "identity": data.get("identity"), "manifest_sha256": hashlib.sha256(raw).hexdigest(),
                      "pin_verification": "PIN_METADATA_ONLY"}
+        elif command == "trinity":
+            atlas = json.loads((ROOT / data["research_atlas"]["path"]).read_text(encoding="utf-8"))
+            value = trinity(atlas)
         else:
             value = data["identity"] if command == "identity" else data
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
         print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))
         return 1
-    print(json.dumps(value, ensure_ascii=False, sort_keys=True))
+    print(json.dumps(value, ensure_ascii=False, sort_keys=command != "trinity", indent=2 if command == "trinity" else None))
     return 0 if command != "check" or value["ok"] else 1
 
 
