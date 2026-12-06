@@ -1,0 +1,25 @@
+PREFIX n: <bhgman:native:>
+PREFIX dc: <http://purl.org/dc/terms/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT ?profile ?subject ?name ?date ?authority ?definition ?application ?field ?request ?requestDigest
+       ?study ?module ?revision ?digest ?kind ?technique ?position ?title ?lead ?input ?output
+       ?counterexample ?condition ?dependency ?evidence ?basis ?result ?summary ?origin
+       ?selectedWork ?divisionDigest ?job ?jobKey ?case ?method ?requires WHERE {
+  VALUES ?profile { n:profile }
+  VALUES ?kind { n:core n:extension }
+  ?profile n:subject ?subject ; dc:title ?name ; dc:date ?date ; n:authority ?authority ; n:definition ?definition ;
+           n:application ?application ; n:fieldAcceptance ?field ; n:termSource ?request ;
+           n:termSha256 ?requestDigest ; prov:wasDerivedFrom ?study ; n:studyModule ?module ;
+           n:studyRevision ?revision ; n:studyDigest ?digest ; ?kind ?technique .
+  ?technique dc:title ?title ; n:order ?position ; n:lead ?lead ; n:input ?input ;
+             n:output ?output ; n:counterexample ?counterexample ; n:supportedBy ?evidence .
+  ?evidence n:basis ?basis ; n:result ?result ; n:summary ?summary .
+  OPTIONAL { ?technique n:dependsOn ?dependency }
+  OPTIONAL { ?technique n:when ?condition }
+  OPTIONAL { ?evidence prov:hadPrimarySource ?origin }
+  OPTIONAL {
+    ?evidence n:selectedWork ?selectedWork ; n:divisionDigest ?divisionDigest ; n:plannedJob ?job .
+    ?job n:case ?case ; n:jobKey ?jobKey ; n:method ?method .
+    OPTIONAL { ?job n:requiresJob/n:jobKey ?requires }
+  }
+} ORDER BY ?position ?technique ?evidence ?jobKey ?requires

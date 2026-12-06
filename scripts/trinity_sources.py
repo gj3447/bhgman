@@ -170,6 +170,8 @@ def main(argv):
     pins = declaration_pins(nodes[TRINITY_TOPIC], nodes)
     parser = argparse.ArgumentParser(prog="cli.py trinity", description="삼위일체 원문 구축과 조회")
     actions = parser.add_subparsers(dest="action", required=True)
+    native_parser = actions.add_parser("native", help="BHG native의 기술·작업 흐름·MOS 적용 근거를 조회한다")
+    native_parser.add_argument("--owner", action="store_true", help="접근 가능한 인역강 연구 원본에서 사례별 계획과 근거 위치를 읽는다")
     research = actions.add_parser("readiness", help="운영 인수 조건과 선행 연구를 조회한다")
     view = research.add_mutually_exclusive_group()
     view.add_argument("--next", action="store_true", help="선행 조건이 충족된 미완료 시험")
@@ -187,6 +189,9 @@ def main(argv):
     run.add_argument("case", choices=PROGRAMS)
     run.add_argument("--input-file", type=Path, help="입력이 필요한 도구에 전달할 UTF-8 파일 (기본값은 표준 입력)")
     args = parser.parse_args(argv)
+    if args.action == "native":
+        from .bhg_native import native
+        return native(nodes, owner=args.owner)
     if args.action == "readiness":
         from .agent_os_research import readiness
         return readiness(next_only=args.next, sources_only=args.sources)

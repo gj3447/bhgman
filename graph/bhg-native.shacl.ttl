@@ -1,0 +1,105 @@
+@prefix n: <bhgman:native:> .
+@prefix person: <bhgman:trinity:> .
+@prefix dc: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+n:Text a sh:NodeShape ; sh:datatype xsd:string ; sh:minLength 1 .
+n:Digest a sh:NodeShape ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" .
+n:Title a sh:PropertyShape ; sh:path dc:title ; sh:node n:Text ; sh:minCount 1 ; sh:maxCount 1 .
+
+n:ProfileShape a sh:NodeShape ; sh:targetNode n:profile ; sh:class n:WorkProfile ; sh:property n:Title ;
+    sh:property [ sh:path dc:date ; sh:datatype xsd:date ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:authority ; sh:hasValue "SECONDARY_AI_WORKING_DEFINITION" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:definition ; sh:node n:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:application ; sh:hasValue <bhgman:program:mos> ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:subject ; sh:hasValue <bhgman:persona:airplane-man> ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:fieldAcceptance ; sh:hasValue n:Unverified ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:termSource ; sh:hasValue "provenance/20261206-bhg-native-user.txt" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:termSha256 ; sh:node n:Digest ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:hasValue <research:work:bhgman-native-mos-20261206:HOW_TO> ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:studyModule ; sh:hasValue <research:module:7108d90c-ee59-4eb0-a6c8-e7433381c342> ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:studyRevision ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{40}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:studyDigest ; sh:node n:Digest ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:core ; sh:class n:Technique ; sh:disjoint n:extension ; sh:minCount 5 ; sh:maxCount 5 ;
+                  sh:in (n:requirement n:division n:observation n:judgment n:resume) ] ;
+    sh:property [ sh:path n:extension ; sh:class n:Technique ; sh:minCount 2 ; sh:maxCount 2 ;
+                  sh:in (n:method-selection n:policy-reuse) ] .
+
+n:TechniqueShape a sh:NodeShape ; sh:targetObjectsOf n:core, n:extension, n:dependsOn ;
+    sh:nodeKind sh:IRI ; sh:class n:Technique ; sh:property n:Title ;
+    sh:property [ sh:path n:order ; sh:datatype xsd:integer ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:lead ; sh:in (person:father person:son person:spirit) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:input ; sh:node n:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:output ; sh:node n:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:when ; sh:node n:Text ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:counterexample ; sh:node n:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:supportedBy ; sh:class n:Evidence ; sh:minCount 1 ] ;
+    sh:sparql [ sh:message "A dependency must belong to this profile and precede its consumer." ;
+      sh:select """PREFIX n: <bhgman:native:> SELECT $this WHERE {
+        $this n:order ?i ; n:dependsOn ?prior . ?prior n:order ?j .
+        FILTER (?j >= ?i || NOT EXISTS { n:profile (n:core|n:extension) ?prior })
+      }""" ] .
+n:SonShape a sh:NodeShape ; sh:targetNode n:requirement, n:judgment, n:policy-reuse ;
+    sh:property [ sh:path n:lead ; sh:hasValue person:son ] .
+n:FatherShape a sh:NodeShape ; sh:targetNode n:division, n:resume, n:method-selection ;
+    sh:property [ sh:path n:lead ; sh:hasValue person:father ] .
+n:SpiritShape a sh:NodeShape ; sh:targetNode n:observation ; sh:property [ sh:path n:lead ; sh:hasValue person:spirit ] .
+n:ProgramInputShape a sh:NodeShape ; sh:targetNode n:division, n:judgment, n:method-selection ;
+    sh:property [ sh:path n:dependsOn ; sh:hasValue n:requirement ] .
+n:DispatchInputShape a sh:NodeShape ; sh:targetNode n:observation ;
+    sh:property [ sh:path n:dependsOn ; sh:hasValue n:division ] .
+n:ObservationInputShape a sh:NodeShape ; sh:targetNode n:judgment ;
+    sh:property [ sh:path n:dependsOn ; sh:hasValue n:observation ] .
+n:VerdictInputShape a sh:NodeShape ; sh:targetNode n:resume, n:policy-reuse ;
+    sh:property [ sh:path n:dependsOn ; sh:hasValue n:judgment ] .
+n:ConditionalShape a sh:NodeShape ; sh:targetNode n:resume, n:method-selection, n:policy-reuse ;
+    sh:property [ sh:path n:when ; sh:minCount 1 ] .
+
+n:EvidenceShape a sh:NodeShape ; sh:targetClass n:Evidence ; sh:targetObjectsOf n:supportedBy ;
+    sh:class n:Evidence ; sh:nodeKind sh:IRI ;
+    sh:property [ sh:path n:summary ; sh:node n:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:basis ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:result ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:hadPrimarySource ; sh:nodeKind sh:IRI ; sh:pattern "^https://.*/blob/[0-9a-f]{40}/" ] ;
+    sh:or (
+        [ sh:property [ sh:path n:basis ; sh:hasValue n:QueryReplay ] ;
+          sh:property [ sh:path n:result ; sh:in (n:RoleMapping n:Planned n:RouteMapping n:FieldNotChecked) ] ]
+        [ sh:property [ sh:path n:basis ; sh:hasValue n:OwnerRunRecord ] ;
+          sh:property [ sh:path n:result ; sh:in (n:ModelHeld n:FollowupHeld n:SyntheticPolicyReuse) ] ]
+        [ sh:property [ sh:path n:basis ; sh:hasValue n:OwnerDeclaration ] ;
+          sh:property [ sh:path n:result ; sh:hasValue n:MethodDeclared ] ]
+    ) .
+n:PlanReadShape a sh:NodeShape ; sh:targetNode n:plan-read ;
+    sh:property [ sh:path n:result ; sh:hasValue n:Planned ] .
+n:TrialShape a sh:NodeShape ; sh:targetNode n:trial ;
+    sh:property [ sh:path n:result ; sh:hasValue n:ModelHeld ] .
+n:FieldScopeShape a sh:NodeShape ; sh:targetNode n:field-scope ;
+    sh:property [ sh:path n:result ; sh:hasValue n:FieldNotChecked ] .
+
+# Detailed nodes occur only in the verified private owner study.
+n:BoardShape a sh:NodeShape ; sh:targetSubjectsOf n:plannedJob, n:selectedWork ;
+    sh:property [ sh:path n:result ; sh:hasValue n:Planned ] ;
+    sh:property [ sh:path n:selectedWork ; sh:node n:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:divisionDigest ; sh:node n:Digest ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:plannedJob ; sh:class n:PlannedJob ; sh:minCount 1 ] .
+n:JobShape a sh:NodeShape ; sh:targetObjectsOf n:plannedJob, n:requiresJob ; sh:targetClass n:PlannedJob ;
+    sh:closed true ; sh:ignoredProperties (rdf:type) ; sh:class n:PlannedJob ;
+    sh:property [ sh:path [ sh:inversePath n:plannedJob ] ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:case ; sh:node n:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:jobKey ; sh:node n:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:method ; sh:node n:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path n:requiresJob ; sh:class n:PlannedJob ] ;
+    sh:sparql [ sh:message "A source job key identifies one job on its board." ;
+      sh:select """PREFIX n: <bhgman:native:> SELECT $this WHERE {
+        ?board n:plannedJob $this, ?other . $this n:jobKey ?id . ?other n:jobKey ?id . FILTER ($this != ?other)
+      }""" ] ;
+    sh:sparql [ sh:message "A planned job needs an acyclic prerequisite on its own case and board." ;
+      sh:select """PREFIX n: <bhgman:native:> SELECT $this WHERE {
+        { $this n:requiresJob+ $this } UNION {
+          ?board n:plannedJob $this . $this n:case ?case ; n:requiresJob ?dep .
+          FILTER NOT EXISTS { ?board n:plannedJob ?dep . ?dep n:case ?case }
+        }
+      }""" ] .
