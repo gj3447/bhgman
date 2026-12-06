@@ -1334,6 +1334,20 @@
         "work_id": "bhgman-trinity-20261206",
         "module_revision": "083923e630dde86302904a9dfb0418e622617c3d",
         "source_sha256": "764be406251e0e4299d7bd6b4b82e742e835481a9bbb48b63600ff70240e0907"
+      },
+      "owner_declarations": {
+        "bhgman:trinity:father": {
+          "revision": "e2aafae0e3a7c884615e6c9ca5b8a5e53e2aaa3d",
+          "sha256": "24fa61cd75688d1cf9d365c547024d1984839567004db2ccca9b3e0dbf074b65"
+        },
+        "bhgman:trinity:son": {
+          "revision": "1afde81bb720c688f059ad2656d0778c4010a4db",
+          "sha256": "f45e97e88695f924c316ea5d9b9305ec377bbedc59ff634301801ed4f0acf37f"
+        },
+        "bhgman:trinity:spirit": {
+          "revision": "5202a074f867cd32d4977d2e650762dc4e3b8ff0",
+          "sha256": "c674389fbd5c5f9102fba16665c30d625807c55423530c8bdf6de71e7f244e21"
+        }
       }
     }
   ],

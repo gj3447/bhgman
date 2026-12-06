@@ -74,6 +74,7 @@ def trinity(atlas):
     topic = nodes[answers["bhgman:cq:trinity-at-work"]]
     homes = {e["source"]: nodes[e["target"]] for e in atlas["edges"] if e["type"] == "RESEARCHED_IN"}
     applications = {e["source"]: nodes[e["target"]] for e in atlas["edges"] if e["type"] == "APPLIED_IN"}
+    pins = topic.get("owner_declarations", {})
     persons = []
     for participant in topic["qualified_participants"]:
         uid = participant["person_uid"]
@@ -82,6 +83,7 @@ def trinity(atlas):
             "uid": uid, "label": person["label"], "stated_as": person["stated_as"],
             "research_summary": participant["role"], "research_topic": homes[uid]["topic_uid"],
             "application_named_by_user": applications[uid]["name_expansion"],
+            "owner_declaration": pins.get(uid),
         })
     source_paths = {s["uid"]: s["local_path"] for s in atlas["source_artifacts"]}
     return {
@@ -92,6 +94,15 @@ def trinity(atlas):
 
 
 def main():
+    if sys.argv[1:2] == ["trinity"] and len(sys.argv) > 2:
+        from scripts.trinity_sources import main as trinity_sources
+        try:
+            value = trinity_sources(sys.argv[2:])
+            print(json.dumps(value, ensure_ascii=False, indent=2))
+            return 1 if sys.argv[2] == "run" and value["state"] == "HOLD" else 0
+        except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+            print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+            return 1
     if sys.argv[1:2] and sys.argv[1] in {"territory", "loop-run", "commit-check"}:
         from scripts.agent_os import main as agent_os
         return agent_os(sys.argv[1:])

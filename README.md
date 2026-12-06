@@ -16,7 +16,7 @@
 
 한 작업에서 **성자**는 무엇을 근거로 진행하거나 보류할지 정한다. **성부**는 그 요구를 읽어 일을 나누고, 누가 실행할 수 있는지 확인하며, 중단된 일을 같은 상태에서 이어간다. **성령**의 도구가 실행하고 관측값을 돌려주면, 성자는 그 결과를 기준에 대조하고 성부는 다음 단계를 연다. 제조에서 이 관계가 적용되는 곳이 **MOS(Manufacturing OS)**다. [역할별 연구 근거와 작업 예시](docs/RESEARCH_ATLAS.md#trinity)
 
-`python3 cli.py trinity`로 세 위격의 원문 표현, 역할, 인역강 연구 주제와 통합 연구 판본을 조회할 수 있다.
+`python3 cli.py trinity`로 역할과 연구 판본을 조회한다. 원본에 접근할 수 있는 환경에서는 `python3 cli.py trinity build`로 성부 10개·성자 10개·성령 9개 조항과 근거 발화를 담은 로컬 자료집을 만든다. `python3 cli.py trinity run recover-file`은 파일 생성 직후 중단을 재현하고, 재개 시 쓰기 횟수와 마지막 파일 내용을 판정한다. [원문 구축·조회와 실행 방법](docs/RESEARCH_ATLAS.md#trinity-sources)
 
 ## 에이전트 OS와 개발 도구
 

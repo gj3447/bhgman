@@ -377,6 +377,21 @@ TRINITY_IDENTITY_PIN = "source:user:trinity-identity"
 TRINITY_TOPIC = "bhgman:topic:trinity-at-work"
 
 
+def declaration_pins(topic, nodes):
+    pins = topic.get("owner_declarations")
+    persons = [p["person_uid"] for p in topic["qualified_participants"]]
+    if not isinstance(pins, dict) or len(pins) != 3 or len(persons) != 3 or set(pins) != set(persons):
+        fail("expected a source declaration for each of the three persons")
+    if {nodes[uid]["label"] for uid in persons} != {"성부", "성자", "성령"}:
+        fail("source declarations must belong to 성부, 성자 and 성령")
+    for pin in pins.values():
+        if (not isinstance(pin, dict) or set(pin) != {"revision", "sha256"}
+                or not all(isinstance(v, str) for v in pin.values())
+                or not REVISION.fullmatch(pin["revision"]) or not SHA256.fullmatch(pin["sha256"])):
+            fail("each private declaration needs a Git revision and SHA-256")
+    return {nodes[uid]["label"]: pins[uid] for uid in persons}
+
+
 def check_trinity_at_work(atlas, nodes, cqs, paths, research_repo):
     query = cqs.get("bhgman:cq:trinity-at-work", {})
     topic = nodes.get(TRINITY_TOPIC, {})
@@ -393,6 +408,8 @@ def check_trinity_at_work(atlas, nodes, cqs, paths, research_repo):
     persons = [e["target"] for e in atlas["edges"] if e["type"] == "HAS_TRINITY_PERSON" and e["source"] == topic["subject_uid"]]
     if sorted(p.get("person_uid", "") for p in participants) != sorted(persons) or any(not p.get("role") for p in participants):
         fail("each person must have one role in the common task")
+    if "owner_declarations" in topic:
+        declaration_pins(topic, nodes)
     study = topic.get("research", {})
     if (study.get("work_id") != "bhgman-trinity-20261206" or not REVISION.fullmatch(study.get("module_revision", ""))
             or not SHA256.fullmatch(study.get("source_sha256", ""))):
@@ -491,6 +508,8 @@ def check_against_base(base, atlas):
             if old["uid"] == MOS and old.get("binding_state") == "NOT_IDENTIFIED" and "identification" in new \
                     and set(changed) <= {"name_expansion", "binding_state"}: changed = []
             if changed: fail(f"committed record reworded in place ({', '.join(changed)}): " + old["uid"])
+            if "owner_declarations" in old and new.get("owner_declarations") != old["owner_declarations"]:
+                fail("committed declaration pins changed in place: " + old["uid"])
             if any(set(old.get(key, [])) - set(new.get(key, [])) for key in ("sources", "source_pins")):
                 fail("committed record lost a source: " + old["uid"])
 

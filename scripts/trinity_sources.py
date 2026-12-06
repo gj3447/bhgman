@@ -1,0 +1,188 @@
+"""Build and read the three pinned owner declarations in a private, offline collection."""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import tempfile
+
+from .check_atlas import ATLAS, ROOT, TRINITY_TOPIC, declaration_pins, git_blob
+
+
+SOURCE_PATH = "graph/constitution.json"
+
+
+def collection_dir(pins):
+    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    version = hashlib.sha256(json.dumps(pins, sort_keys=True).encode()).hexdigest()
+    directory = (data / "bhgman/trinity" / version).resolve()
+    if directory.is_relative_to(ROOT):
+        raise ValueError("비공개 원문은 본체 저장소 밖에 보관합니다. XDG_DATA_HOME을 확인하세요.")
+    return directory
+
+
+def fetch(config, person, revision):
+    repository = config["repositories"][person]
+    if not isinstance(repository, str) or not repository:
+        raise ValueError(f"{person} 원본 저장소 경로가 필요합니다.")
+    host = config.get("ssh_host")
+    if host is None:
+        return git_blob(Path(repository).expanduser(), revision, SOURCE_PATH)
+    if not isinstance(host, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", host):
+        raise ValueError("ssh_host에는 등록된 SSH 별칭을 지정하세요.")
+    command = ["git", "--no-replace-objects", "--no-lazy-fetch", "-C", repository,
+               "cat-file", "blob", f"{revision}:{SOURCE_PATH}"]
+    result = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "--",
+                             host, shlex.join(command)], capture_output=True, timeout=30)
+    if result.returncode:
+        raise ValueError(f"{person} 원본 Git 판본 조회 실패 ({result.returncode}): "
+                         + result.stderr.decode(errors="replace").strip()[-400:])
+    return result.stdout
+
+
+def verified_document(path, person, pin):
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != pin["sha256"]:
+        raise ValueError(f"{person} 원문의 SHA-256이 고정 판본과 다릅니다.")
+    document = json.loads(raw)
+    if document["person"] != person:
+        raise ValueError(f"{person} 원문에 다른 위격이 들어 있습니다.")
+    return document
+
+
+def render_guide(documents, pins):
+    lines = ["# 비행기맨의 삼위일체", "",
+             "세 위격의 소유 선언에서 가져온 조항과 발화다. 각 절의 JSON에 전체 원문이 있다.", ""]
+    for person, doc in documents.items():
+        lines.extend([f"## {doc['title']}", "", doc["one_line"], "",
+                      f"기준일 {doc['as_of']} · Git `{pins[person]['revision']}` · [원본 JSON]({person}.json)", ""])
+        for title, items in [("맡는 일", doc["boundary"]["owns"]), ("다른 위격·소유자가 맡는 일", doc["boundary"]["excludes"])]:
+            lines.extend([f"### {title}", ""])
+            lines.extend(f"- {item}" for item in items)
+            lines.append("")
+        lines.extend(["### 다른 위격과의 관계", ""])
+        lines.extend(f"- **{peer['person']}** · {peer['relation']}" for peer in doc["peers"])
+        lines.append("")
+        for article in doc["articles"]:
+            lines.extend([f"### {article['title']}", "", article["text"], "",
+                          f"조항 `{article['id']}` · 층 `{article['layer']}`"])
+            if article["words"]:
+                lines.append("연결된 발화 " + ", ".join(f"`{uid}`" for uid in article["words"]))
+            lines.append("")
+        for title, rows in [("소유자가 남긴 발화", doc["owner_words"]), ("연구 근거", doc["grounds"]), ("열린 질문", doc["open"])]:
+            lines.extend([f"### {title}", ""])
+            lines.extend(f"- `{row['id']}` {row['text']}" for row in rows)
+            lines.append("")
+    return "\n".join(lines)
+
+
+def build(pins, config_path, directory):
+    directory.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (directory.parent / ".build.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        with tempfile.TemporaryDirectory(dir=directory.parent) as temporary:
+            staged = Path(temporary)
+            documents, fetched = {}, []
+            config = None
+            for person, pin in pins.items():
+                name = person + ".json"
+                cached = directory / name
+                raw = cached.read_bytes() if cached.is_file() else None
+                if raw is None or hashlib.sha256(raw).hexdigest() != pin["sha256"]:
+                    if config is None:
+                        config = json.loads(config_path.read_bytes())
+                    raw = fetch(config, person, pin["revision"])
+                    fetched.append(person)
+                (staged / name).write_bytes(raw)
+                documents[person] = verified_document(staged / name, person, pin)
+            (staged / "README.md").write_text(render_guide(documents, pins), encoding="utf-8")
+            # A first publication is atomic. Repairs only replace members of this exact pin set.
+            if directory.exists():
+                for source in staged.iterdir():
+                    target = directory / source.name
+                    if not target.is_file() or target.read_bytes() != source.read_bytes():
+                        os.replace(source, target)
+            else:
+                staged.rename(directory)
+    return {"state": "VERIFIED", "fetched": fetched, "guide": str(directory / "README.md"),
+            "articles": {person: len(doc["articles"]) for person, doc in documents.items()}}
+
+
+def read_source(directory, person, pin):
+    path = directory / (person + ".json")
+    if not path.exists():
+        raise ValueError("로컬 원문이 없습니다. 'python3 cli.py trinity build'로 구축하세요.")
+    return verified_document(path, person, pin)
+
+
+def find_article(doc, article_id):
+    for article in doc["articles"]:
+        if article["id"] == article_id:
+            return article
+    raise ValueError(f"{doc['person']} 원문에서 조항을 찾을 수 없습니다: {article_id}")
+
+
+def recovery_verdict(criteria, observation):
+    if not criteria:
+        raise ValueError("파일 복구 판정 기준이 비어 있습니다.")
+    # A missing measurement, or false in place of an observed zero, cannot satisfy the program.
+    return [key for key, expected in criteria.items()
+            if key not in observation or type(observation[key]) is not type(expected) or observation[key] != expected]
+
+
+def run_recovery(pins, directory):
+    from . import harness_catalog as harness
+
+    program = (ROOT / "programs/recover-file.json").read_bytes()
+    case = json.loads(program)
+    sources = {}
+    for person, pin in pins.items():
+        doc = read_source(directory, person, pin)
+        article = find_article(doc, case["role_articles"][person])
+        sources[person] = {"article": article["id"], "title": article["title"], **pin}
+    module, repo, _ = harness.resolve_home(harness.parser("harness-tools").parse_args([]))
+    routes, _ = harness.development_tasks(module, repo)
+    route = routes[case["harness_task"]]
+    if route["key"] != "recover-file" or route["kind"] != "none":
+        raise ValueError("파일 복구 사례는 등록된 무입력 복구 도구를 사용합니다.")
+    revision = module["development_revision"]
+    observed = harness.execute(repo, revision, route, b"")
+    unmet = recovery_verdict(case["accept_if"], observed)
+    return {"state": "HOLD" if unmet else "ACCEPT", "goal": case["goal"],
+            "program_sha256": hashlib.sha256(program).hexdigest(), "declarations": sources,
+            "tool": route["operation"], "tool_revision": revision, "criteria": case["accept_if"],
+            "observed": observed, "unmet": unmet}
+
+
+def main(argv):
+    atlas = json.loads(ATLAS.read_bytes())
+    nodes = {node["uid"]: node for node in atlas["nodes"]}
+    pins = declaration_pins(nodes[TRINITY_TOPIC], nodes)
+    parser = argparse.ArgumentParser(prog="cli.py trinity", description="삼위일체 원문 구축과 조회")
+    actions = parser.add_subparsers(dest="action", required=True)
+    build_parser = actions.add_parser("build", help="고정 원문 세 판을 가져와 비공개 로컬 자료집을 구축한다")
+    config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    build_parser.add_argument("--config", type=Path, default=config_home / "bhgman/trinity.json",
+                              help="위격별 Git 체크아웃과 선택적 SSH 별칭이 담긴 개인 설정")
+    read = actions.add_parser("source", help="원문 전체 또는 한 조항과 근거 발화를 조회한다")
+    read.add_argument("person", choices=pins)
+    read.add_argument("article", nargs="?", help="원문의 조항 ID")
+    run = actions.add_parser("run", help="세 원문을 읽고 로컬 사례의 관측을 선언된 조건과 대조한다")
+    run.add_argument("case", choices=["recover-file"])
+    args = parser.parse_args(argv)
+    directory = collection_dir(pins)
+    if args.action == "build":
+        return build(pins, args.config, directory)
+    if args.action == "run":
+        return run_recovery(pins, directory)
+    doc = read_source(directory, args.person, pins[args.person])
+    if args.article is None:
+        return doc
+    article = find_article(doc, args.article)
+    words = {word["id"]: word for word in doc["owner_words"]}
+    return {"person": args.person, **pins[args.person], "article": article,
+            "owner_words": [words[uid] for uid in article["words"]]}
