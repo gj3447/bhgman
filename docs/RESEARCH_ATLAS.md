@@ -275,6 +275,8 @@ python3 scripts/research_workflow.py report --work-id bhgman-trinity-20261206
 
 **MOS 구현을 판별하는 두 시험**을 제안한다. 첫째, 프로그램판을 고정하고 입력에서 통로 폭의 근거만 확정한다. 그 폭 때문에 보류했던 검사가 재개되고 무관한 계산 결과는 재사용돼야 한다. 둘째, 입력판과 런타임을 고정하고 프로그램판에서 특정 검사의 선행 조건만 바꾼다. 같은 명령에서도 새 조건에 따라 실행 순서나 보류 사유가 달라져야 한다. 어느 경우든 실행 기록에서 바꾼 판본과 실제로 선택된 경로를 확인한다. 이는 성자의 그래프가 실행을 결정하는지 가리는 설계 기준이다. [삼위의 책임](../CONSTITUTION.md#article-1) · [도메인 판정과 관측의 예](#trinity-domain)
 
+**비행기 엔진** 연구 홈(`research:topic:airplane-engine`)에서 이 질문을 이어간다. 첫 교차 실험에서는 같은 입력에 성자의 선행 조건 하나를 더하자 문서 검토 판정이 진행에서 보류로 바뀌었다. 근거가 충분한 입력에서는 두 프로그램판 모두 진행했다. 인역강에서 `python3 scripts/research_workflow.py report --work-id airplane-engine-20261206`로 재현 코드, 사전 예측과 관측을 담은 연구 원문을 찾을 수 있다.
+
 <a id="trinity-sources"></a>
 
 ### 세 위격의 원문 구축과 파일 복구 실행
