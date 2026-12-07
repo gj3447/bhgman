@@ -50,6 +50,20 @@ class ConstitutionDeclaration(unittest.TestCase):
         self.rejected(lambda d: d["articles"][0]["domain_contract"].pop("shapes"))
         self.rejected(lambda d: d["articles"][0]["domain_contract"].update(query="graph/missing.rq"))
 
+    def test_altitude_amendment_preserves_the_domain_contract_and_its_own_sources(self):
+        def drop_older_boundary(d):
+            uid = "bhgman:constitution:source:trinity-domain"
+            d["sources"] = [s for s in d["sources"] if s["uid"] != uid]
+            for article in d["articles"]:
+                article["sources"] = [s for s in article["sources"] if s != uid]
+            del d["articles"][0]["domain_contract"]
+
+        self.rejected(drop_older_boundary)
+        for name in ("altitude", "gyro", "gyro-balance"):
+            uid = f"bhgman:constitution:source:{name}"
+            with self.subTest(source=uid):
+                self.rejected(lambda d: d["articles"][0]["sources"].remove(uid))
+
     def test_implementation_claim_needs_files_and_names_what_is_missing(self):
         self.rejected(lambda d: d["articles"][2]["implementation"].update(paths=["scripts/no_such_runner.py"]))
         self.rejected(lambda d: d["articles"][2]["implementation"].update(paths=[]))

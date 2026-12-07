@@ -6,9 +6,9 @@
   "status": "IMPLEMENTATION_DESIGN",
   "constitution": {
     "uid": "bhgman:constitution",
-    "version": "1.7",
+    "version": "1.8",
     "path": "CONSTITUTION.md",
-    "sha256": "adba441ad1e3804881f093d309cd93ddbc479ed7a9d7b124f28f49addae182c4",
+    "sha256": "742738adf91c589efc6dce5becd69dde5f7c7ece569e484497ed8751c2be4c10",
     "adoption": "USER_REQUESTED_DRAFT",
     "draft_authority": "SECONDARY_AI",
     "request_source": "bhgman:constitution:source:request"
@@ -104,6 +104,27 @@
       "sha256": "cc4c590546fe59d07f8fd51334a130dab21ea3f0c83a3b956531be4efddad5f8",
       "authority": "USER_PRIMARY",
       "quote": "성자부터 도메인 지식이 있어야하는거"
+    },
+    {
+      "uid": "bhgman:constitution:source:altitude",
+      "path": "provenance/20261207-altitude-constitution-user.txt",
+      "sha256": "6223a1307b9ece32c4ddff58ddf8770ca051c7bbe71cb0848eb32aaed51cd8f9",
+      "authority": "USER_PRIMARY",
+      "quote": "성부에서 성자로 내려오니까 ㅇㅇ. 성자에서 성령으로 내려오는건 자이로 기계고"
+    },
+    {
+      "uid": "bhgman:constitution:source:gyro",
+      "path": "provenance/20261206-gyro-user.txt",
+      "sha256": "15defd2df5db59dcd420369e7a5b624b7265a0ea77f0c8e3ec33d9f1b4266eb8",
+      "authority": "USER_PRIMARY",
+      "quote": "그 접합부위는 tool tip description"
+    },
+    {
+      "uid": "bhgman:constitution:source:gyro-balance",
+      "path": "provenance/20261206-gyro-balance-user.txt",
+      "sha256": "98eb02e6d8446e36a91d476f16011fc582b241836c0c88848748dff6ecd173d3",
+      "authority": "USER_PRIMARY",
+      "quote": "성령에 치우쳐있으면 컴퓨팅 파워와 그 탐색에 더 많은 시간"
     }
   ],
   "articles": [
@@ -119,7 +140,10 @@
         "bhgman:constitution:source:turf",
         "bhgman:constitution:source:stack",
         "bhgman:constitution:source:trinity",
-        "bhgman:constitution:source:trinity-domain"
+        "bhgman:constitution:source:trinity-domain",
+        "bhgman:constitution:source:altitude",
+        "bhgman:constitution:source:gyro",
+        "bhgman:constitution:source:gyro-balance"
       ],
       "problem": {
         "uid": "bhgman:constitution:problem:identity",
@@ -142,14 +166,16 @@
           "cli.py",
           "scripts/trinity_domain.py",
           "programs/recover-file.json",
-          "programs/check-report.json"
+          "programs/check-report.json",
+          "graph/gyro.ttl",
+          "scripts/gyro.py"
         ],
         "remaining": "인역강과 입체운행구름을 넘나드는 작업의 신원·상태 유지와 제조 적용의 실제 실행은 별도 검증 대상이다. 구역 조회는 등록된 노드까지 확인한다."
       },
       "criterion": {
         "uid": "bhgman:constitution:criterion:identity",
-        "label": "작업을 시작한 에이전트가 대상 자원이 입운구 안인지와 그 자원의 권한을 누가 정하는지를 조회로 답한다.",
-        "counterexample": "구역 밖 자원을 확인 없이 쓰거나, 기반에 연결됐다는 이유로 권한을 넓혀 실행하면 실패다.",
+        "label": "작업을 시작한 에이전트가 대상 자원이 입운구 안인지와 그 자원의 권한을 누가 정하는지를 조회로 답한다. 도메인을 바꾸어도 성부의 실행 절차를 재사용한다. 성자는 적용 범위와 채택 기준을 구체화하고, 자이로 기계의 도구 설명을 통해 성령에 필요한 관측을 요청한다.",
+        "counterexample": "구역 밖 자원을 확인 없이 쓰거나, 기반에 연결됐다는 이유로 권한을 넓혀 실행하면 실패다. 같은 관측에 적용할 업무 기준만 바꿨는데 성부의 실행 규칙이나 성령의 관측 도구 설명까지 고쳐야 하면 위격의 경계를 어겼다.",
         "evaluation": "NOT_EVALUATED",
         "evidence": null
       },
