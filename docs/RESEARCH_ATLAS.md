@@ -281,6 +281,8 @@ python3 scripts/research_workflow.py report --work-id bhgman-trinity-20261206
 
 **같은 저장 요청의 응답이 끊겼을 때** 기록 전 중단과 기록 후 중단에서 먼저 할 일은 결과 조회로 같다. 파일이 없으면 생성하고, 목표 바이트가 있으면 재사용하고, 다른 내용이면 보존하고 검토한다. 두 상황이 다른 직접 행동을 요구하는지는 고정한 목표 아래 양쪽에 공통으로 허용되는 행동이 있는지로 가린다. 가능한 상황이 셋 이상이면 전체 후보의 교집합을 확인한다. 파일·Git 이력·편집 보류의 대조 실험은 인역강 조회 ID `airplane-engine-action-pairs-20261207`에 있다.
 
+**세 연구의 근거 그래프**는 비행기 엔진 HOW_TO 홈(`research:module:732c9d99-17d0-4ba5-ae83-15a472964413`)의 `graph/research.ttl`에 있다. 정리한 판본은 `16f2f17dbe0eb7b07afa5e3e5abef62f029bfab0`이다. 같은 홈의 `graph/findings.rq`로 조건별 관측·선행 연구·원문 판본을, `graph/open.rq`로 실제 MOS 작업판의 보류·재개 등 미검증 질문과 인수 조건을 조회한다. README에 SHACL 검사와 Git 원문 대조 명령이 있다.
+
 <a id="trinity-sources"></a>
 
 ### 세 위격의 원문 구축과 파일 복구 실행
