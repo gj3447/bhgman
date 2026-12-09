@@ -67,11 +67,11 @@ app:PlanShape a sh:NodeShape ;
 
 app:StageShape a sh:NodeShape ;
     sh:targetClass app:Stage ; sh:nodeKind sh:IRI ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
-    sh:property [ sh:path app:order ; sh:datatype xsd:integer ; sh:minInclusive 1 ; sh:maxInclusive 5 ; sh:minCount 1 ; sh:maxCount 1 ] ;
-    sh:property [ sh:path app:state ; sh:in ("done" "next" "waiting") ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path app:order ; sh:datatype xsd:integer ; sh:minInclusive 1 ; sh:maxInclusive 6 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path app:state ; sh:in ("done" "next" "waiting" "developing") ; sh:minCount 1 ; sh:maxCount 1 ] ;
     sh:property [ sh:path app:label ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
     sh:property [ sh:path app:accepts ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
-    sh:property [ sh:path app:dependsOn ; sh:class app:Stage ; sh:maxCount 1 ] ;
+    sh:property [ sh:path app:dependsOn ; sh:class app:Stage ; sh:maxCount 2 ] ;
     sh:property [ sh:path app:observedBy ; sh:maxCount 1 ] ;
     sh:sparql [
         sh:message "끝난 단계는 끝나지 않은 단계에 의존할 수 없고, 순서는 의존 방향으로만 증가한다." ;
@@ -93,10 +93,7 @@ app:StageShape a sh:NodeShape ;
                     ?other a app:Stage ; app:state "next" .
                     FILTER (?this != ?other)
                 }
-                UNION
-                {
-                    $this app:label "계정 락" .
-                }
+
             }"""
     ] ;
     sh:sparql [
@@ -107,15 +104,6 @@ app:StageShape a sh:NodeShape ;
                 FILTER (?n >= 4)
                 FILTER NOT EXISTS { $this app:observedBy <bhgman:spirit> }
             }"""
-    ] .
-
-app:ExcludedShape a sh:NodeShape ;
-    sh:targetClass app:Excluded ; sh:nodeKind sh:IRI ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
-    sh:property [ sh:path app:reason ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
-    sh:sparql [
-        sh:message "계정 락은 개발 단계가 아니다." ;
-        sh:select """PREFIX app: <urn:bhgman:app-919:>
-            SELECT $this WHERE { $this a app:Stage }"""
     ] .
 
 app:ObservationShape a sh:NodeShape ;

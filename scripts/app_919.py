@@ -45,10 +45,10 @@ def check(root=ROOT):
         "bhgman:stage-policy": "done",
         "bhgman:stage-axis": "next",
         "bhgman:stage-contrast": "waiting",
+        "bhgman:stage-account-lock": "developing",
         "bhgman:stage-screen": "waiting",
     }
-    excluded = [row["subject"] for row in rows if row["kind"] == "excluded"]
-    if stages != expected or excluded != ["bhgman:excluded-account-lock"]:
-        raise ValueError("개발 단계의 상태나 제외 항목이 계획과 다릅니다.")
+    if stages != expected:
+        raise ValueError("개발 단계의 상태가 계획과 다릅니다.")
     return {"graph_sha256": hashlib.sha256(graph).hexdigest(), "name": "919", "keys": keys,
             "next": nxt[0], "stages": stages}

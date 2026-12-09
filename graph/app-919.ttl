@@ -55,10 +55,17 @@ bhg:stage-contrast a app:Stage ;
     app:order 4 ; app:state "waiting" ; app:label "아래 키" ;
     app:dependsOn bhg:stage-axis ; app:observedBy bhg:spirit ;
     app:accepts "아래 키 로그가 dislike도 epsilon-random도 아니다." .
+bhg:stage-account-lock a app:Stage ;
+    app:order 5 ; app:state "developing" ; app:label "계정 락" ;
+    app:dependsOn bhg:stage-name ; app:observedBy bhg:spirit ;
+    app:accepts "지정한 계정 외에는 919 선반이 열리지 않는다. 구현은 개발 중이다." .
 bhg:stage-screen a app:Stage ;
-    app:order 5 ; app:state "waiting" ; app:label "919 화면" ;
-    app:dependsOn bhg:stage-contrast ; app:observedBy bhg:spirit ;
-    app:accepts "루프백 화면의 이름이 919이다." .
+    app:order 6 ; app:state "waiting" ; app:label "919 화면" ;
+    app:dependsOn bhg:stage-contrast ;
+    app:dependsOn bhg:stage-account-lock ;
+    app:observedBy bhg:spirit ;
+    app:accepts "루프백 화면의 이름이 919이고, 계정 락이 허용한 뒤에만 선반이 열린다." .
 
-bhg:excluded-account-lock a app:Excluded ;
-    app:reason "HOH에 계정마다 앱 락이 없다. 이 계획의 선행 단계가 아니다." .
+bhg:obs-gate a app:Observation ;
+    app:status "CURRENT_CODE" ;
+    app:statement "space_girl_hoh/scripts/nine19.py는 계정 락이 developing인 동안 선반을 403으로 닫는다. 화면 단계는 끝나지 않았다." .

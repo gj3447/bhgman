@@ -371,7 +371,7 @@ river-graph rdf-query --input graph/space-boundary.ttl --query graph/space-bound
 
 ### 919는 어느 키에서 추천하고, 어느 키에서 다른 작품을 여는가
 
-앱 이름은 919이고 구호는 919 베이스 소리다. 오른쪽과 왼쪽은 작품 안 파일 순서다. 위는 추천의 활용이고, 아래는 사용자가 고른 명시적 대조다. 아래 키를 싫어요나 무작위 epsilon으로 구현하지 않는다. 장르 축이 K가 아닌 라벨로 생기기 전에는 장르 거리를 계산하지 않는다. 화면은 아직 `space_girl_hoh`이고 이름을 바꾸지 않았다. [사용자 발화](../provenance/20261209-app-919-user.txt)
+앱 이름은 919이고 구호는 919 베이스 소리다. 오른쪽과 왼쪽은 작품 안 파일 순서다. 위는 추천의 활용이고, 아래는 사용자가 고른 명시적 대조다. 아래 키를 싫어요나 무작위 epsilon으로 구현하지 않는다. 장르 축이 K가 아닌 라벨로 생기기 전에는 장르 거리를 계산하지 않는다. 계정 락이 개발 중인 동안 `space_girl_hoh/scripts/nine19.py`는 선반을 닫는다. 이름 붙인 열람 화면은 아직 아니다. [이름 발화](../provenance/20261209-app-919-user.txt) · [계정 락 발화](../provenance/20261209-app-919-lock-user.txt)
 
 ```sh
 python3 -m unittest tests.test_app_919
@@ -379,7 +379,7 @@ river-graph shacl --input graph/app-919.ttl --shapes graph/app-919.shacl.ttl
 river-graph rdf-query --input graph/app-919.ttl --query graph/app-919.rq --engine oxigraph
 ```
 
-[RDF 원본](../graph/app-919.ttl)이 이름, 네 방향, 개발 단계의 순서를 검사한다. 끝난 단계는 이름과 키 정책이다. 다음 단계는 K가 아닌 장르 축이다. 아래 키 구현과 919 화면은 그 축을 기다린다. 계정 락은 단계가 아니다. 이름을 바꾸거나, 아래 키를 위 키와 같은 정책으로 두거나, 장르 축보다 먼저 아래 키를 끝냈다고 두면 SHACL이 거부한다.
+[RDF 원본](../graph/app-919.ttl)이 이름, 네 방향, 개발 단계의 순서를 검사한다. 끝난 단계는 이름과 키 정책이다. 다음 단계는 K가 아닌 장르 축이다. 아래 키 구현은 그 축을 기다린다. 계정 락은 필요한 단계이고 지금 개발 중이다. 919 화면은 아래 키와 계정 락이 끝나기 전에 열리지 않는다. 이름을 바꾸거나, 아래 키를 위 키와 같은 정책으로 두거나, 장르 축보다 먼저 아래 키를 끝냈다고 두면 SHACL이 거부한다.
 
 <a id="trinity-domain"></a>
 

@@ -743,6 +743,16 @@
       "content_authority": "USER_PRIMARY"
     },
     {
+      "uid": "source:user:app-919-lock",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-12-09",
+      "local_path": "provenance/20261209-app-919-lock-user.txt",
+      "sha256": "6d704baf3c7658160e50b13661f18b05ea4c8f5dcb249bfd60711558fa57190c",
+      "bytes": 87,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
+    },
+    {
       "uid": "source:user:son-jet-engine",
       "source_kind": "USER_MESSAGE",
       "recorded_on": "2026-12-09",
@@ -2128,13 +2138,13 @@
       ]
     },
     {
-      "uid": "bhgman:claim:app-919-next-stage",
+      "uid": "bhgman:claim:app-919-account-lock-developing",
       "authority": "SECONDARY_AI",
       "status": "USER_STATEMENT_SUMMARY",
-      "text": "사용자가 요청한 919 개발 계획에서 다음 구현 단계는 K가 아닌 장르 축이다. 아래 키와 919 화면은 그 축 뒤에 둔다. 계정 락은 단계가 아니다.",
-      "source_quote": "개발 계획 구축해주고",
+      "text": "사용자는 919 개발을 진행하고, 계정 락이 필요하며 지금 개발 중이라고 말했다. 이 요약은 계정 락을 계획의 단계로 두고, 그 구현이 끝났다고 말하지 않는다.",
+      "source_quote": "계정 락도 필요한데 지금 개발중임",
       "source_pins": [
-        "source:user:app-919"
+        "source:user:app-919-lock"
       ]
     },
     {
@@ -2386,6 +2396,11 @@
     }
   ],
   "retired": [
+    {
+      "uid": "bhgman:claim:app-919-next-stage",
+      "reason": "사용자가 계정 락을 필요한 개발 단계로 말했다. 계정 락을 단계에서 빼 둔 요약은 대체됐다.",
+      "replaced_by": "bhgman:claim:app-919-account-lock-developing"
+    },
     {
       "uid": "bhgman:open:mos-identity",
       "reason": "사용자가 지시한 2026-12-03 소유 그래프 조회로 MOS의 이름 풀이와 정의를 확인했다. 확인 내용은 bhgman:claim:mos-identified-by-owner-graph에 있다.",

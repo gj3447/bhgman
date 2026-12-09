@@ -16,6 +16,7 @@ class App919Tests(unittest.TestCase):
         self.assertEqual(result["keys"]["different"], "bhgman:policy-contrast")
         self.assertIn("장르 축", result["next"])
         self.assertEqual(result["stages"]["bhgman:stage-axis"], "next")
+        self.assertEqual(result["stages"]["bhgman:stage-account-lock"], "developing")
         self.assertEqual(result["stages"]["bhgman:stage-screen"], "waiting")
 
     def test_shapes_reject_mixed_down_key_and_rename(self):

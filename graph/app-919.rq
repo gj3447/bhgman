@@ -20,8 +20,5 @@ WHERE {
   } UNION {
     ?subject a app:Stage ; app:state ?value ; app:label ?policy .
     BIND("stage" AS ?kind)
-  } UNION {
-    ?subject a app:Excluded ; app:reason ?value .
-    BIND("excluded" AS ?kind)
   }
 }
