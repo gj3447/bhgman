@@ -494,6 +494,8 @@ HSPINE은 사람의 답을 영수증으로 남기는 별도 프로그램이고 �
 
 주기적 피드백 연구는 자동 검사를 통과한 결과도 표본에 넣어, 사람이 실제로 본 결과가 다음 동종 작업의 판단을 바꿔야 하는지 묻는 방식을 제안한다. 결과 인계 때 묻는 방식과 고정 간격으로 묻는 방식의 재작업·질문 부담은 미측정이다. 인역강에서 `python3 scripts/research_workflow.py report --work-id bhgman-periodic-human-feedback-20261209`로 연구 판본과 출처를 찾을 수 있다.
 
+후속 연구는 전용 HOW_TO `bhgman-human-feedback`에서 이어간다. 인역강의 `python3 scripts/research_modules.py show bhgman-human-feedback`로 연구 홈을 찾는다. 그 홈에서 `python research.py timing`은 시점별 질문·생략 조건과 문헌을, `python research.py trace`는 실제 사용자 발화에서 판단 기준과 검사까지 이어지는 Git 원문을 반환한다.
+
 ## 산소 없이 성층권을 돌파했다는 구절
 
 원작 시는 비행기맨이 “산소도 없이” 성층권 한계를 돌파했다고 말하고, 어떻게 그랬는지는 설명하지 않는다. [시 원문](../history/bhgman_essence/poetry/00-bhgman-keseo-jikyeojusilkkeoya.md)
