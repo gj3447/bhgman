@@ -1,0 +1,72 @@
+@prefix w: <urn:bhgman:altitude:work:> .
+@prefix alt: <urn:bhgman:altitude:> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+w:CollectionShape a sh:NodeShape ; sh:targetNode w:record-20261209 ; sh:class prov:Collection ;
+    sh:property [ sh:path prov:hadMember ; sh:minCount 1 ; sh:class w:Entry ] ;
+    sh:property [ sh:path dct:subject ; sh:hasValue <sym:Character:비행기맨> ; sh:maxCount 1 ] .
+
+w:EntryShape a sh:NodeShape ; sh:targetClass w:Entry ; sh:targetObjectsOf prov:hadMember ;
+    sh:property [ sh:path [ sh:inversePath prov:hadMember ] ; sh:hasValue w:record-20261209 ] ;
+    sh:property [ sh:path dct:title ; sh:languageIn ("ko") ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path dct:description ; sh:languageIn ("ko") ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path w:authority ; sh:in ("USER_PRIMARY" "SECONDARY_AI" "OBSERVED") ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path w:status ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:class w:Entry ] ;
+    sh:property [ sh:path prov:hadPrimarySource ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:or ([ sh:class w:GitSource ] [ sh:class prov:Entity ]) ] .
+
+w:ContentHash sh:path w:sha256 ; sh:pattern "^[a-f0-9]{64}$" ; sh:minCount 1 ; sh:maxCount 1 .
+w:PinShape a sh:NodeShape ; sh:targetClass w:GitSource ; sh:nodeKind sh:IRI ; sh:property w:ContentHash ;
+    sh:property [ sh:path w:revision ; sh:pattern "^[a-f0-9]{40}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:sparql [ sh:message "고정 출처의 URL과 Git 판본이 다르다."@ko ;
+        sh:select """PREFIX w: <urn:bhgman:altitude:work:>
+            SELECT $this WHERE { $this w:revision ?rev .
+            FILTER (!CONTAINS(STR($this), CONCAT("/blob/", ?rev, "/"))) }""" ] .
+
+w:WordsShape a sh:NodeShape ; sh:targetNode w:appearance, alt:intent, <bhgman:source:altitude-creed> ;
+    sh:class w:Entry ; sh:property [ sh:path w:authority ; sh:hasValue "USER_PRIMARY" ] ;
+    sh:property [ sh:path prov:wasAttributedTo ; sh:hasValue w:user ] ;
+    sh:property [ sh:path prov:hadPrimarySource ; sh:class w:GitSource ] .
+w:DraftShape a sh:NodeShape ; sh:targetNode w:constitution-1-9, w:research-constitution ; sh:class w:Entry ;
+    sh:property [ sh:path w:status ; sh:hasValue "USER_REQUESTED_DRAFT" ] ;
+    sh:property [ sh:path w:authority ; sh:hasValue "SECONDARY_AI" ] .
+w:StudyShape a sh:NodeShape ; sh:targetNode <research:work:bhgman-altitude-research-operation-20261209:WHAT_IS> ;
+    sh:property [ sh:path w:modelCostEffect ; sh:hasValue "UNMEASURED" ; sh:maxCount 1 ] .
+w:DeliveryShape a sh:NodeShape ; sh:targetNode w:mos-handoff ; sh:class w:Entry ;
+    sh:property [ sh:path w:recipient ; sh:hasValue <bhgman:program:mos> ; sh:maxCount 1 ] ;
+    sh:property [ sh:path w:status ; sh:hasValue "DELIVERY_CONFIRMED" ] ;
+    sh:property [ sh:path w:readStatus ; sh:hasValue "UNVERIFIED" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path w:adoptionStatus ; sh:hasValue "UNVERIFIED" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:hadPrimarySource ; sh:hasValue w:message-receipt ] .
+w:ReceiptShape a sh:NodeShape ; sh:targetNode w:message-receipt ; sh:property w:ContentHash .
+w:GenerationShape a sh:NodeShape ; sh:targetNode w:image-generation ; sh:class w:Entry ;
+    sh:property [ sh:path w:status ; sh:hasValue "GENERATION_COMPLETED" ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:hasValue w:appearance ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:hasValue w:relay-repair ] .
+w:TransferShape a sh:NodeShape ; sh:targetNode w:native-download ; sh:class w:Entry ;
+    sh:property [ sh:path w:status ; sh:hasValue "IMAGE_TRANSFER_TIMEOUT" ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:hasValue w:image-generation ] .
+w:SameRequestShape a sh:NodeShape ; sh:targetNode w:download-observation ;
+    sh:property [ sh:path w:requestIdSha256 ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^[a-f0-9]{64}$" ] ;
+    sh:sparql [ sh:message "두 관측을 같은 생성 요청으로 결속해야 한다."@ko ;
+        sh:select """PREFIX w: <urn:bhgman:altitude:work:>
+            SELECT $this WHERE { $this w:requestIdSha256 ?id .
+            FILTER NOT EXISTS { w:image-list w:requestIdSha256 ?id } }""" ] .
+w:PortraitShape a sh:NodeShape ; sh:targetNode w:portrait-png ; sh:class w:Entry ; sh:property w:ContentHash ;
+    sh:property [ sh:path w:authority ; sh:hasValue "SECONDARY_AI" ] ;
+    sh:property [ sh:path w:status ; sh:hasValue "PNG_VERIFIED" ] ;
+    sh:property [ sh:path w:canonical ; sh:hasValue false ; sh:maxCount 1 ] ;
+    sh:property [ sh:path w:retrieval ; sh:hasValue "RENDERED_IMAGE_BYTES" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:hasValue w:image-generation ] ;
+    sh:property [ sh:path dct:format ; sh:hasValue "image/png" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path w:width ; sh:datatype xsd:integer ; sh:minInclusive 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path w:height ; sh:datatype xsd:integer ; sh:minInclusive 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path w:bytes ; sh:datatype xsd:integer ; sh:minInclusive 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:sparql [ sh:message "PNG 바이트 식별자와 SHA-256이 다르다."@ko ;
+        sh:select """PREFIX w: <urn:bhgman:altitude:work:> PREFIX prov: <http://www.w3.org/ns/prov#>
+            SELECT $this WHERE { $this w:sha256 ?digest ; prov:hadPrimarySource ?file .
+            FILTER (STR(?file) != CONCAT("urn:sha256:",?digest)) }""" ] .

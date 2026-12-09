@@ -314,6 +314,29 @@ python3 cli.py trinity run recover-file
 
 복구 사례의 목표와 판정 조건은 [프로그램 선언](../programs/recover-file.json)에 있다. `run`은 각 위격에서 사례에 쓰는 조항을 확인하고, 개발 환경에 등록된 `recover-file` 하네스를 호출한다. 하네스는 파일 생성 직후 첫 프로세스를 중단하고 새 프로세스에서 같은 체크포인트를 연다. 모니터는 파일 쓰기 종료 이벤트를 세고 최종 바이트를 읽는다. 최초 쓰기 1회, 재개 후 쓰기 0회, 기준 내용 일치를 포함한 조건이 모두 맞으면 `ACCEPT`, 하나라도 다르거나 관측이 없으면 `HOLD`와 해당 항목을 반환한다. 출력에는 도구와 프로그램의 판본도 있다. 조회한 항목의 누락과 도구 자체의 실행 오류는 각각 구분해서 보고한다. 원문 구축은 Linux의 Python·Git을 사용하고, 복구 실행에는 [인역강 하네스 개발 환경](#개발-목적으로-도구-실행하기)이 필요하다. 이 사례에서 판정 선언을 실행하는 것은 로컬 Python 코드다.
 
+<a id="altitude-work"></a>
+### 고도 스펙트럼에서 MOS 인계와 비행기맨 초상까지
+
+이 기록은 2026년 12월 9일에 무엇을 넘겨받았고 어디까지 확인했는지 답한다. [작업 그래프](../graph/altitude-work.ttl)는 기존 [인역강 연구 원장](https://github.com/gj3447/the-great-flow/blob/bce95f078e0998a3d337a7eaa3d177e7de0d89cc/graph/research-workflow.json)의 작업 UID를 그대로 사용한다. 각 항목에서 `prov:wasDerivedFrom`을 따라가면 선행 항목을, `prov:hadPrimarySource`를 따라가면 해당 판단의 근거를 찾을 수 있다. Git 출처에는 커밋과 파일 바이트의 SHA-256이 있다.
+
+| 다시 물을 질문 | 그때 확인한 답 |
+|---|---|
+| 고도를 내려가면 무엇을 재현할 수 있었나? | 16개 모형 입력에서는 대상과 도구 판본을 보존하면 판정과 근거가 모두 복원됐다. 독립 판독 12건에서 판정·시험명·실패 건수는 모두 일치했지만 원래 반환 위치는 9건만 사전 기준과 일치했다. [독립 판독과 반례](https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/ca6901ce13c4b42324563bfd169535f5fa7c28a2/studies/readback/README.md) |
+| 가성비 모델에 넘길 것은 무엇인가? | 연구 모델이 찾은 판정 조건·근거·반례·판본이다. 에이전트 OS 예제는 12건 중 5건을 운영에서 처리하고 7건을 재연구로 돌려보냈다. GPU 비유와 APT·TPA의 유사성·차이는 [연구·운영 계약 그래프](https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/dd798b423220ab17d9b9af464704e5ef5d261d16/studies/research-operation/handoff.ttl)에 있다. 실제 모델 쌍의 비용 절감은 이 실험에서 측정하지 않았다. |
+| 헌법과 철학은 어디에 남았나? | 연구 홈의 [헌법 v1.0 초안](https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/30feaedffac17efbcd9592f328e0cf0c580ddfa2/CONSTITUTION.md)과 [철학](https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/30feaedffac17efbcd9592f328e0cf0c580ddfa2/PHILOSOPHY.md), 본체의 [기술 헌법 제1조](../CONSTITUTION.md#altitude-spectrum)와 [철학 지도](PHILOSOPHY.md#altitude-spectrum)에 연결했다. |
+| DellTower MOS가 어디까지 받았나? | 검사표의 판정과 원래 위치를 구별하는 설명을 활성 MOS 세션으로 전달했다. 전송 영수증은 확인했고, 수신자의 열람과 MOS 운영 반영은 미확인이다. |
+| 초상의 어느 부분을 사용자가 정했나? | 비행기 머리와 단정한 정장은 [사용자 발화](../provenance/20261209-appearance-user.txt)다. 은빛 기체, 구름 위 활주로와 소매를 매만지는 포즈는 AI가 구체화했다. |
+
+`chatgpt-api`가 입력창에 복원한 과거 미전송 초안은 실패 영수증과 본문 지문을 대조해 확인했다. 그 초안을 백업한 뒤 입력창 두 곳에서 정리하고, 새 대화가 빈 상태로 열리는 것을 확인했다. 이후 초상 한 장의 생성이 완료됐다. 기본 다운로드는 `ImageTransferTimeout`으로 끝났고, 같은 대화에 표시된 PNG 바이트를 받아 보존했다. 로컬 파일 `bhgman-portrait.png`는 1024×1536, 2,650,313바이트이며 SHA-256은 `ef8f4ecc1452d7afcad32b76742006cc5d28872668536c14aa1c24acd9f72357`이다.
+
+아래 질의는 항목별 출처·상태·선행 항목을 반환한다. 선행 항목이 여러 개면 각각 한 행으로 나온다.
+
+```sh
+river-graph rdf-query --engine oxigraph --input graph/altitude-work.ttl --query graph/altitude-work.rq
+river-graph shacl --input graph/altitude-work.ttl --shapes graph/altitude-work.shacl.ttl
+python3 -m unittest discover -s tests -p test_altitude_work.py
+```
+
 <a id="space-boundary"></a>
 
 ### 스페이스걸 연구와 성자·성령 개발은 어디에 있는가

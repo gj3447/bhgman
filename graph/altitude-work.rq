@@ -1,0 +1,20 @@
+PREFIX w: <urn:bhgman:altitude:work:>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+# 항목별 근거와 선행 항목. 복수 입력은 별도 행으로 보존한다.
+SELECT ?entry ?title ?authority ?status ?finding ?input ?evidence ?revision ?sourceHash
+       ?readStatus ?adoptionStatus ?costEffect ?retrieval ?width ?height ?bytes ?fileHash
+WHERE {
+  w:record-20261209 prov:hadMember ?entry .
+  ?entry dct:title ?title ; w:authority ?authority ; w:status ?status ;
+         dct:description ?finding ; prov:hadPrimarySource ?evidence .
+  OPTIONAL { ?entry prov:wasDerivedFrom ?input }
+  OPTIONAL { ?evidence w:revision ?revision }
+  OPTIONAL { ?evidence w:sha256 ?sourceHash }
+  OPTIONAL { ?entry w:readStatus ?readStatus ; w:adoptionStatus ?adoptionStatus }
+  OPTIONAL { ?entry w:modelCostEffect ?costEffect }
+  OPTIONAL { ?entry w:retrieval ?retrieval ; w:width ?width ; w:height ?height ;
+                    w:bytes ?bytes ; w:sha256 ?fileHash }
+}
+ORDER BY ?entry ?input

@@ -1,0 +1,121 @@
+@prefix w: <urn:bhgman:altitude:work:> .
+@prefix alt: <urn:bhgman:altitude:> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# 이 날짜의 대화와 소유 기록에서 확인한 범위. 기존 연구 작업 UID는 인역강 원장의 것을 쓴다.
+w:record-20261209 a prov:Collection ; dct:date "2026-12-09"^^xsd:date ;
+    dct:subject <sym:Character:비행기맨> ; prov:wasAttributedTo w:codex ;
+    prov:hadMember <bhgman:source:altitude-creed>, alt:intent, <research:work:bhgman-altitude-spectrum-theory-20261209:WHAT_IS>, <research:work:bhgman-altitude-spectrum-blind-readback-20261209:WHAT_IS>,
+        <research:work:bhgman-altitude-research-operation-20261209:WHAT_IS>, <research:work:bhgman-agent-os-altitude-handoff-20261209:HOW_TO>, w:research-constitution, <research:work:bhgman-altitude-spectrum-foundations-20261209:WHAT_IS>,
+        w:constitution-1-9, <bhgman:philosophy:altitude-spectrum>, w:mos-handoff,
+        w:appearance, w:relay-repair, w:image-generation, w:native-download, w:portrait-png .
+w:codex a prov:SoftwareAgent ; rdfs:label "작업을 수행하고 근거를 정리한 Codex"@ko .
+w:user a prov:Person ; rdfs:label "사용자"@ko .
+
+<bhgman:source:altitude-creed> a w:Entry ; dct:title "고도 스펙트럼 신조"@ko ;
+    w:authority "USER_PRIMARY" ; w:status "USER_STATEMENT" ; prov:wasAttributedTo w:user ;
+    dct:description "고도에서 자이로 센서까지 의미를 이어 재현할 수 있어야 한다는 사용자 신조."@ko ;
+    prov:hadPrimarySource <https://github.com/gj3447/bhgman/blob/26f0ca5b5b794bd7be94de1dd74ae54f580ba7f1/provenance/20261209-altitude-creed-user.txt> .
+alt:intent a w:Entry ; dct:title "연구 모델과 운영 모델의 분업"@ko ;
+    w:authority "USER_PRIMARY" ; w:status "USER_DIRECTION" ; prov:wasAttributedTo w:user ;
+    dct:description "고성능 AI로 내려가 답을 찾고 가성비 모델로 운영한다. 사용자는 GPU 학습·추론의 비유와 APT·TPA와의 부분 유사성을 제시했다."@ko ;
+    prov:hadPrimarySource <https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/e9dd593a240f4e884dcf3492f6d159b5da3ff111/studies/research-operation/user-request.txt> .
+
+<research:work:bhgman-altitude-spectrum-theory-20261209:WHAT_IS> a w:Entry ; dct:title "판정과 근거를 복원하는 조건"@ko ;
+    w:authority "SECONDARY_AI" ; w:status "FINITE_MODEL_OBSERVED" ;
+    dct:description "대상과 도구 판본을 함께 읽으면 모형 입력 16/16에서 판정과 근거가 복원됐다. 옛 반환 순서를 고정하면 4/16에서 오판했다."@ko ;
+    prov:wasDerivedFrom <bhgman:source:altitude-creed> ; prov:hadPrimarySource <https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/7bf9cf22ab5c1e76f94191945d9fb209d8e16286/README.md> .
+<research:work:bhgman-altitude-spectrum-blind-readback-20261209:WHAT_IS> a w:Entry ; dct:title "독립 판독과 원반환 위치 반례"@ko ;
+    w:authority "SECONDARY_AI" ; w:status "ONE_AI_READER_OBSERVED" ;
+    dct:description "판정·시험명·건수는 각각 12/12, 원래 위치는 9/12 일치했다. 표시 결과가 같아도 원래 위치가 다른 세 사례가 완전 일치 예측을 기각했다."@ko ;
+    prov:wasDerivedFrom <research:work:bhgman-altitude-spectrum-theory-20261209:WHAT_IS> ; prov:hadPrimarySource <https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/ca6901ce13c4b42324563bfd169535f5fa7c28a2/studies/readback/README.md> .
+<research:work:bhgman-altitude-research-operation-20261209:WHAT_IS> a w:Entry ; dct:title "연구에서 운영으로 넘기는 계약"@ko ;
+    w:authority "SECONDARY_AI" ; w:status "LOCAL_GRAPH_CHECKED" ; w:modelCostEffect "UNMEASURED" ;
+    rdfs:seeAlso alt:report-v1, alt:gpu-analogy, alt:apt-analogy, alt:tpa-analogy ;
+    dct:description "연구·운영은 계약과 반례를 공유한다. SHACL에서 의미 훼손 변형 10건을 거부했다. 비교 그래프는 GPU의 단계별 자원 선택, APT의 하향 구체화, TPA의 상향 복원과 각각의 차이를 보존한다."@ko ;
+    prov:wasDerivedFrom alt:intent, <research:work:bhgman-altitude-spectrum-blind-readback-20261209:WHAT_IS> ; prov:hadPrimarySource <https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/dd798b423220ab17d9b9af464704e5ef5d261d16/studies/research-operation/handoff.ttl> .
+<research:work:bhgman-agent-os-altitude-handoff-20261209:HOW_TO> a w:Entry ; dct:title "에이전트 OS 운영 인계 검산"@ko ;
+    w:authority "SECONDARY_AI" ; w:status "REPLAY_OBSERVED" ;
+    dct:description "같은 계약을 읽어 모형 12건 중 5건을 운영에서 처리하고 7건을 재연구로 보냈다. 실제 모델 쌍의 품질·원가 비교는 미측정이다."@ko ;
+    prov:wasDerivedFrom <research:work:bhgman-altitude-research-operation-20261209:WHAT_IS> ; prov:hadPrimarySource <https://github.com/gj3447/HOW_TO_BHGMAN_AGENT_OS/blob/01098ff21b188aebddc4dd43109bf157b4c2b524/altitude/README.md> .
+
+w:research-constitution a w:Entry ; dct:title "고도 스펙트럼 연구 헌법 v1.0"@ko ;
+    w:authority "SECONDARY_AI" ; w:status "USER_REQUESTED_DRAFT" ;
+    dct:description "재현할 질문, 역할, 인계, 보류·재연구, 비용 평가와 개정 책임을 정한 6개 조항 초안."@ko ;
+    prov:wasDerivedFrom <bhgman:source:altitude-creed>, <research:work:bhgman-altitude-research-operation-20261209:WHAT_IS> ; prov:hadPrimarySource <https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/30feaedffac17efbcd9592f328e0cf0c580ddfa2/CONSTITUTION.md> .
+<research:work:bhgman-altitude-spectrum-foundations-20261209:WHAT_IS> a w:Entry ; dct:title "고도 스펙트럼의 철학"@ko ;
+    w:authority "SECONDARY_AI" ; w:status "PUBLISHED_INTERPRETATION" ;
+    dct:description "처음 답을 찾은 다음에도 근거를 따라 판단을 유지하거나 고치는 조건을 설명했다."@ko ;
+    prov:wasDerivedFrom <research:work:bhgman-altitude-spectrum-blind-readback-20261209:WHAT_IS>, <research:work:bhgman-altitude-research-operation-20261209:WHAT_IS> ; prov:hadPrimarySource <https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/30feaedffac17efbcd9592f328e0cf0c580ddfa2/PHILOSOPHY.md> .
+w:constitution-1-9 a w:Entry ; dct:title "비행기맨 기술 헌법 v1.9 제1조"@ko ;
+    w:authority "SECONDARY_AI" ; w:status "USER_REQUESTED_DRAFT" ; dct:isVersionOf <bhgman:constitution> ;
+    dct:hasPart <bhgman:constitution:article:1> ; dct:description "새 관측으로 답을 판단하고 필수 근거가 비면 연구로 돌려보내는 기술 헌법 초안."@ko ;
+    prov:wasDerivedFrom w:research-constitution ; prov:hadPrimarySource <https://github.com/gj3447/bhgman/blob/28d282be9467a98c868452a7350ba7b2a45cb43c/CONSTITUTION.md> .
+<bhgman:philosophy:altitude-spectrum> a w:Entry ; dct:title "비행기맨 철학 지도 반영"@ko ;
+    w:authority "SECONDARY_AI" ; w:status "PUBLISHED_INTERPRETATION" ;
+    dct:description "비행기맨 본체의 철학 문서와 조회 주제에 판정·근거 위치 구별을 반영했다."@ko ;
+    prov:wasDerivedFrom <research:work:bhgman-altitude-spectrum-foundations-20261209:WHAT_IS> ; prov:hadPrimarySource <https://github.com/gj3447/bhgman/blob/28d282be9467a98c868452a7350ba7b2a45cb43c/docs/PHILOSOPHY.md> .
+
+w:mos-handoff a w:Entry ; dct:title "DellTower MOS에 이론 전달"@ko ;
+    w:authority "OBSERVED" ; w:status "DELIVERY_CONFIRMED" ;
+    w:recipient <bhgman:program:mos> ; w:readStatus "UNVERIFIED" ; w:adoptionStatus "UNVERIFIED" ;
+    dct:description "MOS 프로젝트로 보낸 설명이 활성 세션에 전송됐다. 전송 결과에서 열람과 운영 반영은 확인할 수 없다."@ko ;
+    prov:wasDerivedFrom w:constitution-1-9, <bhgman:philosophy:altitude-spectrum> ;
+    prov:hadPrimarySource w:message-receipt .
+w:message-receipt a prov:Entity ; dct:title "해당 전달에 대한 openmsg 표준출력 한 줄"@ko ;
+    w:sha256 "cfb87ed520afc2e449b6e4aebdccb341c57b0aef03592f01afbdc54cde8e74fc" .
+
+w:appearance a w:Entry ; dct:title "높이의 사도 외형에 대한 사용자 설명"@ko ;
+    w:authority "USER_PRIMARY" ; w:status "USER_STATEMENT" ; prov:wasAttributedTo w:user ;
+    dct:subject <sym:Character:비행기맨> ; dct:description "머리가 비행기이고 정장을 입은 깔끔한 사도."@ko ;
+    prov:hadPrimarySource <https://github.com/gj3447/bhgman/blob/15c09e117e367f2832b281e1edc6babc8bc91dcb/provenance/20261209-appearance-user.txt> .
+w:relay-repair a w:Entry ; dct:title "미전송 초안 확인 및 복구"@ko ;
+    w:authority "OBSERVED" ; w:status "RECOVERY_VERIFIED" ;
+    dct:description "첨부가 거절된 미전송 요청의 본문·프로필 지문과 두 입력창의 초안이 일치했다. 복구용 사본을 보관하고 해당 초안만 지운 뒤 새 입력창이 비었음을 확인했다."@ko ;
+    prov:hadPrimarySource w:repair-observation .
+w:repair-observation a prov:Entity ; dct:title "이번 세션에서 대조한 NOT_SENT / ImageAttachmentRejected 영수증과 입력창 확인 결과"@ko .
+w:image-generation a w:Entry ; dct:title "chatgpt-api 비행기맨 초상 생성"@ko ;
+    w:authority "OBSERVED" ; w:status "GENERATION_COMPLETED" ;
+    dct:description "복구 후 원래 생성 도구에서 요청 1건이 접수됐다. 동일 요청의 이미지 목록에 준비된 이미지가 1개 있었다."@ko ;
+    prov:wasDerivedFrom w:appearance, w:relay-repair ; prov:hadPrimarySource w:image-list .
+w:image-list a prov:Entity ; dct:title "동일 요청의 chatgpt-api image list 응답, index 0"@ko .
+w:native-download a w:Entry ; dct:title "기본 다운로드 경로"@ko ;
+    w:authority "OBSERVED" ; w:status "IMAGE_TRANSFER_TIMEOUT" ;
+    dct:description "생성 완료 후 기본 다운로드가 재시도에서도 시간 초과로 끝났다."@ko ;
+    prov:wasDerivedFrom w:image-generation ; prov:hadPrimarySource w:download-observation .
+w:download-observation a prov:Entity ; dct:title "동일 이미지에 대한 image save 종료 결과"@ko .
+w:portrait-png a w:Entry ; dct:title "정장 차림 비행기맨 전신 초상 PNG"@ko ;
+    w:authority "SECONDARY_AI" ; w:status "PNG_VERIFIED" ; w:retrieval "RENDERED_IMAGE_BYTES" ;
+    w:canonical false ; dct:subject <sym:Character:비행기맨> ; dct:format "image/png" ;
+    w:fileName "bhgman-portrait.png" ; w:width 1024 ; w:height 1536 ; w:bytes 2650313 ;
+    w:sha256 "ef8f4ecc1452d7afcad32b76742006cc5d28872668536c14aa1c24acd9f72357" ;
+    dct:description "생성 대화에 표시된 PNG 바이트를 읽어 저장했다. 은빛 기체·활주로·조명은 생성 이미지의 미술 해석이다."@ko ;
+    prov:wasDerivedFrom w:image-generation ; prov:hadPrimarySource <urn:sha256:ef8f4ecc1452d7afcad32b76742006cc5d28872668536c14aa1c24acd9f72357> .
+<urn:sha256:ef8f4ecc1452d7afcad32b76742006cc5d28872668536c14aa1c24acd9f72357> a prov:Entity ;
+    dct:title "로컬에 보존한 초상 원본 바이트"@ko .
+
+# Git blob에서 읽은 파일 본문의 SHA-256 (UTF-8 원문 바이트 전체).
+<https://github.com/gj3447/bhgman/blob/26f0ca5b5b794bd7be94de1dd74ae54f580ba7f1/provenance/20261209-altitude-creed-user.txt> a w:GitSource ; w:revision "26f0ca5b5b794bd7be94de1dd74ae54f580ba7f1" ; w:sha256 "4c9c872a2e4c727f608e75370d192bdb575de1d25c7a8e7c97d4a1dfa35e6b71" .
+<https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/e9dd593a240f4e884dcf3492f6d159b5da3ff111/studies/research-operation/user-request.txt> a w:GitSource ; w:revision "e9dd593a240f4e884dcf3492f6d159b5da3ff111" ; w:sha256 "11ba00854af4351a413e9db062b93f17f6393688904e14084a3ceb31f0e62900" .
+<https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/dd798b423220ab17d9b9af464704e5ef5d261d16/studies/research-operation/handoff.ttl> a w:GitSource ; w:revision "dd798b423220ab17d9b9af464704e5ef5d261d16" ; w:sha256 "28f588b56777ab21ec9606c583b49a952ce17a262110067cc1ff96595ecfe133" .
+<https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/7bf9cf22ab5c1e76f94191945d9fb209d8e16286/README.md> a w:GitSource ; w:revision "7bf9cf22ab5c1e76f94191945d9fb209d8e16286" ; w:sha256 "5db9db99630b1c4335120787e4d4296e7b04c2f23d16f9250d2a93293d2cbf63" .
+<https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/ca6901ce13c4b42324563bfd169535f5fa7c28a2/studies/readback/README.md> a w:GitSource ; w:revision "ca6901ce13c4b42324563bfd169535f5fa7c28a2" ; w:sha256 "91e26ab7e14fecb6325edf388862d4c1799c75b5b8f4bd8ab2b725a1a7953083" .
+<https://github.com/gj3447/HOW_TO_BHGMAN_AGENT_OS/blob/01098ff21b188aebddc4dd43109bf157b4c2b524/altitude/README.md> a w:GitSource ; w:revision "01098ff21b188aebddc4dd43109bf157b4c2b524" ; w:sha256 "5d54329e26d702925d03afd61010186797a6e3abdec4693b4a6583b551ebbe51" .
+<https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/30feaedffac17efbcd9592f328e0cf0c580ddfa2/CONSTITUTION.md> a w:GitSource ; w:revision "30feaedffac17efbcd9592f328e0cf0c580ddfa2" ; w:sha256 "599cae82f597dce05bab54791909f1493b4864bd87d6c748bade3476099593e6" .
+<https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/30feaedffac17efbcd9592f328e0cf0c580ddfa2/PHILOSOPHY.md> a w:GitSource ; w:revision "30feaedffac17efbcd9592f328e0cf0c580ddfa2" ; w:sha256 "08bb532cf57018df04c46b406572971c452b1dacc9fbb6c3d6f9b4394f34a903" .
+<https://github.com/gj3447/bhgman/blob/28d282be9467a98c868452a7350ba7b2a45cb43c/CONSTITUTION.md> a w:GitSource ; w:revision "28d282be9467a98c868452a7350ba7b2a45cb43c" ; w:sha256 "a171d9fefa94020815d321ffa808f9596371c36ba02070a863487cfc385b996b" .
+<https://github.com/gj3447/bhgman/blob/28d282be9467a98c868452a7350ba7b2a45cb43c/docs/PHILOSOPHY.md> a w:GitSource ; w:revision "28d282be9467a98c868452a7350ba7b2a45cb43c" ; w:sha256 "feb79b9d14bc66a522c57318194262d94f596ba5345d989fc6065d7207681fb8" .
+<https://github.com/gj3447/bhgman/blob/15c09e117e367f2832b281e1edc6babc8bc91dcb/provenance/20261209-appearance-user.txt> a w:GitSource ; w:revision "15c09e117e367f2832b281e1edc6babc8bc91dcb" ; w:sha256 "7aae18c612d245e713f1078af5a4b235835b451524da18797bd85b8aacce3cbb" .
+
+# 같은 요청에서 관측된 생성과 다운로드를 잇는다. 요청 ID 자체의 UTF-8 바이트를 해시했다.
+w:image-list w:requestIdSha256 "5d880990214570d8c271e6adf7fc217b2c7ef753987bf6d74be4b7f934250979" .
+w:download-observation w:requestIdSha256 "5d880990214570d8c271e6adf7fc217b2c7ef753987bf6d74be4b7f934250979" .
+
+# 다섯 연구의 모듈별 출처와 인역강 등록은 소유 원장에서 같은 research:work UID로 조회한다.
+w:record-20261209 dct:references <https://github.com/gj3447/the-great-flow/blob/bce95f078e0998a3d337a7eaa3d177e7de0d89cc/graph/research-workflow.json> .
+<https://github.com/gj3447/the-great-flow/blob/bce95f078e0998a3d337a7eaa3d177e7de0d89cc/graph/research-workflow.json> a w:GitSource ; w:revision "bce95f078e0998a3d337a7eaa3d177e7de0d89cc" ; w:sha256 "66fa2f9422657ced75dd9709133bf00f8c5daa1ab00489c62cea3573f66c47a4" .
+w:repair-observation w:failedAt "ImageAttachmentRejected" ; w:priorDelivery "NOT_SENT" ;
+    w:subsequentRefusal "ExistingDraftPresent" ; w:verifiedEditors 2 .

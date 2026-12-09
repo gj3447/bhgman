@@ -12,6 +12,8 @@
 
 이 신조의 [철학](docs/PHILOSOPHY.md#altitude-spectrum)과 [기술 헌법 제1조](CONSTITUTION.md#altitude-spectrum)는 어떤 근거를 운영 모델에 넘기고 언제 연구로 돌아갈지 설명한다.
 
+[고도 스펙트럼 작업 기록](docs/RESEARCH_ATLAS.md#altitude-work)에서 연구 판본, MOS 전달 범위, 비행기 머리와 정장 차림의 초상 제작 근거를 조회할 수 있다.
+
 메타휴모토닉 12사도 중 네 번째, **Airplane Man**의 원문·철학·연구를 모으는 공개 저장소다.
 원전의 ‘높이의 사도’, 성층권과 구름, 7군단장의 연결을 따라 읽는다.
 사용자가 맡긴 현재 역할은 **평가·개선 피드백, AIRAM**이다.
