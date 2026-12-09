@@ -36,6 +36,19 @@ class AltitudeWork(unittest.TestCase):
         self.assertEqual({(r["closeoutState"], r["closeoutRefresh"]) for r in hub},
                          {("ARTIFACTS_COMMITTED", "DEFERRED_AT_CLOSEOUT")})
         self.assertTrue(all(r["refreshEvidence"].endswith("/graph/research-workflow.json") for r in hub))
+        modules = {"WHAT_IS": "research:module:87e69dde-cd0c-4c3f-ba83-456c1286cbdb",
+                   "HOW_TO": "research:module:7108d90c-ee59-4eb0-a6c8-e7433381c342"}
+        for row in hub:
+            _, _, work_id, kind = row["entry"].split(":")
+            self.assertEqual(row["module"], modules[kind])
+            self.assertTrue(row["registeredDocument"].endswith(
+                f"/blob/{row['registeredRevision']}/.research/records/{work_id}/{kind}.source"))
+            self.assertRegex(row["registeredHash"], r"^[0-9a-f]{64}$")
+        predictions = {r["entry"]: r["predictionSource"] for r in hub if "predictionSource" in r}
+        self.assertEqual(set(predictions), {
+            "research:work:bhgman-altitude-spectrum-theory-20261209:WHAT_IS",
+            "research:work:bhgman-altitude-spectrum-blind-readback-20261209:WHAT_IS",
+        })
         png = entries[NS + "portrait-png"]
         self.assertEqual((png["width"], png["height"], png["bytes"], png["retrieval"]),
                          ("1024", "1536", "2650313", "RENDERED_IMAGE_BYTES"))
@@ -47,6 +60,7 @@ class AltitudeWork(unittest.TestCase):
         operating = "research:work:bhgman-agent-os-altitude-handoff-20261209:HOW_TO"
         self.assertEqual(entries[operating]["input"], theory)
         self.assertEqual(entries[theory]["costEffect"], "UNMEASURED")
+        self.assertNotEqual(entries[theory]["sourceHash"], entries[theory]["registeredHash"])
         for row in entries.values():
             if not row["evidence"].startswith("https://github.com/gj3447/bhgman/blob/"):
                 continue
@@ -57,6 +71,10 @@ class AltitudeWork(unittest.TestCase):
     def test_shapes_reject_unsupported_promotions(self):
         source = GRAPH.read_text(encoding="utf-8")
         for old, new in [
+            ("dct:isPartOf <research:module:7108d90c-ee59-4eb0-a6c8-e7433381c342>",
+             "dct:isPartOf <research:module:87e69dde-cd0c-4c3f-ba83-456c1286cbdb>"),
+            ("/.research/records/bhgman-altitude-spectrum-theory-20261209/WHAT_IS.source",
+             "/.research/records/bhgman-altitude-spectrum-blind-readback-20261209/WHAT_IS.source"),
             ('w:readStatus "UNVERIFIED"', 'w:readStatus "READ"'),
             ('w:adoptionStatus "UNVERIFIED"', 'w:adoptionStatus "ADOPTED"'),
             ('w:modelCostEffect "UNMEASURED"', 'w:modelCostEffect "MEASURED"'),

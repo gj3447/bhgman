@@ -85,3 +85,22 @@ w:DashboardFollowupShape a sh:NodeShape ; sh:targetNode w:dashboard-followup-202
     sh:property [ sh:path w:dashboardRefresh ; sh:hasValue "REFRESHED" ; sh:maxCount 1 ] ;
     sh:property [ sh:path prov:hadPrimarySource ; sh:class w:GitSource ; sh:minCount 1 ; sh:maxCount 1 ;
         sh:pattern "^https://github[.]com/gj3447/the-great-flow/blob/[0-9a-f]{40}/graph/research-workflow[.]json$" ] .
+
+# 등록 원문은 해당 작업 ID·역할·소유 모듈·커밋의 보존 경로여야 한다.
+w:RegistrationShape a sh:NodeShape ; sh:targetObjectsOf w:registeredWork ;
+    sh:targetSubjectsOf w:registeredDocument ;
+    sh:property [ sh:path [ sh:inversePath w:registeredWork ] ; sh:hasValue w:record-20261209 ] ;
+    sh:property [ sh:path dct:isPartOf ; sh:class prov:Collection ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:node [ sh:property [ sh:path dct:source ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ] ] ;
+    sh:property [ sh:path w:registeredDocument ; sh:class w:GitSource ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path w:predictionSource ; sh:class w:GitSource ; sh:maxCount 1 ] ;
+    sh:sparql [ sh:message "등록 원문이 작업 ID, 연구 역할 또는 소유 모듈의 Git 판본과 어긋난다."@ko ;
+        sh:select """PREFIX w: <urn:bhgman:altitude:work:>
+            PREFIX dct: <http://purl.org/dc/terms/>
+            SELECT $this WHERE {
+              $this w:registeredDocument ?doc ; dct:isPartOf/dct:source ?repo . ?doc w:revision ?rev .
+              BIND(STRAFTER(STR($this), "research:work:") AS ?key)
+              BIND(CONCAT(STR(?repo), "/blob/", ?rev, "/.research/records/",
+                          STRBEFORE(?key, ":"), "/", STRAFTER(?key, ":"), ".source") AS ?expected)
+              FILTER (STR(?doc) != ?expected)
+            }""" ] .

@@ -136,3 +136,43 @@ w:dashboard-followup-20261209 a prov:Entity ; prov:wasDerivedFrom w:record-20261
     prov:hadPrimarySource <https://github.com/gj3447/the-great-flow/blob/49f4ff6d095bfae2ce852996d800523021fb1059/graph/research-workflow.json> .
 <https://github.com/gj3447/the-great-flow/blob/49f4ff6d095bfae2ce852996d800523021fb1059/graph/research-workflow.json> a w:GitSource ; w:revision "49f4ff6d095bfae2ce852996d800523021fb1059" ;
     w:sha256 "6bc3a1addc8c26cd4a8bbd919be04844870de2c95f1a53b95896232191ccb765" .
+
+# 완료 원장에 기록된 소유 모듈과 보존 원문. 항목을 설명하는 근거와 별도로 조회한다.
+<research:module:87e69dde-cd0c-4c3f-ba83-456c1286cbdb> a prov:Collection ;
+    dct:title "비행기맨 고도 스펙트럼 이론 (WHAT_IS)"@ko ;
+    dct:source <https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY> .
+<research:module:7108d90c-ee59-4eb0-a6c8-e7433381c342> a prov:Collection ;
+    dct:title "비행기맨 에이전트 OS (HOW_TO)"@ko ;
+    dct:source <https://github.com/gj3447/HOW_TO_BHGMAN_AGENT_OS> .
+
+<research:work:bhgman-altitude-spectrum-theory-20261209:WHAT_IS> dct:isPartOf <research:module:87e69dde-cd0c-4c3f-ba83-456c1286cbdb> ;
+    w:registeredDocument <https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/7bf9cf22ab5c1e76f94191945d9fb209d8e16286/.research/records/bhgman-altitude-spectrum-theory-20261209/WHAT_IS.source> ;
+    w:predictionSource <https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/6d14072276301da3dfdec7aecd3095f02b842733/README.md> .
+<https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/7bf9cf22ab5c1e76f94191945d9fb209d8e16286/.research/records/bhgman-altitude-spectrum-theory-20261209/WHAT_IS.source> a w:GitSource ; w:revision "7bf9cf22ab5c1e76f94191945d9fb209d8e16286" ;
+    w:sha256 "5db9db99630b1c4335120787e4d4296e7b04c2f23d16f9250d2a93293d2cbf63" .
+
+<research:work:bhgman-altitude-spectrum-blind-readback-20261209:WHAT_IS> dct:isPartOf <research:module:87e69dde-cd0c-4c3f-ba83-456c1286cbdb> ;
+    w:registeredDocument <https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/ca6901ce13c4b42324563bfd169535f5fa7c28a2/.research/records/bhgman-altitude-spectrum-blind-readback-20261209/WHAT_IS.source> ;
+    w:predictionSource <https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/c90279ba6c581cdfdf5dea1295cafc62b76cf494/studies/readback/README.md> .
+<https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/ca6901ce13c4b42324563bfd169535f5fa7c28a2/.research/records/bhgman-altitude-spectrum-blind-readback-20261209/WHAT_IS.source> a w:GitSource ; w:revision "ca6901ce13c4b42324563bfd169535f5fa7c28a2" ;
+    w:sha256 "91e26ab7e14fecb6325edf388862d4c1799c75b5b8f4bd8ab2b725a1a7953083" .
+
+<research:work:bhgman-altitude-research-operation-20261209:WHAT_IS> dct:isPartOf <research:module:87e69dde-cd0c-4c3f-ba83-456c1286cbdb> ;
+    w:registeredDocument <https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/4c2e989744b507fe74089335502339de9543bd28/.research/records/bhgman-altitude-research-operation-20261209/WHAT_IS.source> .
+<https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/4c2e989744b507fe74089335502339de9543bd28/.research/records/bhgman-altitude-research-operation-20261209/WHAT_IS.source> a w:GitSource ; w:revision "4c2e989744b507fe74089335502339de9543bd28" ;
+    w:sha256 "ee7ab260916d7939d271c64c821d84dbf6f4fbf55f0ca09e617beb5bfc721716" .
+
+<research:work:bhgman-agent-os-altitude-handoff-20261209:HOW_TO> dct:isPartOf <research:module:7108d90c-ee59-4eb0-a6c8-e7433381c342> ;
+    w:registeredDocument <https://github.com/gj3447/HOW_TO_BHGMAN_AGENT_OS/blob/01098ff21b188aebddc4dd43109bf157b4c2b524/.research/records/bhgman-agent-os-altitude-handoff-20261209/HOW_TO.source> .
+<https://github.com/gj3447/HOW_TO_BHGMAN_AGENT_OS/blob/01098ff21b188aebddc4dd43109bf157b4c2b524/.research/records/bhgman-agent-os-altitude-handoff-20261209/HOW_TO.source> a w:GitSource ; w:revision "01098ff21b188aebddc4dd43109bf157b4c2b524" ;
+    w:sha256 "5d54329e26d702925d03afd61010186797a6e3abdec4693b4a6583b551ebbe51" .
+
+<research:work:bhgman-altitude-spectrum-foundations-20261209:WHAT_IS> dct:isPartOf <research:module:87e69dde-cd0c-4c3f-ba83-456c1286cbdb> ;
+    w:registeredDocument <https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/1ac7d7bed3057387d5743f010375f6f5af92d650/.research/records/bhgman-altitude-spectrum-foundations-20261209/WHAT_IS.source> .
+<https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/1ac7d7bed3057387d5743f010375f6f5af92d650/.research/records/bhgman-altitude-spectrum-foundations-20261209/WHAT_IS.source> a w:GitSource ; w:revision "1ac7d7bed3057387d5743f010375f6f5af92d650" ;
+    w:sha256 "08bb532cf57018df04c46b406572971c452b1dacc9fbb6c3d6f9b4394f34a903" .
+
+<https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/6d14072276301da3dfdec7aecd3095f02b842733/README.md> a w:GitSource ;
+    w:revision "6d14072276301da3dfdec7aecd3095f02b842733" ; w:sha256 "ef1b74f04cc0fa529c5b4ed37faf70af0458d854a28e570f258c20d2b2d67752" .
+<https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/c90279ba6c581cdfdf5dea1295cafc62b76cf494/studies/readback/README.md> a w:GitSource ;
+    w:revision "c90279ba6c581cdfdf5dea1295cafc62b76cf494" ; w:sha256 "d0416c029005cb4145c0ce8c25e3c2d5b2b9a5ad4af6f9eec7fa3e3d9561751f" .

@@ -333,7 +333,19 @@ python3 cli.py trinity run recover-file
 
 마감 시 인역강의 원격 대조에서 연구 5건 모두 `PUBLISHED`였고 원장 상태는 `ARTIFACTS_COMMITTED`였다. 당시 서버 부하와 작업 슬롯 점유로 갱신을 보류했다. 후속 일괄 갱신에서 전체 대시보드를 생성·검사했고, 5건 모두 [인역강 완료 원장](https://github.com/gj3447/the-great-flow/blob/49f4ff6d095bfae2ce852996d800523021fb1059/graph/research-workflow.json)에 `COMPLETE`로 게시됐다. 아래 질의의 `dashboardRefresh`는 후속 결과, `closeoutRefresh`는 최초 마감 상태다.
 
-아래 질의는 항목별 출처·상태·선행 항목을 반환한다. 선행 항목이 여러 개면 각각 한 행으로 나온다.
+**오늘의 등록 내역.** 고도 스펙트럼 연구 홈(WHAT_IS)에 네 건, 에이전트 OS 연구 홈(HOW_TO)에 한 건을 등록했다. 아래의 ‘등록 판본’은 인역강 원장이 가리키는 소유 저장소의 원문이다.
+
+| 작업 | 남긴 결과 | 등록 판본 |
+|---|---|---|
+| 고도 스펙트럼 이론 | 16개 입력에서 판정과 근거의 복원 조건을 대조 | [WHAT_IS · 7bf9cf2](https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/7bf9cf22ab5c1e76f94191945d9fb209d8e16286/.research/records/bhgman-altitude-spectrum-theory-20261209/WHAT_IS.source) |
+| 독립 판독 | 작성 이력을 보지 않은 Codex 세션의 첫 답을 사전 기준과 대조 | [WHAT_IS · ca6901c](https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/ca6901ce13c4b42324563bfd169535f5fa7c28a2/.research/records/bhgman-altitude-spectrum-blind-readback-20261209/WHAT_IS.source) |
+| 연구·운영 인계 | GPU·APT·TPA의 부분 유사성과 차이, 운영 모델이 읽을 계약을 연결 | [WHAT_IS · 4c2e989](https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/4c2e989744b507fe74089335502339de9543bd28/.research/records/bhgman-altitude-research-operation-20261209/WHAT_IS.source) |
+| 에이전트 OS 운영 | 고정 계약으로 후보 답을 검산하고 운영 처리와 재연구를 구분 | [HOW_TO · 01098ff](https://github.com/gj3447/HOW_TO_BHGMAN_AGENT_OS/blob/01098ff21b188aebddc4dd43109bf157b4c2b524/.research/records/bhgman-agent-os-altitude-handoff-20261209/HOW_TO.source) |
+| 헌법과 철학 | 연구 헌법 6개 조항 초안과 철학을 작성하고 본체 기술 헌법 v1.9에 연결 | [WHAT_IS · 1ac7d7b](https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/1ac7d7bed3057387d5743f010375f6f5af92d650/.research/records/bhgman-altitude-spectrum-foundations-20261209/WHAT_IS.source) |
+
+독립 판독에서 기각된 것은 **네 항목이 12문항 모두 일치하리라는 사전 예측**이다. 원래 반환 위치에 관한 유보 세 건을 설명하는 반례가 나왔다. 한편 SHACL 검사에서 거부된 것은 ‘MOS 열람 미확인’을 ‘읽음’으로 바꾸는 식으로 기록을 훼손한 시험용 그래프다. [독립 판독의 사전 예측](https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/c90279ba6c581cdfdf5dea1295cafc62b76cf494/studies/readback/README.md) · [그래프 반례 검사](../tests/test_altitude_work.py)
+
+아래 질의는 항목별 출처·상태·선행 항목을 반환한다. 연구 항목의 `module`과 `registeredDocument`는 소유 모듈과 등록 원문을, `registeredHash`는 그 원문의 SHA-256을 가리킨다. `predictionSource`가 있는 실험에서는 판독·측정 전 예측으로 돌아갈 수 있다. 선행 항목이 여러 개면 각각 한 행으로 나온다.
 
 ```sh
 river-graph rdf-query --engine oxigraph --input graph/altitude-work.ttl --query graph/altitude-work.rq
