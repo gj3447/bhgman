@@ -30,6 +30,14 @@ class PhilosophyGraph(unittest.TestCase):
         self.assertEqual(poem["kind"], "bhgman:philosophy:AuthorPoem")
         self.assertIn("#L", poem["url"])
 
+    def test_spectrum_links_the_creed_and_scoped_foundations(self):
+        topic = self.facets["altitude-spectrum"]
+        creed = self.report["sources"]["bhgman:source:altitude-creed"]
+        self.assertIn(creed["uid"], topic["evidence"])
+        self.assertEqual(creed["kind"], "bhgman:philosophy:UserWords")
+        self.assertEqual({link.rsplit("/", 1)[1] for link in topic["technical_records"]},
+                         {"CONSTITUTION.md", "PHILOSOPHY.md"})
+
     def test_comparisons_have_scoped_claims_and_immutable_code_references(self):
         works = [c for f in self.facets.values() for c in f["comparisons"]]
         self.assertEqual({c["year"] for c in works if "year" in c}, {"1962", "1988", "1991", "1998", "2007", "2019"})

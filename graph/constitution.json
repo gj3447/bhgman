@@ -6,9 +6,9 @@
   "status": "IMPLEMENTATION_DESIGN",
   "constitution": {
     "uid": "bhgman:constitution",
-    "version": "1.8",
+    "version": "1.9",
     "path": "CONSTITUTION.md",
-    "sha256": "742738adf91c589efc6dce5becd69dde5f7c7ece569e484497ed8751c2be4c10",
+    "sha256": "a171d9fefa94020815d321ffa808f9596371c36ba02070a863487cfc385b996b",
     "adoption": "USER_REQUESTED_DRAFT",
     "draft_authority": "SECONDARY_AI",
     "request_source": "bhgman:constitution:source:request"
@@ -125,6 +125,20 @@
       "sha256": "98eb02e6d8446e36a91d476f16011fc582b241836c0c88848748dff6ecd173d3",
       "authority": "USER_PRIMARY",
       "quote": "성령에 치우쳐있으면 컴퓨팅 파워와 그 탐색에 더 많은 시간"
+    },
+    {
+      "uid": "bhgman:constitution:source:altitude-creed",
+      "path": "provenance/20261209-altitude-creed-user.txt",
+      "sha256": "4c9c872a2e4c727f608e75370d192bdb575de1d25c7a8e7c97d4a1dfa35e6b71",
+      "authority": "USER_PRIMARY",
+      "quote": "자이로 센서까지 꽉 차있어야"
+    },
+    {
+      "uid": "bhgman:constitution:source:altitude-foundations",
+      "path": "provenance/20261209-altitude-foundations-user.txt",
+      "sha256": "27179ad8d73d088989597d71913f84599a124b645775bdd9e9baa5e1bb57792a",
+      "authority": "USER_PRIMARY",
+      "quote": "고도스펙트럼 에 대한 헌법과 철학"
     }
   ],
   "articles": [
@@ -143,7 +157,9 @@
         "bhgman:constitution:source:trinity-domain",
         "bhgman:constitution:source:altitude",
         "bhgman:constitution:source:gyro",
-        "bhgman:constitution:source:gyro-balance"
+        "bhgman:constitution:source:gyro-balance",
+        "bhgman:constitution:source:altitude-creed",
+        "bhgman:constitution:source:altitude-foundations"
       ],
       "problem": {
         "uid": "bhgman:constitution:problem:identity",
@@ -170,12 +186,12 @@
           "graph/gyro.ttl",
           "scripts/gyro.py"
         ],
-        "remaining": "인역강과 입체운행구름을 넘나드는 작업의 신원·상태 유지와 제조 적용의 실제 실행은 별도 검증 대상이다. 구역 조회는 등록된 노드까지 확인한다."
+        "remaining": "인역강과 입체운행구름을 넘나드는 작업의 신원·상태 유지와 제조 적용의 실제 실행은 별도 검증 대상이다. 구역 조회는 등록된 노드까지 확인한다. 고성능·가성비 모델의 실제 품질과 건당 총비용은 미측정이다."
       },
       "criterion": {
         "uid": "bhgman:constitution:criterion:identity",
-        "label": "작업을 시작한 에이전트가 대상 자원이 입운구 안인지와 그 자원의 권한을 누가 정하는지를 조회로 답한다. 도메인을 바꾸어도 성부의 실행 절차를 재사용한다. 성자는 적용 범위와 채택 기준을 구체화하고, 자이로 기계의 도구 설명을 통해 성령에 필요한 관측을 요청한다.",
-        "counterexample": "구역 밖 자원을 확인 없이 쓰거나, 기반에 연결됐다는 이유로 권한을 넓혀 실행하면 실패다. 같은 관측에 적용할 업무 기준만 바꿨는데 성부의 실행 규칙이나 성령의 관측 도구 설명까지 고쳐야 하면 위격의 경계를 어겼다.",
+        "label": "작업을 시작한 에이전트가 대상 자원이 입운구 안인지와 그 자원의 권한을 누가 정하는지를 조회로 답한다. 도메인을 바꾸어도 성부의 실행 절차를 재사용한다. 성자는 적용 범위와 채택 기준을 구체화하고, 자이로 기계의 도구 설명을 통해 성령에 필요한 관측을 요청한다. 연구·운영 인계에서 새 관측을 적용하고, 필요한 원래 위치를 복원할 수 없으면 재연구한다.",
+        "counterexample": "구역 밖 자원을 확인 없이 쓰거나, 기반에 연결됐다는 이유로 권한을 넓혀 실행하면 실패다. 같은 관측에 적용할 업무 기준만 바꿨는데 성부의 실행 규칙이나 성령의 관측 도구 설명까지 고쳐야 하면 위격의 경계를 어겼다. 표시 순서만 알려진 값을 도구가 원래 반환한 위치라고 단정하면 실패다.",
         "evaluation": "NOT_EVALUATED",
         "evidence": null
       },

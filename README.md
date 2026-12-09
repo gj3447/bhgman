@@ -10,11 +10,13 @@
 
 > 비행기맨 고도가 스펙트럼 처럼 자이로 센서까지 꽉 차있어야, 시멘틱 내용 기반으로 재현해낼수 있다
 
+이 신조의 [철학](docs/PHILOSOPHY.md#altitude-spectrum)과 [기술 헌법 제1조](CONSTITUTION.md#altitude-spectrum)는 어떤 근거를 운영 모델에 넘기고 언제 연구로 돌아갈지 설명한다.
+
 메타휴모토닉 12사도 중 네 번째, **Airplane Man**의 원문·철학·연구를 모으는 공개 저장소다.
 원전의 ‘높이의 사도’, 성층권과 구름, 7군단장의 연결을 따라 읽는다.
 사용자가 맡긴 현재 역할은 **평가·개선 피드백, AIRAM**이다.
 
-시의 화자가 서 있는 바다에서 성층권의 정점, 구름과 강, 삼위일체의 작업판까지 열 가지 질문으로 따라갈 수 있다. `python3 cli.py philosophy --topic omc-hswm-usl`은 입체운행구름·HSWM·USL의 관계별 출처와 MOS에서 개정에 따라 판정이 달라지는 예시를 반환한다. [비행기맨의 철학](docs/PHILOSOPHY.md)
+시의 화자가 서 있는 바다에서 성층권의 정점, 구름과 강, 삼위일체의 작업판까지 여러 질문으로 따라갈 수 있다. `python3 cli.py philosophy --topic omc-hswm-usl`은 입체운행구름·HSWM·USL의 관계별 출처와 MOS에서 개정에 따라 판정이 달라지는 예시를 반환한다. [비행기맨의 철학](docs/PHILOSOPHY.md)
 
 ## 비행기맨의 삼위일체
 

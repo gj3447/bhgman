@@ -12,6 +12,15 @@
 
 **구름과 강.** 역사 문헌은 구름을 상호 인정과 비대칭적 결합의 문제로 읽었다. 이후 사용자는 비행기맨이 인역강의 지류를 타고 도착하고 입체운행구름에 접속한다고 적었다. 기술 헌법에서는 구름이 실행 자원을, 강이 연구 홈과 작업 기록을 맡는다. 둘을 함께 읽으면 작업이 *어디에서 가능해지는지*와 그 작업의 결과를 *어디에서 다시 찾을지*를 따로 물을 수 있다. #8 OM을 OMC 전체와 동일시했던 기록에는 사용자 정정이 있고 OMC의 내부 구성은 잠정적이다. [OMC 정정 기록](../history/bhgman_essence/essence/02-relation-to-omc.md) · [지류와 접속 발화](../provenance/20261203-tributary-arrival-user.txt) · [헌법 제1조](../CONSTITUTION.md#article-1)
 
+<a id="altitude-spectrum"></a>
+## 고도 스펙트럼의 철학
+
+‘실패가 없으면 채택한다’는 판단에서 출발해 보자. 어느 시험인지, 무엇을 실패로 셌는지, 보고서에서 그 값을 어디서 읽었는지를 차례로 물을 수 있다. **고도가 내려간다**는 것은 위에서 한 말이 아래에서 무엇을 관측하면 참이거나 틀릴지 구체화된다는 뜻이다. **스펙트럼이 차 있다**는 신조를 이 글에서는 다음 사람이 그 관측을 따라 판단을 다시 내릴 수 있을 만큼 뜻이 이어져 있다는 말로 읽는다. [사용자의 신조](../provenance/20261209-altitude-creed-user.txt) · [연구 레포의 철학 전문](https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/30feaedffac17efbcd9592f328e0cf0c580ddfa2/PHILOSOPHY.md)
+
+판정과 근거의 자리는 다르게 보존될 수 있다. 표시 순서를 바꾼 보고서에서도 ‘초록 시험, 실패 0건’이라는 이름과 값은 살아남는다. 초록을 채택하는 이유는 알 수 있지만, 그 값이 도구에서 첫째로 나왔는지 둘째로 나왔는지는 두 이력이 모두 가능하다. 필요한 질문이 그 위치에까지 이르면 원본 위치나 순서 보존 계약을 찾아야 한다. 이때 미상으로 두는 판단도 재현할 수 있는 지식의 일부다. [독립 판독과 순서 반례](https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/ca6901ce13c4b42324563bfd169535f5fa7c28a2/studies/readback/README.md)
+
+연구에서 고성능 AI가 얻은 답을 운영의 가성비 모델이 이어받을 때도 같은 원리가 적용된다. 답이 바뀌는 조건을 함께 넘겨야 다음 모델이 다른 관측에서 다른 결론을 낼 수 있다. 사용자의 GPU 학습·추론 비유는 탐색 비용을 앞에서 치르는 구조를 설명한다. 여기서 전달되는 것은 판정 계약과 근거다. APT가 요구를 구현으로 구체화하고 TPA가 코드에서 설계를 복원하는 두 방향은, 고도를 내려가 답을 찾고 관측에서 그 근거를 거슬러 올라가는 과정과 부분적으로 닮았다. [헌법 제1조](../CONSTITUTION.md#altitude-spectrum) · [비유와 비교의 근거](https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/4c2e989744b507fe74089335502339de9543bd28/studies/research-operation/README.md)
+
 ## 작업에서 드러나는 철학
 
 | 질문 | 원전·기술 문서에서 나오는 답 | 구체적으로 다시 물을 점 |
@@ -69,8 +78,9 @@ R2에서 성공한 검사도 R3 요구에는 쓸 수 없다. 반대로 범위가
 python3 cli.py philosophy --topic voice
 python3 cli.py philosophy --topic trinity
 python3 cli.py philosophy --topic gyro
+python3 cli.py philosophy --topic altitude-spectrum
 ```
 
-주제 키는 `voice`, `height`, `cloud`, `cover`, `methods`, `translation`, `feedback`, `trinity`, `gyro`, `omc-hswm-usl`이다. 예를 들어 `height`의 `atlas_nodes[].qualified_participants`에는 수직축의 세 참여자와 각자의 역할이 나온다. `voice`의 `atlas_nodes[].reading_status`에는 산소 구절에 관한 독해마다 판정 상태가 나온다. `gyro`의 `comparisons`에는 자원 배분 논문의 비교 근거와 적용 한계가 함께 나온다.
+주제 키는 `voice`, `height`, `cloud`, `cover`, `methods`, `translation`, `feedback`, `trinity`, `gyro`, `omc-hswm-usl`, `altitude-spectrum`이다. 예를 들어 `height`의 `atlas_nodes[].qualified_participants`에는 수직축의 세 참여자와 각자의 역할이 나온다. `voice`의 `atlas_nodes[].reading_status`에는 산소 구절에 관한 독해마다 판정 상태가 나온다. `gyro`의 `comparisons`에는 자원 배분 논문의 비교 근거와 적용 한계가 함께 나온다.
 
 그래프의 주체는 사도 #4의 기존 식별자다. 주제 사이의 `ph:drawsOn`은 이번 독해에서 어떤 논점을 앞세웠는지 표시한다. `prov:wasDerivedFrom`은 근거 자료, `ph:focus`는 아틀라스의 기존 식별자, `ph:openQuestion`은 미결 기록을 가리킨다. 논문·코드는 별도 `ph:Comparison`의 대상으로만 연결한다. 조회기는 SHACL을 통과한 스냅샷을 읽고, 고정 Git 판본의 원문 바이트와 인용 위치를 확인한다. [RDF](../graph/philosophy.ttl) · [SHACL](../graph/philosophy.shacl.ttl) · [SPARQL](../graph/philosophy.rq) · [인역강 연구 기록](https://github.com/gj3447/the-great-flow/blob/a99326f0df3d786a460cf0d6a1c5ce0ad5b77a15/data/research-organization/bhgman-philosophy-20261206/WHAT_IS.md)

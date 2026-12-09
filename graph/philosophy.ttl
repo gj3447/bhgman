@@ -11,7 +11,7 @@ ph:map a ph:Synthesis ; ph:subject <bhgman:persona:airplane-man> ;
     dc:creator "Codex" ; dc:created "2026-12-06"^^xsd:date ;
     ph:authority "SECONDARY_AI" ; ph:sourceRevision "142d7bbc0340e37cf9b04d54e1472658e2256e01" ;
     prov:wasDerivedFrom <research:work:bhgman-philosophy-20261206:WHAT_IS> ;
-    ph:facet ph:voice, ph:height, ph:cloud, ph:cover, ph:methods, ph:translation, ph:feedback, ph:trinity, ph:gyro, ph:omc-hswm-usl .
+    ph:facet ph:voice, ph:height, ph:cloud, ph:cover, ph:methods, ph:translation, ph:feedback, ph:trinity, ph:gyro, ph:omc-hswm-usl, ph:altitude-spectrum .
 
 <research:work:bhgman-philosophy-20261206:WHAT_IS> ph:module <research:module:985e2169-6f9b-4627-b21a-2ea6c33426be> ;
     ph:revision "d3075321e44fbb926fdf4f364a204bab8dd90045" ;
@@ -32,6 +32,24 @@ ph:height a ph:Facet ; dc:title "높이와 수직축" ;
     prov:wasDerivedFrom <source:sym:core>, <source:sym:index>, <bhgman:source:altitude-reading>, <source:history:faith-poem> ;
     ph:focus <bhgman:topic:vertical-axis-4-8-10> ;
     ph:drawsOn ph:voice .
+
+ph:altitude-spectrum a ph:Facet ; dc:title "고도 스펙트럼과 판단의 재현" ;
+    ph:question "같은 판단을 다른 모델에 맡길 때 무엇을 남겨야 새 관측에서 답을 고칠 수 있는가?" ;
+    ph:reading "연구자는 목적에서 판정 기준과 자이로의 관측까지 내려가 답·근거·반례를 연결한다. 운영 모델은 남겨진 뜻으로 현재 관측을 다시 판단한다." ;
+    ph:limit "이름과 실패 건수가 보존되어도 표시 순서만으로 원래 반환 위치를 단정할 수 없다. 모델 교체의 품질과 비용은 실측할 문제다." ;
+    prov:wasDerivedFrom <bhgman:source:altitude-creed>, <bhgman:source:altitude-foundations>, <bhgman:source:gyro-user> ;
+    ph:focus <bhgman:trinity:son>, <bhgman:trinity:spirit> ;
+    ph:drawsOn ph:height, ph:gyro, ph:translation ;
+    rdfs:seeAlso <https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/30feaedffac17efbcd9592f328e0cf0c580ddfa2/PHILOSOPHY.md>, <https://github.com/gj3447/WHAT_IS_BHGMAN_ALTITUDE_SPECTRUM_THEORY/blob/30feaedffac17efbcd9592f328e0cf0c580ddfa2/CONSTITUTION.md> .
+
+<bhgman:source:altitude-creed> a ph:Evidence ; ph:kind ph:UserWords ; dc:title "고도 스펙트럼 신조" ;
+    ph:path "provenance/20261209-altitude-creed-user.txt" ; ph:anchor "시멘틱 내용 기반으로 재현해낼수 있다" ;
+    ph:revision "26f0ca5b5b794bd7be94de1dd74ae54f580ba7f1" ;
+    ph:sha256 "4c9c872a2e4c727f608e75370d192bdb575de1d25c7a8e7c97d4a1dfa35e6b71" .
+<bhgman:source:altitude-foundations> a ph:Evidence ; ph:kind ph:UserWords ; dc:title "헌법과 철학 작성 요청" ;
+    ph:path "provenance/20261209-altitude-foundations-user.txt" ; ph:anchor "고도스펙트럼 에 대한 헌법과 철학" ;
+    ph:revision "bf794be7e0a6ef29824b5c1d1b900c142aee1b2d" ;
+    ph:sha256 "27179ad8d73d088989597d71913f84599a124b645775bdd9e9baa5e1bb57792a" .
 
 ph:cloud a ph:Facet ; dc:title "구름과 강에 대한 의존" ;
     ph:question "모든 곳을 덮는 존재가 왜 특정한 구름과 강을 필요로 하는가?" ;

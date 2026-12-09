@@ -23,7 +23,7 @@ ph:StudyShape a sh:NodeShape ; sh:targetNode <research:work:bhgman-philosophy-20
     sh:property [ sh:path ph:module ; sh:hasValue <research:module:985e2169-6f9b-4627-b21a-2ea6c33426be> ; sh:maxCount 1 ] .
 
 ph:FacetShape a sh:NodeShape ; sh:targetClass ph:Facet ;
-    sh:targetNode ph:voice, ph:height, ph:cloud, ph:cover, ph:methods, ph:translation, ph:feedback, ph:trinity, ph:gyro, ph:omc-hswm-usl ;
+    sh:targetNode ph:voice, ph:height, ph:cloud, ph:cover, ph:methods, ph:translation, ph:feedback, ph:trinity, ph:gyro, ph:omc-hswm-usl, ph:altitude-spectrum ;
     sh:class ph:Facet ; sh:closed true ; sh:ignoredProperties (rdf:type) ; sh:property ph:Title, ph:Limit ;
     sh:property [ sh:path [ sh:inversePath ph:facet ] ; sh:hasValue ph:map ] ;
     sh:property [ sh:path ph:question ; sh:datatype xsd:string ; sh:minLength 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;

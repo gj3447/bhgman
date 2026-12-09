@@ -97,7 +97,10 @@ def validate(root, data):
         for path in contract.values():
             local_file(root, path)
     if version >= (1, 8):
-        for name in ("altitude", "gyro", "gyro-balance"):
+        names = ["altitude", "gyro", "gyro-balance"]
+        if version >= (1, 9):
+            names.extend(["altitude-creed", "altitude-foundations"])
+        for name in names:
             uid = f"bhgman:constitution:source:{name}"
             if uid not in articles[0]["sources"] or sources[uid]["authority"] != "USER_PRIMARY":
                 fail(f"article 1 lacks the user's source for {name}")

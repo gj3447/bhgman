@@ -59,7 +59,7 @@ class ConstitutionDeclaration(unittest.TestCase):
             del d["articles"][0]["domain_contract"]
 
         self.rejected(drop_older_boundary)
-        for name in ("altitude", "gyro", "gyro-balance"):
+        for name in ("altitude", "gyro", "gyro-balance", "altitude-creed", "altitude-foundations"):
             uid = f"bhgman:constitution:source:{name}"
             with self.subTest(source=uid):
                 self.rejected(lambda d: d["articles"][0]["sources"].remove(uid))
