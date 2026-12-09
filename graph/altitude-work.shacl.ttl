@@ -76,3 +76,12 @@ w:HubSnapshotShape a sh:NodeShape ; sh:targetNode w:record-20261209 ;
     sh:property [ sh:path w:publication ; sh:hasValue "PUBLISHED" ; sh:maxCount 1 ] ;
     sh:property [ sh:path w:workflowState ; sh:hasValue "ARTIFACTS_COMMITTED" ; sh:maxCount 1 ] ;
     sh:property [ sh:path w:dashboardRefresh ; sh:hasValue "DEFERRED_AT_CLOSEOUT" ; sh:maxCount 1 ] .
+
+w:DashboardFollowupShape a sh:NodeShape ; sh:targetNode w:dashboard-followup-20261209 ;
+    sh:class prov:Entity ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:hasValue w:record-20261209 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:generatedAtTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ] ;
+    sh:property [ sh:path w:workflowState ; sh:hasValue "COMPLETE" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path w:dashboardRefresh ; sh:hasValue "REFRESHED" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:hadPrimarySource ; sh:class w:GitSource ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:pattern "^https://github[.]com/gj3447/the-great-flow/blob/[0-9a-f]{40}/graph/research-workflow[.]json$" ] .

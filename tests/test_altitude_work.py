@@ -32,7 +32,10 @@ class AltitudeWork(unittest.TestCase):
         hub = [row for row in entries.values() if "publication" in row]
         self.assertEqual(len(hub), 5)
         self.assertEqual({(r["publication"], r["workflowState"], r["dashboardRefresh"]) for r in hub},
-                         {("PUBLISHED", "ARTIFACTS_COMMITTED", "DEFERRED_AT_CLOSEOUT")})
+                         {("PUBLISHED", "COMPLETE", "REFRESHED")})
+        self.assertEqual({(r["closeoutState"], r["closeoutRefresh"]) for r in hub},
+                         {("ARTIFACTS_COMMITTED", "DEFERRED_AT_CLOSEOUT")})
+        self.assertTrue(all(r["refreshEvidence"].endswith("/graph/research-workflow.json") for r in hub))
         png = entries[NS + "portrait-png"]
         self.assertEqual((png["width"], png["height"], png["bytes"], png["retrieval"]),
                          ("1024", "1536", "2650313", "RENDERED_IMAGE_BYTES"))
@@ -59,6 +62,8 @@ class AltitudeWork(unittest.TestCase):
             ('w:modelCostEffect "UNMEASURED"', 'w:modelCostEffect "MEASURED"'),
             ('w:retrieval "RENDERED_IMAGE_BYTES"', 'w:retrieval "NATIVE_DOWNLOAD"'),
             ('w:dashboardRefresh "DEFERRED_AT_CLOSEOUT"', 'w:dashboardRefresh "REFRESHED"'),
+            ('w:dashboardRefresh "REFRESHED" ;\n    prov:hadPrimarySource',
+             'w:dashboardRefresh "REFRESHED" ;\n    dct:references'),
             ('w:canonical false', 'w:canonical true'),
             ('w:status "USER_REQUESTED_DRAFT"', 'w:status "USER_ADOPTED"'),
         ]:

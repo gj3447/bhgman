@@ -329,7 +329,7 @@ python3 cli.py trinity run recover-file
 
 `chatgpt-api`가 입력창에 복원한 과거 미전송 초안은 실패 영수증과 본문 지문을 대조해 확인했다. 그 초안을 백업한 뒤 입력창 두 곳에서 정리하고, 새 대화가 빈 상태로 열리는 것을 확인했다. 이후 초상 한 장의 생성이 완료됐다. 기본 다운로드는 `ImageTransferTimeout`으로 끝났고, 같은 대화에 표시된 PNG 바이트를 받아 보존했다. 로컬 파일 `bhgman-portrait.png`는 1024×1536, 2,650,313바이트이며 SHA-256은 `ef8f4ecc1452d7afcad32b76742006cc5d28872668536c14aa1c24acd9f72357`이다.
 
-마감 시 인역강의 원격 대조에서 연구 5건 모두 `PUBLISHED`였고 원장 상태는 `ARTIFACTS_COMMITTED`였다. 서버 CPU 부하와 같은 작업 슬롯의 점유로 전체 대시보드 갱신은 실행 대기에서 종료됐다.
+마감 시 인역강의 원격 대조에서 연구 5건 모두 `PUBLISHED`였고 원장 상태는 `ARTIFACTS_COMMITTED`였다. 당시 서버 부하와 작업 슬롯 점유로 갱신을 보류했다. 후속 일괄 갱신에서 전체 대시보드를 생성·검사했고, 5건 모두 [인역강 완료 원장](https://github.com/gj3447/the-great-flow/blob/49f4ff6d095bfae2ce852996d800523021fb1059/graph/research-workflow.json)에 `COMPLETE`로 게시됐다. 아래 질의의 `dashboardRefresh`는 후속 결과, `closeoutRefresh`는 최초 마감 상태다.
 
 아래 질의는 항목별 출처·상태·선행 항목을 반환한다. 선행 항목이 여러 개면 각각 한 행으로 나온다.
 

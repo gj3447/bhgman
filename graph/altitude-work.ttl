@@ -128,3 +128,11 @@ w:record-20261209 w:registeredWork <research:work:bhgman-altitude-spectrum-theor
         <research:work:bhgman-altitude-spectrum-foundations-20261209:WHAT_IS> ;
     w:publication "PUBLISHED" ; w:workflowState "ARTIFACTS_COMMITTED" ;
     w:dashboardRefresh "DEFERRED_AT_CLOSEOUT" .
+
+# 앞선 마감에서 확인하지 못한 대시보드의 후속 관측.
+w:dashboard-followup-20261209 a prov:Entity ; prov:wasDerivedFrom w:record-20261209 ;
+    prov:generatedAtTime "2026-12-09T08:02:20Z"^^xsd:dateTime ;
+    w:workflowState "COMPLETE" ; w:dashboardRefresh "REFRESHED" ;
+    prov:hadPrimarySource <https://github.com/gj3447/the-great-flow/blob/49f4ff6d095bfae2ce852996d800523021fb1059/graph/research-workflow.json> .
+<https://github.com/gj3447/the-great-flow/blob/49f4ff6d095bfae2ce852996d800523021fb1059/graph/research-workflow.json> a w:GitSource ; w:revision "49f4ff6d095bfae2ce852996d800523021fb1059" ;
+    w:sha256 "6bc3a1addc8c26cd4a8bbd919be04844870de2c95f1a53b95896232191ccb765" .
