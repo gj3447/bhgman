@@ -15,6 +15,8 @@ class App919Tests(unittest.TestCase):
         self.assertEqual(result["keys"]["similar"], "bhgman:policy-exploit")
         self.assertEqual(result["keys"]["different"], "bhgman:policy-contrast")
         self.assertIn("장르 축", result["next"])
+        self.assertEqual(result["stages"]["bhgman:stage-axis"], "next")
+        self.assertEqual(result["stages"]["bhgman:stage-screen"], "waiting")
 
     def test_shapes_reject_mixed_down_key_and_rename(self):
         graph = (ROOT / "graph/app-919.ttl").read_text(encoding="utf-8")
@@ -22,6 +24,8 @@ class App919Tests(unittest.TestCase):
         rejected = [
             graph.replace('app:name "919"', 'app:name "920"'),
             graph.replace("app:usesPolicy bhg:policy-contrast", "app:usesPolicy bhg:policy-exploit"),
+            graph.replace('bhg:stage-contrast a app:Stage ;\n    app:order 4 ; app:state "waiting"',
+                          'bhg:stage-contrast a app:Stage ;\n    app:order 4 ; app:state "done"'),
         ]
         for text in rejected:
             with tempfile.TemporaryDirectory() as directory:

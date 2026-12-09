@@ -39,4 +39,16 @@ def check(root=ROOT):
         raise ValueError("919의 이름, 구호, 네 방향 정책이 발화와 다릅니다.")
     if banned != {"dislike", "epsilon-random"} or len(nxt) != 1:
         raise ValueError("아래 키의 금지 정책이나 다음 단계가 비어 있습니다.")
-    return {"graph_sha256": hashlib.sha256(graph).hexdigest(), "name": "919", "keys": keys, "next": nxt[0]}
+    stages = {row["subject"]: row["value"] for row in rows if row["kind"] == "stage"}
+    expected = {
+        "bhgman:stage-name": "done",
+        "bhgman:stage-policy": "done",
+        "bhgman:stage-axis": "next",
+        "bhgman:stage-contrast": "waiting",
+        "bhgman:stage-screen": "waiting",
+    }
+    excluded = [row["subject"] for row in rows if row["kind"] == "excluded"]
+    if stages != expected or excluded != ["bhgman:excluded-account-lock"]:
+        raise ValueError("개발 단계의 상태나 제외 항목이 계획과 다릅니다.")
+    return {"graph_sha256": hashlib.sha256(graph).hexdigest(), "name": "919", "keys": keys,
+            "next": nxt[0], "stages": stages}

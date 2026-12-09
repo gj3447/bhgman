@@ -338,7 +338,7 @@ river-graph shacl --input graph/app-919.ttl --shapes graph/app-919.shacl.ttl
 river-graph rdf-query --input graph/app-919.ttl --query graph/app-919.rq --engine oxigraph
 ```
 
-[RDF 원본](../graph/app-919.ttl)이 이름, 네 방향, 다음 구현 단계를 검사한다. 이름을 바꾸거나 아래 키를 위 키와 같은 정책으로 두면 SHACL이 거부한다.
+[RDF 원본](../graph/app-919.ttl)이 이름, 네 방향, 개발 단계의 순서를 검사한다. 끝난 단계는 이름과 키 정책이다. 다음 단계는 K가 아닌 장르 축이다. 아래 키 구현과 919 화면은 그 축을 기다린다. 계정 락은 단계가 아니다. 이름을 바꾸거나, 아래 키를 위 키와 같은 정책으로 두거나, 장르 축보다 먼저 아래 키를 끝냈다고 두면 SHACL이 거부한다.
 
 <a id="trinity-domain"></a>
 

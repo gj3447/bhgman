@@ -35,3 +35,30 @@ bhg:viewer-space-girl a app:Viewer ;
 bhg:obs-epsilon a app:Observation ;
     app:status "CURRENT_CODE" ;
     app:statement "space_girl_hoh의 similar와 different가 같은 epsilon 0.1 혼합을 쓴다. 그 혼합은 919의 아래 키가 아니다." .
+
+bhg:plan919 a app:Plan ;
+    app:judgedBy bhg:son ;
+    prov:wasDerivedFrom bhg:source-app-919 .
+
+bhg:stage-name a app:Stage ;
+    app:order 1 ; app:state "done" ; app:label "이름" ;
+    app:accepts "발화의 앱 이름이 919이다." .
+bhg:stage-policy a app:Stage ;
+    app:order 2 ; app:state "done" ; app:label "키 정책" ;
+    app:dependsOn bhg:stage-name ;
+    app:accepts "위는 exploit이고 아래는 explicit-contrast이다." .
+bhg:stage-axis a app:Stage ;
+    app:order 3 ; app:state "next" ; app:label "장르 축" ;
+    app:dependsOn bhg:stage-policy ;
+    app:accepts "K가 아닌 장르 라벨이 작품에 있다." .
+bhg:stage-contrast a app:Stage ;
+    app:order 4 ; app:state "waiting" ; app:label "아래 키" ;
+    app:dependsOn bhg:stage-axis ; app:observedBy bhg:spirit ;
+    app:accepts "아래 키 로그가 dislike도 epsilon-random도 아니다." .
+bhg:stage-screen a app:Stage ;
+    app:order 5 ; app:state "waiting" ; app:label "919 화면" ;
+    app:dependsOn bhg:stage-contrast ; app:observedBy bhg:spirit ;
+    app:accepts "루프백 화면의 이름이 919이다." .
+
+bhg:excluded-account-lock a app:Excluded ;
+    app:reason "HOH에 계정마다 앱 락이 없다. 이 계획의 선행 단계가 아니다." .

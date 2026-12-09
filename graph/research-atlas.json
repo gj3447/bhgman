@@ -2116,6 +2116,16 @@
       "source_pins": [
         "source:user:app-919"
       ]
+    },
+    {
+      "uid": "bhgman:claim:app-919-next-stage",
+      "authority": "SECONDARY_AI",
+      "status": "USER_STATEMENT_SUMMARY",
+      "text": "사용자가 요청한 919 개발 계획에서 다음 구현 단계는 K가 아닌 장르 축이다. 아래 키와 919 화면은 그 축 뒤에 둔다. 계정 락은 단계가 아니다.",
+      "source_quote": "개발 계획 구축해주고",
+      "source_pins": [
+        "source:user:app-919"
+      ]
     }
   ],
   "open_questions": [
