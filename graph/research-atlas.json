@@ -751,6 +751,16 @@
       "bytes": 228,
       "artifact_authority": "SOURCE_DOCUMENT",
       "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:user:jet-engine-program",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-12-09",
+      "local_path": "provenance/20261209-jet-engine-program-user.txt",
+      "sha256": "02159a10b00ff399cd40caeca15a72629b375adb8ccf2917eda740f5718cff56",
+      "bytes": 446,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
     }
   ],
   "nodes": [
@@ -2125,6 +2135,16 @@
       "source_quote": "개발 계획 구축해주고",
       "source_pins": [
         "source:user:app-919"
+      ]
+    },
+    {
+      "uid": "bhgman:claim:jet-engine-program-execution",
+      "authority": "SECONDARY_AI",
+      "status": "USER_STATEMENT_SUMMARY",
+      "text": "제트엔진의 실행 단위는 HSWM 입력을 받아 실행하는 에이전트 OS 프로그램 전체다. 그 프로그램과 입력은 표준 그래프 엔지니어링으로 표현할 수도 있다.",
+      "source_quote": "agent os 의 프로그램 자체를 전체 실행하는거에 가까운데",
+      "source_pins": [
+        "source:user:jet-engine-program"
       ]
     }
   ],

@@ -22,7 +22,7 @@
 
 **비행기맨은 성부·성자·성령의 삼위일체다.** 사용자는 성부를 ‘agent 아키텍쳐’, 성자를 ‘hswm 프로그래밍’, 성령을 ‘mcp cli 도구들’이라고 불렀다. [위격을 명명한 원문](provenance/20261203-trinity-user.txt) · [삼위일체를 명시한 원문](provenance/20261206-trinity-user.txt)
 
-**제트엔진**은 성자에서 HSWM 입력 데이터에 HSWM 프로그램을 적용하는 에이전트 OS 구성요소다. [제트엔진의 입력과 프로그램](docs/RESEARCH_ATLAS.md#son-engine)
+**제트엔진**은 HSWM 입력 그래프를 받아 성자의 HSWM 에이전트 OS 프로그램 전체를 실행한다. 프로그램과 입력은 표준 그래프로 표현할 수도 있다. [제트엔진의 입력과 프로그램](docs/RESEARCH_ATLAS.md#son-engine)
 
 **도메인 지식은 성자부터 정의한다.** 성부는 도메인과 독립적으로 권한·작업 상태·재개를 관리한다. 성자는 분야별 사실과 그 근거·적용 범위·합격 기준을 소유한다. 성령은 그 분야에 맞는 도구로 계산하거나 측정하고, 성자는 그 관측을 해석한다. 제조에서 이 관계가 적용되는 곳이 **MOS(Manufacturing OS)**다. [기술 헌법 제1조](CONSTITUTION.md#article-1) · [역할별 연구 근거](docs/RESEARCH_ATLAS.md#trinity)
 
