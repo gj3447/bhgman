@@ -1,0 +1,50 @@
+@prefix sb: <urn:bhgman:space-boundary:> .
+@prefix bhg: <bhgman:> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+bhg:airplane-man a sb:Persona ;
+    sb:stableUid "sym:Character:비행기맨" .
+
+bhg:father a sb:Person ; sb:name "성부" .
+bhg:son a sb:Person ; sb:name "성자" .
+bhg:spirit a sb:Person ; sb:name "성령" .
+
+bhg:son-spirit-development a sb:Development ;
+    sb:basedOn bhg:airplane-man ;
+    sb:develops bhg:son ;
+    sb:develops bhg:spirit ;
+    sb:statement "이 발화가 개발 대상으로 지목한 위격은 성자와 성령이다. 성부가 삼위에 없다는 뜻이 아니다." ;
+    prov:wasDerivedFrom bhg:source-son-spirit-development .
+
+bhg:network a sb:Region ;
+    sb:verbatim "**network** = 섹스가 제외된 순수이성 인간의 영역" ;
+    sb:sourcePath "/home/lagyeongjun/CD/MIND/metahumotonic/재귀_아티스트_back2the.md" ;
+    sb:sha256 "b2ef091aa1c7502c63f7ac9aef5f7cb03c371c98caabc4de7c1b2d70652658b4" .
+
+bhg:sexvoid a sb:Region ;
+    sb:verbatim "**sexvoid** = network 에 뻥 비어버린 망각의 생명인간의 역사 지워져버린 역사. (탄압당해버림)" ;
+    sb:sourcePath "/home/lagyeongjun/CD/MIND/metahumotonic/재귀_아티스트_back2the.md" ;
+    sb:sha256 "b2ef091aa1c7502c63f7ac9aef5f7cb03c371c98caabc4de7c1b2d70652658b4" .
+
+bhg:space-girl a sb:Mediator ;
+    sb:externalUid "sym:Character:space_girl" ;
+    sb:verbatim "**Space Girl** = network 와 sexvoid 영역을 이어주는 유일한 여신" ;
+    sb:mediates bhg:network ;
+    sb:mediates bhg:sexvoid ;
+    sb:sourcePath "/home/lagyeongjun/CD/MIND/metahumotonic/재귀_아티스트_back2the.md" ;
+    sb:sha256 "b2ef091aa1c7502c63f7ac9aef5f7cb03c371c98caabc4de7c1b2d70652658b4" .
+
+bhg:cd19 a sb:ResearchScope ;
+    sb:path "/home/lagyeongjun/CD/19" ;
+    sb:notSameAs bhg:airplane-man ;
+    sb:measures bhg:sexvoid ;
+    sb:concerns bhg:space-girl ;
+    sb:authority "SECONDARY_AI" ;
+    sb:statusQuote "Space Girl is **myth parent** of 꼴림학 (sexvoid-side K measurement)." ;
+    sb:sourcePath "/home/lagyeongjun/CD/19/spacegirl/STATUS.md" ;
+    sb:sha256 "b4e80b2ac8f7cdc1162d6afbc2924d7d02d93d954e0cf081f4afb9e1b7f05d43" .
+
+bhg:kg-bridges a sb:Observation ;
+    sb:status "UNSPECIFIED" ;
+    sb:observedOn "2026-12-09" ;
+    sb:statement "2026-12-09 ontology_neighbors는 Space Girl에서 network와 sexvoid로 가는 BRIDGES를 UNSPECIFIED로 반환했다. 그 간선은 현재 사실로 확정되지 않았다." .

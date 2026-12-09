@@ -312,6 +312,20 @@ python3 cli.py trinity run recover-file
 
 복구 사례의 목표와 판정 조건은 [프로그램 선언](../programs/recover-file.json)에 있다. `run`은 각 위격에서 사례에 쓰는 조항을 확인하고, 개발 환경에 등록된 `recover-file` 하네스를 호출한다. 하네스는 파일 생성 직후 첫 프로세스를 중단하고 새 프로세스에서 같은 체크포인트를 연다. 모니터는 파일 쓰기 종료 이벤트를 세고 최종 바이트를 읽는다. 최초 쓰기 1회, 재개 후 쓰기 0회, 기준 내용 일치를 포함한 조건이 모두 맞으면 `ACCEPT`, 하나라도 다르거나 관측이 없으면 `HOLD`와 해당 항목을 반환한다. 출력에는 도구와 프로그램의 판본도 있다. 조회한 항목의 누락과 도구 자체의 실행 오류는 각각 구분해서 보고한다. 원문 구축은 Linux의 Python·Git을 사용하고, 복구 실행에는 [인역강 하네스 개발 환경](#개발-목적으로-도구-실행하기)이 필요하다. 이 사례에서 판정 선언을 실행하는 것은 로컬 Python 코드다.
 
+<a id="space-boundary"></a>
+
+### 스페이스걸 연구와 성자·성령 개발은 어디에 있는가
+
+사용자는 스페이스걸 관련 연구를 진행하고 있고, 비행기맨을 기반으로 성령과 성자를 개발하고 있다고 말했다. 성부는 그 발화의 개발 대상에 들어 있지 않으며, 삼위에서 빠진 것도 아니다. CD/19는 그 스페이스걸 연구가 놓인 폴더이고 비행기맨 모듈이 아니다. network와 sexvoid의 문장, 그리고 둘을 잇는 Space Girl의 문장은 `MIND/metahumotonic/재귀_아티스트_back2the.md`에 있다. 꼴림학이 sexvoid 쪽 측정이라는 문장은 CD/19의 `spacegirl/STATUS.md`에서 온 2차 기록이다. KG의 `BRIDGES` 간선은 2026-12-09 조회에서 `UNSPECIFIED`였으므로 현재 사실로 두지 않는다. [사용자 발화](../provenance/20261209-son-spirit-development-user.txt)
+
+```sh
+python3 -m unittest tests.test_space_boundary
+river-graph shacl --input graph/space-boundary.ttl --shapes graph/space-boundary.shacl.ttl
+river-graph rdf-query --input graph/space-boundary.ttl --query graph/space-boundary.rq --engine oxigraph
+```
+
+[RDF 원본](../graph/space-boundary.ttl)은 개발 대상, 두 영역, 매개, CD/19의 자리를 따라간다. 원문 파일의 해시나 인용이 다르면 검사 전에 거부한다. 성부를 개발 대상으로 바꾸거나 CD/19를 비행기맨과 같은 개체로 두면 SHACL이 거부한다.
+
 <a id="trinity-domain"></a>
 
 ### 도메인 지식은 누가 소유하고 어디에 적용하는가

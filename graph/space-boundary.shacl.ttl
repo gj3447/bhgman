@@ -1,0 +1,80 @@
+@prefix sb: <urn:bhgman:space-boundary:> .
+@prefix bhg: <bhgman:> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+sb:PersonaShape a sh:NodeShape ;
+    sh:targetClass sb:Persona ; sh:nodeKind sh:IRI ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path sb:stableUid ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+sb:PersonShape a sh:NodeShape ;
+    sh:targetClass sb:Person ; sh:nodeKind sh:IRI ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path sb:name ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+sb:DevelopmentShape a sh:NodeShape ;
+    sh:targetClass sb:Development ; sh:nodeKind sh:IRI ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path sb:basedOn ; sh:hasValue bhg:airplane-man ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sb:develops ; sh:class sb:Person ; sh:minCount 2 ; sh:maxCount 2 ] ;
+    sh:property [ sh:path sb:statement ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:hasValue bhg:source-son-spirit-development ; sh:maxCount 1 ] ;
+    sh:sparql [
+        sh:message "이 발화의 개발 대상은 성자와 성령 둘이다." ;
+        sh:select """PREFIX sb: <urn:bhgman:space-boundary:>
+            SELECT $this WHERE {
+                { FILTER NOT EXISTS { $this sb:develops <bhgman:son> } }
+                UNION
+                { FILTER NOT EXISTS { $this sb:develops <bhgman:spirit> } }
+                UNION
+                { $this sb:develops ?person FILTER (?person != <bhgman:son> && ?person != <bhgman:spirit>) }
+            }"""
+    ] .
+
+sb:RegionShape a sh:NodeShape ;
+    sh:targetClass sb:Region ; sh:nodeKind sh:IRI ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path sb:verbatim ; sh:datatype xsd:string ; sh:minLength 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sb:sourcePath ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sb:sha256 ; sh:pattern "^[0-9a-f]{64}$" ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+sb:MediatorShape a sh:NodeShape ;
+    sh:targetClass sb:Mediator ; sh:nodeKind sh:IRI ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path sb:externalUid ; sh:hasValue "sym:Character:space_girl" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sb:verbatim ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sb:mediates ; sh:class sb:Region ; sh:minCount 2 ; sh:maxCount 2 ] ;
+    sh:property [ sh:path sb:sourcePath ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sb:sha256 ; sh:pattern "^[0-9a-f]{64}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:sparql [
+        sh:message "Space Girl이 잇는 영역은 network와 sexvoid다." ;
+        sh:select """PREFIX sb: <urn:bhgman:space-boundary:>
+            SELECT $this WHERE {
+                { FILTER NOT EXISTS { $this sb:mediates <bhgman:network> } }
+                UNION
+                { FILTER NOT EXISTS { $this sb:mediates <bhgman:sexvoid> } }
+            }"""
+    ] .
+
+sb:ResearchShape a sh:NodeShape ;
+    sh:targetClass sb:ResearchScope ; sh:nodeKind sh:IRI ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path sb:path ; sh:hasValue "/home/lagyeongjun/CD/19" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sb:notSameAs ; sh:hasValue bhg:airplane-man ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sb:measures ; sh:hasValue bhg:sexvoid ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sb:concerns ; sh:hasValue bhg:space-girl ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sb:authority ; sh:hasValue "SECONDARY_AI" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sb:statusQuote ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sb:sourcePath ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sb:sha256 ; sh:pattern "^[0-9a-f]{64}$" ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+sb:ObservationShape a sh:NodeShape ;
+    sh:targetClass sb:Observation ; sh:nodeKind sh:IRI ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path sb:status ; sh:hasValue "UNSPECIFIED" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sb:observedOn ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sb:statement ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+sb:NoIdentityCollapse a sh:NodeShape ;
+    sh:targetSubjectsOf sb:sameAs ;
+    sh:sparql [
+        sh:message "CD/19 연구를 비행기맨과 같은 개체로 두지 않는다." ;
+        sh:select """PREFIX sb: <urn:bhgman:space-boundary:>
+            SELECT $this WHERE { $this sb:sameAs ?object }"""
+    ] .

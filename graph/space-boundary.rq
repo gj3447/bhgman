@@ -1,0 +1,24 @@
+PREFIX sb: <urn:bhgman:space-boundary:>
+
+SELECT ?kind ?subject ?object ?verbatim ?path ?digest ?quote
+WHERE {
+  {
+    ?subject a sb:Development ; sb:basedOn ?object ; sb:develops ?person .
+    BIND("develops" AS ?kind)
+    BIND(?person AS ?verbatim)
+  } UNION {
+    ?subject a sb:Region ; sb:verbatim ?verbatim ; sb:sourcePath ?path ; sb:sha256 ?digest .
+    BIND("region" AS ?kind)
+  } UNION {
+    ?subject a sb:Mediator ; sb:mediates ?object ; sb:verbatim ?verbatim ;
+             sb:sourcePath ?path ; sb:sha256 ?digest .
+    BIND("mediates" AS ?kind)
+  } UNION {
+    ?subject a sb:ResearchScope ; sb:notSameAs ?object ; sb:statusQuote ?quote ;
+             sb:sourcePath ?path ; sb:sha256 ?digest .
+    BIND("research" AS ?kind)
+  } UNION {
+    ?subject a sb:Observation ; sb:status ?verbatim .
+    BIND("observation" AS ?kind)
+  }
+}

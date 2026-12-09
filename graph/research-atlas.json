@@ -721,6 +721,16 @@
       "bytes": 237,
       "artifact_authority": "SOURCE_DOCUMENT",
       "content_authority": "USER_PRIMARY"
+    },
+    {
+      "uid": "source:user:son-spirit-development",
+      "source_kind": "USER_MESSAGE",
+      "recorded_on": "2026-12-09",
+      "local_path": "provenance/20261209-son-spirit-development-user.txt",
+      "sha256": "3386130f89b9a4e8c3634e30797f669275d37d6b72ad113d90d6c595e98c20c7",
+      "bytes": 227,
+      "artifact_authority": "SOURCE_DOCUMENT",
+      "content_authority": "USER_PRIMARY"
     }
   ],
   "nodes": [
@@ -732,6 +742,15 @@
       "authority": "SOURCE_DOCUMENT",
       "sources": [
         "source:sym:core"
+      ]
+    },
+    {
+      "uid": "bhgman:topic:son-spirit-development",
+      "type": "Topic",
+      "label": "성자와 성령 개발",
+      "authority": "SOURCE_DOCUMENT",
+      "sources": [
+        "source:user:son-spirit-development"
       ]
     },
     {
@@ -2028,6 +2047,26 @@
       "source_pins": [
         "source:user:trinity-domain"
       ]
+    },
+    {
+      "uid": "bhgman:claim:develop-son-and-spirit",
+      "authority": "SECONDARY_AI",
+      "status": "USER_STATEMENT_SUMMARY",
+      "text": "사용자는 비행기맨을 기반으로 성령과 성자를 개발하고 있다고 말했다. 이 요약은 그 두 위격을 이번 개발 대상으로 옮기며, 성부를 삼위에서 빼지 않는다.",
+      "source_quote": "성령과 성자 개발을 하고있는거야",
+      "source_pins": [
+        "source:user:son-spirit-development"
+      ]
+    },
+    {
+      "uid": "bhgman:claim:spacegirl-research-in-progress",
+      "authority": "SECONDARY_AI",
+      "status": "USER_STATEMENT_SUMMARY",
+      "text": "사용자는 지금 스페이스걸 관련 연구를 진행하고 있다고 말했다. 이 요약은 그 연구의 대상을 옮기며, CD/19를 비행기맨 모듈과 같은 개체로 두지 않는다.",
+      "source_quote": "스페이스걸 관련 연구를 진행하고있는거야",
+      "source_pins": [
+        "source:user:son-spirit-development"
+      ]
     }
   ],
   "open_questions": [
@@ -2248,6 +2287,14 @@
       "answer_uid": "bhgman:tool-surface:hoh-interface",
       "source_pins": [
         "source:user:trinity"
+      ]
+    },
+    {
+      "uid": "bhgman:cq:son-spirit-development",
+      "question": "지금 비행기맨 기반으로 개발한다고 말한 위격은 누구이고, 함께 진행한다고 말한 연구는 무엇인가?",
+      "answer_uid": "bhgman:topic:son-spirit-development",
+      "source_pins": [
+        "source:user:son-spirit-development"
       ]
     }
   ],
