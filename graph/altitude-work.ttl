@@ -119,3 +119,12 @@ w:record-20261209 dct:references <https://github.com/gj3447/the-great-flow/blob/
 <https://github.com/gj3447/the-great-flow/blob/bce95f078e0998a3d337a7eaa3d177e7de0d89cc/graph/research-workflow.json> a w:GitSource ; w:revision "bce95f078e0998a3d337a7eaa3d177e7de0d89cc" ; w:sha256 "66fa2f9422657ced75dd9709133bf00f8c5daa1ab00489c62cea3573f66c47a4" .
 w:repair-observation w:failedAt "ImageAttachmentRejected" ; w:priorDelivery "NOT_SENT" ;
     w:subsequentRefusal "ExistingDraftPresent" ; w:verifiedEditors 2 .
+
+# 마감 시점에 인역강 repo-audit로 양쪽 원격을 대조한 기존 작업만 이 상태에 포함한다.
+w:record-20261209 w:registeredWork <research:work:bhgman-altitude-spectrum-theory-20261209:WHAT_IS>,
+        <research:work:bhgman-altitude-spectrum-blind-readback-20261209:WHAT_IS>,
+        <research:work:bhgman-altitude-research-operation-20261209:WHAT_IS>,
+        <research:work:bhgman-agent-os-altitude-handoff-20261209:HOW_TO>,
+        <research:work:bhgman-altitude-spectrum-foundations-20261209:WHAT_IS> ;
+    w:publication "PUBLISHED" ; w:workflowState "ARTIFACTS_COMMITTED" ;
+    w:dashboardRefresh "DEFERRED_AT_CLOSEOUT" .

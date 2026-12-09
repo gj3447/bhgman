@@ -70,3 +70,9 @@ w:PortraitShape a sh:NodeShape ; sh:targetNode w:portrait-png ; sh:class w:Entry
         sh:select """PREFIX w: <urn:bhgman:altitude:work:> PREFIX prov: <http://www.w3.org/ns/prov#>
             SELECT $this WHERE { $this w:sha256 ?digest ; prov:hadPrimarySource ?file .
             FILTER (STR(?file) != CONCAT("urn:sha256:",?digest)) }""" ] .
+
+w:HubSnapshotShape a sh:NodeShape ; sh:targetNode w:record-20261209 ;
+    sh:property [ sh:path w:registeredWork ; sh:class w:Entry ; sh:minCount 5 ; sh:maxCount 5 ] ;
+    sh:property [ sh:path w:publication ; sh:hasValue "PUBLISHED" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path w:workflowState ; sh:hasValue "ARTIFACTS_COMMITTED" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path w:dashboardRefresh ; sh:hasValue "DEFERRED_AT_CLOSEOUT" ; sh:maxCount 1 ] .

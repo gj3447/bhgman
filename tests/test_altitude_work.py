@@ -29,6 +29,10 @@ class AltitudeWork(unittest.TestCase):
         receipt = entries[NS + "mos-handoff"]
         self.assertEqual((receipt["status"], receipt["readStatus"], receipt["adoptionStatus"]),
                          ("DELIVERY_CONFIRMED", "UNVERIFIED", "UNVERIFIED"))
+        hub = [row for row in entries.values() if "publication" in row]
+        self.assertEqual(len(hub), 5)
+        self.assertEqual({(r["publication"], r["workflowState"], r["dashboardRefresh"]) for r in hub},
+                         {("PUBLISHED", "ARTIFACTS_COMMITTED", "DEFERRED_AT_CLOSEOUT")})
         png = entries[NS + "portrait-png"]
         self.assertEqual((png["width"], png["height"], png["bytes"], png["retrieval"]),
                          ("1024", "1536", "2650313", "RENDERED_IMAGE_BYTES"))
@@ -54,6 +58,7 @@ class AltitudeWork(unittest.TestCase):
             ('w:adoptionStatus "UNVERIFIED"', 'w:adoptionStatus "ADOPTED"'),
             ('w:modelCostEffect "UNMEASURED"', 'w:modelCostEffect "MEASURED"'),
             ('w:retrieval "RENDERED_IMAGE_BYTES"', 'w:retrieval "NATIVE_DOWNLOAD"'),
+            ('w:dashboardRefresh "DEFERRED_AT_CLOSEOUT"', 'w:dashboardRefresh "REFRESHED"'),
             ('w:canonical false', 'w:canonical true'),
             ('w:status "USER_REQUESTED_DRAFT"', 'w:status "USER_ADOPTED"'),
         ]:

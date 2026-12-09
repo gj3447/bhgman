@@ -4,11 +4,13 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 
 # 항목별 근거와 선행 항목. 복수 입력은 별도 행으로 보존한다.
 SELECT ?entry ?title ?authority ?status ?finding ?input ?evidence ?revision ?sourceHash
-       ?readStatus ?adoptionStatus ?costEffect ?retrieval ?width ?height ?bytes ?fileHash
+       ?publication ?workflowState ?dashboardRefresh ?readStatus ?adoptionStatus ?costEffect ?retrieval ?width ?height ?bytes ?fileHash
 WHERE {
   w:record-20261209 prov:hadMember ?entry .
   ?entry dct:title ?title ; w:authority ?authority ; w:status ?status ;
          dct:description ?finding ; prov:hadPrimarySource ?evidence .
+  OPTIONAL { w:record-20261209 w:registeredWork ?entry ; w:publication ?publication ;
+               w:workflowState ?workflowState ; w:dashboardRefresh ?dashboardRefresh }
   OPTIONAL { ?entry prov:wasDerivedFrom ?input }
   OPTIONAL { ?evidence w:revision ?revision }
   OPTIONAL { ?evidence w:sha256 ?sourceHash }
