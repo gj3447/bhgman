@@ -1,0 +1,66 @@
+@prefix app: <urn:bhgman:app-919:> .
+@prefix bhg: <bhgman:> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+app:AppShape a sh:NodeShape ;
+    sh:targetClass app:App ; sh:nodeKind sh:IRI ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path app:name ; sh:hasValue "919" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path app:phrase ; sh:hasValue "919 베이스 소리" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:hasValue bhg:source-app-919 ; sh:maxCount 1 ] .
+
+app:KeyShape a sh:NodeShape ;
+    sh:targetClass app:Key ; sh:nodeKind sh:IRI ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path app:direction ; sh:in ("next" "prev" "similar" "different") ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path app:usesPolicy ; sh:class app:Policy ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:sparql [
+        sh:message "위는 추천 활용이고 아래는 명시적 대조다. 둘을 같은 정책으로 두지 않는다." ;
+        sh:select """PREFIX app: <urn:bhgman:app-919:>
+            SELECT $this WHERE {
+                {
+                    $this app:direction "similar" ; app:usesPolicy ?policy .
+                    FILTER NOT EXISTS { ?policy app:kind "exploit" }
+                }
+                UNION
+                {
+                    $this app:direction "different" ; app:usesPolicy ?policy .
+                    FILTER NOT EXISTS { ?policy app:kind "explicit-contrast" }
+                }
+            }"""
+    ] .
+
+app:PolicyShape a sh:NodeShape ;
+    sh:targetClass app:Policy ; sh:nodeKind sh:IRI ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path app:kind ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path app:ownedBy ; sh:hasValue bhg:son ; sh:maxCount 1 ] ;
+    sh:property [ sh:path app:notKind ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path app:cites ; sh:datatype xsd:string ] ;
+    sh:sparql [
+        sh:message "아래 키의 정책은 싫어요도 무작위 탐색도 아니다." ;
+        sh:select """PREFIX app: <urn:bhgman:app-919:>
+            SELECT $this WHERE {
+                $this app:kind "explicit-contrast" .
+                { FILTER NOT EXISTS { $this app:notKind "dislike" } }
+                UNION
+                { FILTER NOT EXISTS { $this app:notKind "epsilon-random" } }
+            }"""
+    ] .
+
+app:StepShape a sh:NodeShape ;
+    sh:targetClass app:Step ; sh:nodeKind sh:IRI ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path app:order ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path app:state ; sh:in ("recorded" "next") ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path app:needs ; sh:datatype xsd:string ; sh:maxCount 1 ] .
+
+app:ViewerShape a sh:NodeShape ;
+    sh:targetClass app:Viewer ; sh:nodeKind sh:IRI ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path app:path ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path app:loopback ; sh:hasValue true ; sh:maxCount 1 ] ;
+    sh:property [ sh:path app:renamed ; sh:hasValue false ; sh:maxCount 1 ] .
+
+app:ObservationShape a sh:NodeShape ;
+    sh:targetClass app:Observation ; sh:nodeKind sh:IRI ; sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path app:status ; sh:hasValue "CURRENT_CODE" ; sh:maxCount 1 ] ;
+    sh:property [ sh:path app:statement ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] .

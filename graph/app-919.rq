@@ -1,0 +1,21 @@
+PREFIX app: <urn:bhgman:app-919:>
+
+SELECT ?kind ?subject ?value ?policy
+WHERE {
+  {
+    ?subject a app:App ; app:name ?value .
+    BIND("name" AS ?kind)
+  } UNION {
+    ?subject a app:App ; app:phrase ?value .
+    BIND("phrase" AS ?kind)
+  } UNION {
+    ?subject a app:Key ; app:direction ?value ; app:usesPolicy ?policy .
+    BIND("key" AS ?kind)
+  } UNION {
+    ?subject a app:Policy ; app:kind "explicit-contrast" ; app:notKind ?value .
+    BIND("not-kind" AS ?kind)
+  } UNION {
+    ?subject a app:Step ; app:state "next" ; app:needs ?value .
+    BIND("next-step" AS ?kind)
+  }
+}

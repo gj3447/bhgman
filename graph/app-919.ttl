@@ -1,0 +1,37 @@
+@prefix app: <urn:bhgman:app-919:> .
+@prefix bhg: <bhgman:> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+bhg:app919 a app:App ;
+    app:name "919" ;
+    app:phrase "919 베이스 소리" ;
+    prov:wasDerivedFrom bhg:source-app-919 .
+
+bhg:key-next a app:Key ; app:direction "next" ; app:usesPolicy bhg:policy-order .
+bhg:key-prev a app:Key ; app:direction "prev" ; app:usesPolicy bhg:policy-order .
+bhg:key-similar a app:Key ; app:direction "similar" ; app:usesPolicy bhg:policy-exploit .
+bhg:key-different a app:Key ; app:direction "different" ; app:usesPolicy bhg:policy-contrast .
+
+bhg:policy-order a app:Policy ; app:kind "file-order" ; app:ownedBy bhg:son .
+bhg:policy-exploit a app:Policy ; app:kind "exploit" ; app:ownedBy bhg:son .
+bhg:policy-contrast a app:Policy ;
+    app:kind "explicit-contrast" ;
+    app:ownedBy bhg:son ;
+    app:notKind "dislike" ;
+    app:notKind "epsilon-random" ;
+    app:cites "https://doi.org/10.1145/290941.291025" ;
+    app:cites "https://doi.org/10.1145/2926720" ;
+    app:cites "https://arxiv.org/html/2507.18756v1" .
+
+bhg:step-name a app:Step ; app:order 1 ; app:state "recorded" .
+bhg:step-split a app:Step ; app:order 2 ; app:state "next" ;
+    app:needs "장르 축. K가 아닌 라벨이 생기기 전에는 다른 장르 거리를 계산하지 않는다." .
+
+bhg:viewer-space-girl a app:Viewer ;
+    app:path "/home/lagyeongjun/CD/space_girl_hoh" ;
+    app:loopback true ;
+    app:renamed false .
+
+bhg:obs-epsilon a app:Observation ;
+    app:status "CURRENT_CODE" ;
+    app:statement "space_girl_hoh의 similar와 different가 같은 epsilon 0.1 혼합을 쓴다. 그 혼합은 919의 아래 키가 아니다." .

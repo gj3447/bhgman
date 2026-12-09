@@ -326,6 +326,20 @@ river-graph rdf-query --input graph/space-boundary.ttl --query graph/space-bound
 
 [RDF 원본](../graph/space-boundary.ttl)은 개발 대상, 두 영역, 매개, CD/19의 자리를 따라간다. 원문 파일의 해시나 인용이 다르면 검사 전에 거부한다. 성부를 개발 대상으로 바꾸거나 CD/19를 비행기맨과 같은 개체로 두면 SHACL이 거부한다.
 
+<a id="app-919"></a>
+
+### 919는 어느 키에서 추천하고, 어느 키에서 다른 작품을 여는가
+
+앱 이름은 919이고 구호는 919 베이스 소리다. 오른쪽과 왼쪽은 작품 안 파일 순서다. 위는 추천의 활용이고, 아래는 사용자가 고른 명시적 대조다. 아래 키를 싫어요나 무작위 epsilon으로 구현하지 않는다. 장르 축이 K가 아닌 라벨로 생기기 전에는 장르 거리를 계산하지 않는다. 화면은 아직 `space_girl_hoh`이고 이름을 바꾸지 않았다. [사용자 발화](../provenance/20261209-app-919-user.txt)
+
+```sh
+python3 -m unittest tests.test_app_919
+river-graph shacl --input graph/app-919.ttl --shapes graph/app-919.shacl.ttl
+river-graph rdf-query --input graph/app-919.ttl --query graph/app-919.rq --engine oxigraph
+```
+
+[RDF 원본](../graph/app-919.ttl)이 이름, 네 방향, 다음 구현 단계를 검사한다. 이름을 바꾸거나 아래 키를 위 키와 같은 정책으로 두면 SHACL이 거부한다.
+
 <a id="trinity-domain"></a>
 
 ### 도메인 지식은 누가 소유하고 어디에 적용하는가
