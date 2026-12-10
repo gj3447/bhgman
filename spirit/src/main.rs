@@ -3,7 +3,7 @@ use std::{
     collections::BTreeMap,
     env,
     error::Error,
-    io::{self, Read},
+    io::{self, IsTerminal, Read},
     process,
 };
 
@@ -65,7 +65,14 @@ fn run() -> Result<()> {
         _ => return Err("expected check-report or recover-file (see --help)".into()),
     }
     let mut input = Vec::new();
-    io::stdin().take(65537).read_to_end(&mut input)?;
+    let stdin = io::stdin();
+    if stdin.is_terminal() {
+        if command == "check-report" {
+            return Err("supply a UTF-8 report on stdin".into());
+        }
+    } else {
+        stdin.take(65537).read_to_end(&mut input)?;
+    }
     if input.len() > 65536 {
         return Err("input exceeds 65536 bytes".into());
     }
