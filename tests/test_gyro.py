@@ -108,7 +108,7 @@ class GyroGraph(unittest.TestCase):
             ("g:costDriver g:tool-compute, g:search-time", "g:costDriver g:model-tokens, g:search-time"),
             ("g:atJunction g:description", "g:atJunction g:another-interface"),
             ("g:effect ", "g:missingEffect "),
-            ('g:revision "2a535780434cb60a4c0af8f5f2c89063fdeed843"', 'g:revision "' + "0" * 40 + '"'),
+            ('g:revision "a0a2edf52d00cb94826246b426cf123df6414a6a"', 'g:revision "' + "0" * 40 + '"'),
         ]
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "trial.ttl"

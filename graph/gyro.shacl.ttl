@@ -89,6 +89,5 @@ g:TipShape a sh:NodeShape ; sh:targetClass g:ToolTip ; sh:targetSubjectsOf g:for
     sh:property [ sh:path g:failure ; sh:node g:Text ; sh:minCount 1 ; sh:maxCount 1 ] ;
     sh:sparql [ sh:message "The description must match the tool revision used by every consuming program." ;
         sh:select """PREFIX g: <bhgman:gyro:> PREFIX t: <urn:bhgman:trinity-contract:>
-        PREFIX prov: <http://www.w3.org/ns/prov#>
         SELECT $this WHERE { $this g:forTool ?tool ; g:revision ?rev . ?program t:usesTool ?tool .
-        FILTER NOT EXISTS { ?program t:usesKnowledge/prov:wasDerivedFrom/t:revision ?rev } }""" ] .
+        FILTER NOT EXISTS { ?tool t:nativeRevision ?rev } }""" ] .

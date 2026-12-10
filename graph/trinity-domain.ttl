@@ -3,6 +3,8 @@
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
+# nativeRevision selects the local spirit/ crate in gj3447/bhgman.
+# GitSource records below identify the reference implementation behind the contract.
 person:father a t:Person .
 person:son a t:Person .
 person:spirit a t:Person .
@@ -22,6 +24,7 @@ person:spirit a t:Person .
 <bhgman:domain:document-recovery> a t:Domain ; rdfs:label "문서 복구" .
 
 <urn:harness-engineering:op-recover-file> a t:Tool ;
+    t:nativeRevision "a0a2edf52d00cb94826246b426cf123df6414a6a" ;
     t:operatedBy person:spirit ; t:observesDomain <bhgman:domain:document-recovery> .
 
 <bhgman:knowledge:file-recovery> a t:DomainKnowledge ;
@@ -47,6 +50,7 @@ person:spirit a t:Person .
 
 <bhgman:domain:test-report> a t:Domain ; rdfs:label "시험 보고서 인수" .
 <urn:harness-engineering:op-check-report> a t:Tool ;
+    t:nativeRevision "a0a2edf52d00cb94826246b426cf123df6414a6a" ;
     t:operatedBy person:spirit ; t:observesDomain <bhgman:domain:test-report> .
 
 <bhgman:knowledge:unit-test-report> a t:DomainKnowledge ;

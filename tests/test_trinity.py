@@ -43,6 +43,34 @@ class TrinityQueryTests(unittest.TestCase):
                     self.assertNotIn("tool_surfaces", person)
 
 
+class SpiritBuildTests(unittest.TestCase):
+    def test_failed_build_can_retry_and_the_cached_binary_needs_no_builder(self):
+        from scripts import spirit
+
+        revision = "a" * 40
+        with tempfile.TemporaryDirectory() as cache, patch.dict(os.environ, XDG_CACHE_HOME=cache):
+            def install(command, *, env, **kwargs):
+                self.assertEqual(env["BHGMAN_SPIRIT_BUILD_REVISION"], revision)
+                destination = Path(command[command.index("--root") + 1]) / "bin"
+                destination.mkdir()
+                (destination / "bhgman-spirit").write_bytes(b"built")
+                return subprocess.CompletedProcess(command, 0)
+
+            with (patch.object(spirit, "git_blob", return_value=b"source") as blobs,
+                  patch.object(spirit.subprocess, "run", return_value=subprocess.CompletedProcess(
+                      [], 1, stderr=b"build interrupted")) as build):
+                with self.assertRaisesRegex(ValueError, "build interrupted"):
+                    spirit.binary(revision)
+                build.side_effect = install
+                executable = spirit.binary(revision)
+                self.assertEqual(executable.read_bytes(), b"built")
+                build.reset_mock()
+                blobs.reset_mock()
+                self.assertEqual(spirit.binary(revision), executable)
+                build.assert_not_called()
+                blobs.assert_not_called()
+
+
 class TrinitySourceTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -148,6 +176,7 @@ class DomainKnowledgeTests(unittest.TestCase):
         changes = [
             ("t:ownedBy person:son", "t:ownedBy person:father"),
             ("t:ownedBy person:son", "t:ownedBy person:son, person:spirit"),
+            ("t:nativeRevision ", "t:unboundRevision "),
             ("t:judgedBy person:son", "t:judgedBy person:spirit"),
             ("t:usesKnowledge <bhgman:knowledge:file-recovery>", "t:missing <bhgman:knowledge:file-recovery>"),
             ("person:father a t:Person .", 'person:father a t:Person ; t:statement "현장 기준" .'),
@@ -190,7 +219,7 @@ class DomainKnowledgeTests(unittest.TestCase):
         self.assertEqual(report["knowledge"]["required"], {"passed": 2, "failed": 0})
 
     def test_run_holds_on_foreign_scope_and_rejects_stale_tool_before_effect(self):
-        from scripts import harness_catalog as harness
+        from scripts import harness_catalog as harness, spirit
         contract, case = domain.domain_program(sources.PROGRAMS['recover-file'])
         evidence = contract["evidence"]
         module = {"module_uid": evidence["module"], "development_revision": evidence["revision"]}
@@ -203,7 +232,8 @@ class DomainKnowledgeTests(unittest.TestCase):
               patch.object(sources, "read_source", side_effect=docs),
               patch.object(harness, "resolve_home", return_value=(module, self.root, None)),
               patch.object(harness, "development_tasks", return_value=({case["harness_task"]: route}, {})),
-              patch.object(harness, "execute", return_value=observed) as execute):
+              patch.object(spirit, "binary", return_value=self.root / "binary") as binary,
+              patch.object(spirit, "observe", return_value=observed) as execute):
             with patch.object(sources, "verify_tool_source"):
                 result = sources.run_program(sources.PROGRAMS['recover-file'], pins, self.root)
             self.assertEqual(result["state"], "HOLD")
@@ -217,12 +247,18 @@ class DomainKnowledgeTests(unittest.TestCase):
             for stage in (reading["son"]["judgment"], reading["spirit"]["catalog_search"], reading["spirit"]["tool_execution"]):
                 self.assertGreaterEqual(stage["wall_ms"], 0)
                 self.assertGreaterEqual(stage["cpu_ms"], 0)
+            execute.assert_called_once_with(binary.return_value, contract["implementation"]["revision"],
+                                            "recover-file", b"")
+            self.assertEqual(result["tool_revision"], contract["implementation"]["revision"])
             execute.reset_mock()
+            binary.reset_mock()
             with patch.object(domain, "git_blob", return_value=b"another tool source"):
                 with self.assertRaisesRegex(ValueError, "해시"):
                     sources.run_program(sources.PROGRAMS['recover-file'], pins, self.root)
             execute.assert_not_called()
+            binary.assert_not_called()
             module["development_revision"] = "0" * 40
             with self.assertRaisesRegex(ValueError, "판본"):
                 sources.run_program(sources.PROGRAMS['recover-file'], pins, self.root)
             execute.assert_not_called()
+            binary.assert_not_called()

@@ -39,6 +39,7 @@ t:ProgramShape a sh:NodeShape ;
 t:ToolShape a sh:NodeShape ; sh:targetClass t:Tool ; sh:targetObjectsOf t:usesTool ;
     sh:targetSubjectsOf t:operatedBy, t:observesDomain ; sh:class t:Tool ; sh:nodeKind sh:IRI ;
     sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path t:nativeRevision ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{40}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
     sh:property [ sh:path t:operatedBy ; sh:hasValue person:spirit ; sh:maxCount 1 ] ;
     sh:property [ sh:path t:observesDomain ; sh:class t:Domain ; sh:minCount 1 ] .
 

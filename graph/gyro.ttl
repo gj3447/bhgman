@@ -47,14 +47,14 @@ g:field g:order 4 ; g:check "동일 생산판의 트윈 예측과 소유자의 �
 # These are authored views of the two tools used by the public trinity programs.
 # The program selects the tool with t:usesTool in trinity-domain.ttl.
 g:report-tip a g:ToolTip ; g:atJunction g:description ; g:forTool <urn:harness-engineering:op-check-report> ;
-    g:revision "2a535780434cb60a4c0af8f5f2c89063fdeed843" ;
+    g:revision "a0a2edf52d00cb94826246b426cf123df6414a6a" ;
     g:purpose "제공된 시험 보고서의 필드 형식을 검사한다." ;
     g:effect "보고서를 읽으며 시험 자체를 실행하지 않는다." ;
     g:input "JSON 객체의 name은 비어 있지 않은 문자열, passed와 failed는 0 이상의 정수다." ;
     g:output "검사한 name, passed, failed를 반환한다." ;
     g:failure "필수 필드 누락·잘못된 타입·추가 필드는 형식 오류다." .
 g:recovery-tip a g:ToolTip ; g:atJunction g:description ; g:forTool <urn:harness-engineering:op-recover-file> ;
-    g:revision "2a535780434cb60a4c0af8f5f2c89063fdeed843" ;
+    g:revision "a0a2edf52d00cb94826246b426cf123df6414a6a" ;
     g:purpose "파일 생성 직후 중단된 고정 사례를 재개해 쓰기와 최종 내용을 관측한다." ;
     g:effect "전용 임시 디렉터리에 파일을 쓴다." ;
     g:input "입력 없는 after-create 사례다." ;

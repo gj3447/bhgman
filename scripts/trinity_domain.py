@@ -63,6 +63,8 @@ def domain_program(program_uid, root=ROOT):
                          "user_source": source},
         "roles": {"executor": row["executor"], "judge": row["judge"], "observer": row["observer"]},
         "tool": row["tool"],
+        "implementation": {"language": "Rust", "repository": "gj3447/bhgman", "path": "spirit",
+                           "revision": row["nativeRevision"]},
         "knowledge": {"uid": row["knowledge"], "owner": row["owner"], "domain": row["domain"],
                       "label": row["label"], "scope": row["scope"], "statement": row["statement"],
                       "applies_when": {field: criteria[field] for field in fields},

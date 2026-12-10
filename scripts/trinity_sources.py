@@ -137,7 +137,7 @@ def unmet_conditions(criteria, observation):
 
 
 def run_program(program_uid, pins, directory, input_file=None):
-    from . import harness_catalog as harness
+    from . import harness_catalog as harness, spirit
     from .gyro import local_cost, observed_direction
 
     contract, case = domain_program(program_uid)
@@ -153,10 +153,12 @@ def run_program(program_uid, pins, directory, input_file=None):
         route = routes[case["harness_task"]]
     if route["operation"] != contract["tool"]:
         raise ValueError("등록된 연산이 그래프에서 성령에 연결된 도구와 다릅니다.")
-    revision = module["development_revision"]
+    revision = contract["implementation"]["revision"]
     data = b"" if route["kind"] == "none" and input_file is None else harness.read_input(input_file, route["kind"])
+    with local_cost() as preparation:
+        executable = spirit.binary(revision)
     with local_cost() as execution:
-        observed = harness.execute(repo, revision, route, data)
+        observed = spirit.observe(executable, revision, case["harness_task"], data)
     knowledge = contract["knowledge"]
     with local_cost() as judgment:
         outside_scope = unmet_conditions(knowledge["applies_when"], observed)
@@ -165,11 +167,11 @@ def run_program(program_uid, pins, directory, input_file=None):
     judge_tokens = 0
     gyro_reading = {
         "scope": "LOCAL_RULE_JUDGMENT_AND_TOOL_PATH", "program": program_uid,
-        "direction": observed_direction(model_tokens=judge_tokens, tool_cpu_ms=discovery["cpu_ms"] + execution["cpu_ms"],
+        "direction": observed_direction(model_tokens=judge_tokens, tool_cpu_ms=discovery["cpu_ms"] + preparation["cpu_ms"] + execution["cpu_ms"],
                                         search_wall_ms=discovery["wall_ms"]),
         "basis": "LOCAL_TOOL_WORK_WITHOUT_MODEL_JUDGMENT",
         "son": {"implementation": "LOCAL_RULES", "model_tokens": judge_tokens, "judgment": judgment},
-        "spirit": {"catalog_search": discovery, "tool_execution": execution, "gpu_ms": None},
+        "spirit": {"catalog_search": discovery, "tool_preparation": preparation, "tool_execution": execution, "gpu_ms": None},
         "system_direction": "UNMEASURED",
     }
     return {"state": "HOLD" if unmet else "ACCEPT", "goal": case["goal"],

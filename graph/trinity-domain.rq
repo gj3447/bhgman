@@ -3,7 +3,7 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT ?program ?article ?userSource ?executor ?judge ?observer ?tool ?knowledge ?owner
-       ?domain ?label ?scope ?statement ?record ?digest ?evidence ?module ?revision ?path ?sourceDigest
+       ?domain ?label ?scope ?statement ?record ?digest ?evidence ?module ?revision ?path ?sourceDigest ?nativeRevision
 WHERE {
   ?program a t:Program ; t:governedBy ?article ; t:executedBy ?executor ;
            t:judgedBy ?judge ; t:observedBy ?observer ; t:usesTool ?tool ; t:usesKnowledge ?knowledge .
@@ -12,6 +12,6 @@ WHERE {
   ?knowledge t:ownedBy ?owner ; t:appliesTo ?domain ; t:scope ?scope ; t:statement ?statement ;
              t:criteriaDocument ?record ; t:sha256 ?digest ; prov:wasDerivedFrom ?evidence .
   ?domain rdfs:label ?label .
-  ?tool t:operatedBy ?observer ; t:observesDomain ?domain .
+  ?tool t:nativeRevision ?nativeRevision ; t:operatedBy ?observer ; t:observesDomain ?domain .
   ?evidence t:module ?module ; t:revision ?revision ; t:path ?path ; t:sha256 ?sourceDigest .
 }
