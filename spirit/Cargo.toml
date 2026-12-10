@@ -1,0 +1,10 @@
+[package]
+name = "bhgman-spirit"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+rustix = { version = "1.1", features = ["fs"] }
+serde_json = { version = "1", features = ["arbitrary_precision", "raw_value"] }
+tempfile = "3.27"
