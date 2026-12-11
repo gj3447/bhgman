@@ -10,6 +10,12 @@ with fixed revision pins; do not rewrite it in place or execute imported code.
 For substantive research, work through the owner workflow and keep its
 provenance record separate from these source copies.
 
+The three person constitutions (성부·성자·성령) and the order between constitutions are
+declared in `graph/trinity-constitutions.json`; edit only that declaration, keep every
+article tied to the user's words in `provenance/`, then run
+`python3 scripts/trinity_constitutions.py render` and `check`. The person repositories
+use the generated exports pinned to a commit.
+
 For technical work on the agent OS, follow [CONSTITUTION.md](CONSTITUTION.md).
 Its articles are AI-written at the user's request; adoption and amendment are
 user decisions, and it does not override owner rules or explicit instructions.
