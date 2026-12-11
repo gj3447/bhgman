@@ -123,6 +123,10 @@ class TrinityConstitutions(unittest.TestCase):
         self.rejected(lambda d: d["unsourced_floors"].append(copy.deepcopy(d["unsourced_floors"][0])),
                       "unsourced floors must be listed once with a note")
 
+    def test_keeping_an_unsourced_floor_cites_existing_owner_words(self):
+        self.rejected(lambda d: d["unsourced_floors"][0].update(kept_by=["w-none"]), "cites a missing word w-none")
+        self.rejected(lambda d: d["unsourced_floors"][0].update(kept_by=[]), "needs the user's words")
+
     def test_a_missing_field_is_a_reasoned_refusal_not_a_crash(self):
         self.rejected(lambda d: person(d, "father").pop("words"), "declaration structure invalid")
         self.rejected(lambda d: d.pop("trinity"), "declaration structure invalid")

@@ -89,6 +89,10 @@ def _validate(root, data):
     acknowledged = {(row["person"], row["id"]) for row in data["unsourced_floors"]}
     if len(acknowledged) != len(data["unsourced_floors"]) or any(not row["note"].strip() for row in data["unsourced_floors"]):
         fail("unsourced floors must be listed once with a note")
+    for row in data["unsourced_floors"]:
+        # The owner may keep an unsourced floor without sourcing its content; that decision cites the owner's words.
+        if "kept_by" in row:
+            cited(f"unsourced floor {row['person']} {row['id']} kept", row["kept_by"], True)
     if [p["key"] for p in data["persons"]] != list(PERSONS):
         fail("persons must be father, son, spirit once each, in order")
     for person in data["persons"]:
@@ -170,6 +174,7 @@ def markdown(data):
     if data["unsourced_floors"]:
         out += ["## 소유자의 말이 기록되지 않은 바닥", ""]
         out += [f"- {next(p['name'] for p in data['persons'] if p['key'] == row['person'])} `{row['id']}` — {row['note']}"
+                + (f" (유지한 소유자의 말 {', '.join(row['kept_by'])})" if row.get("kept_by") else "")
                 for row in data["unsourced_floors"]] + [""]
     out += ["## 소유자의 말", ""]
     out += [f"- `{w['id']}` {w['said_on']} — «{w['text']}» ([원문]({w['path'].replace('provenance/', '../provenance/')}))"
