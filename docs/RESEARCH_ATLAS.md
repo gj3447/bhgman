@@ -74,7 +74,7 @@ harness_home=$(python3 cli.py harness-tools | jq -er '.module_path') &&
   (cd "$harness_home" && uv run --offline --no-project --python 3.13 --with-requirements requirements.txt python -B verify.py --replay)
 ```
 
-인역강 위치가 다르면 조회 명령에 `--flow-repo 경로`를, 하네스 체크아웃을 옮겼으면 `--harness-repo 경로`를 붙인다. 조회에는 `river-graph`의 Oxigraph 엔진을 사용한다.
+인역강 위치가 다르면 조회 명령에 `--flow-repo 경로`를, 하네스 체크아웃을 옮겼으면 `--harness-repo 경로`를 붙인다. 등록된 도구 목록과 개발 작업 질의는 Rust 그래프 실행 파일이 메모리에서 Oxigraph로 처리한다. 질의 판본을 바꾸면 기존 `river-graph`가 로컬 조회 정책을 검사하고 실행한다.
 도구 목록은 출력된 `revision`의 Git 바이트에서 읽고, 재현 명령은 `module_path`의 작업 사본을 사용한다.
 
 ### 개발 목적으로 도구 실행하기
@@ -92,7 +92,7 @@ printf '%s' '{"actual":"OK","expected":"OK"}' | python3 cli.py harness-run '기�
 printf 'alpha\nbeta' | python3 cli.py harness-run '워크플로 왕복'
 ```
 
-텍스트·JSON 입력은 표준 입력이나 UTF-8 일반 파일로 전달하며 한도는 64 KiB다. `compare-output`과 `find-todos`는 한국어 별칭을 포함해 Rust 성령 CLI를 사용한다. 첫 실행은 Cargo로 고정한 판본을 빌드하고 이후에는 사용자 캐시의 바이너리를 사용한다. `--plan`은 빌드 없이 경로를 보여 준다. 출력의 `revision`은 기준 하네스의 판본이고, `route.implementation.revision`은 실행할 Rust 소스의 판본이다.
+텍스트·JSON 입력은 표준 입력이나 UTF-8 일반 파일로 전달하며 한도는 64 KiB다. `compare-output`과 `find-todos`는 한국어 별칭을 포함해 Rust 성령 CLI를 사용한다. 첫 실행은 Cargo로 고정한 판본을 빌드하고 이후에는 사용자 캐시의 바이너리를 사용한다. `--plan`은 캐시된 그래프 실행기를 사용하고, 캐시가 비었으면 `river-graph`로 조회해 빌드 없이 경로를 보여 준다. 출력의 `revision`은 기준 하네스의 판본이고, `route.implementation.revision`은 실행할 Rust 소스의 판본이다.
 
 - `compare-output`은 Inspect의 고정 채점 규칙을 적용한다. `" OK. "`와 `"OK"`는 일치하고 `"ok"`와 `"OK"`는 다르다. 내부 공백과 ASCII 범위 밖의 문장부호도 구별한다.
 - `find-todos`는 입력 사본에 고정 옵션으로 ripgrep을 직접 실행해 `TODO`가 있는 줄마다 번호와 텍스트를 한 번씩 반환한다. `rg`가 없으면 내장 검색을 쓴다.
@@ -398,7 +398,7 @@ river-graph shacl --input graph/trinity-domain.ttl --shapes graph/trinity-domain
 river-graph rdf-query --input graph/trinity-domain.ttl --query graph/trinity-domain.rq --engine oxigraph
 ```
 
-[RDF 원본](../graph/trinity-domain.ttl)은 프로그램에서 실행자·판정자·관측자·도구·도메인 지식을 따라가게 한다. 지식 레코드에는 소유 위격, 적용 도메인, 지식이 성립하는 조건, 근거가 된 Git 판본과 판정 선언의 해시가 있다. 판정 선언의 `scope_fields`는 `accept_if` 중 적용 범위를 결정하는 필드를 가리킨다. `domain`은 공개 본체와 설치된 `river-graph`로 이 관계와 판정 선언의 해시를 검사한다. SHACL 검증과 Oxigraph 조회는 같은 그래프 사본을 동시에 읽는다. 검증이 성공한 뒤에만 조회 결과로 도구를 선택한다. 실제 `run`에서는 위격별 비공개 원문과 등록 도구의 Git 바이트까지 대조한다. [SHACL 제약](../graph/trinity-domain.shacl.ttl) · [SPARQL 질의](../graph/trinity-domain.rq)
+[RDF 원본](../graph/trinity-domain.ttl)은 프로그램에서 실행자·판정자·관측자·도구·도메인 지식을 따라가게 한다. 지식 레코드에는 소유 위격, 적용 도메인, 지식이 성립하는 조건, 근거가 된 Git 판본과 판정 선언의 해시가 있다. 판정 선언의 `scope_fields`는 `accept_if` 중 적용 범위를 결정하는 필드를 가리킨다. `domain`과 `trinity run`은 같은 그래프 바이트를 [Rust 그래프 실행 파일](../spirit/graph/src/main.rs)에 전달한다. 등록된 도메인 제약은 PurRDF로 검증하고, 성공한 경우에만 Oxigraph로 프로그램을 조회한다. 도구 판본을 읽는 그래프 실행기 자체의 판본은 [부트스트랩 설정](../scripts/spirit.py)의 `GRAPH_REVISION`에 고정돼 있다. 첫 빌드에는 Rust 1.96 이상과 Cargo가 필요하며 이후에는 캐시의 바이너리를 사용한다. Cargo와 캐시가 모두 없는 기존 Python 설치에서는 `river-graph`를 쓴다. 질의 또는 제약 파일의 SHA-256이 검토한 판본과 다르면 기존 `river-graph` 경로에서 질의 정책과 meta-SHACL까지 검사한다. Rust의 검증 실패는 호출 오류로 반환한다. 실제 `run`에서는 위격별 비공개 원문과 등록 도구의 Git 바이트까지 대조한다. [SHACL 제약](../graph/trinity-domain.shacl.ttl) · [SPARQL 질의](../graph/trinity-domain.rq)
 
 | 입력 또는 관측 | 복구 사례에서 내리는 결정 |
 |---|---|
@@ -417,6 +417,8 @@ river-graph rdf-query --input graph/trinity-domain.ttl --query graph/trinity-dom
 2026-12-10 같은 Linux 호스트에서 [전환 전 판본](https://github.com/gj3447/bhgman/commit/6b7a2c8aef86a0c55f559c1234f010643c7aaa0d)과 [측정한 Rust 구현](https://github.com/gj3447/bhgman/tree/a589c00fb6b18e18043c66df9c4e1327dd35df19/spirit)의 `trinity run`을 같은 입력으로 번갈아 5회씩 실행했다. 최초 빌드 후 전체 명령의 중앙값은 보고서 검사에서 3.97초에서 1.37초로, 파일 복구에서 6.38초에서 1.37초로 줄었다. 두 경로의 관측과 판정이 일치했다. 이 수치에는 기존 Python 하네스와 의존성의 시작 비용, 복구 체크포인트 구현 차이가 포함된다.
 
 2026-12-11에는 같은 Rust 바이너리로 그래프 검증·조회의 실행 순서만 바꿨다. 같은 Linux 호스트에서 예열 후 직렬과 병렬을 번갈아 7회씩 실행한 중앙값은 보고서 검사가 1.292초에서 0.988초로, 파일 복구가 1.304초에서 0.999초로 줄었다. CLI와 자식 프로세스의 합산 CPU 시간은 각각 1.220초에서 1.252초, 1.235초에서 1.257초였다.
+
+2026-12-11 등록부와 도메인 검증을 Rust로 옮긴 후 [직전 기본 경로](https://github.com/gj3447/bhgman/commit/a8827295db6768ed8c2f1b4002cb1a2cced496f4)와 예열 후 5회씩 번갈아 실행했다. 전체 CLI 시간의 중앙값은 `harness-run compare-output`이 465ms에서 93ms로, `trinity run check-report`가 1,072ms에서 132ms로 줄었다. 등록부의 두 질의는 각각 7개 행의 값과 순서가 같았다. 도메인 그래프의 트리플 삭제, 객체 타입 교체, 상속, 빈 값, 해시 끝의 개행 등 204개 입력에서 27개는 조회 결과가 일치했고 177개는 양쪽 모두 거부했다. [그래프 실행 판본](https://github.com/gj3447/bhgman/tree/fe67656d6f77e61f6e915bf227c19227637146ca/spirit/graph) · [도메인 회귀 시험](../tests/test_trinity.py)
 
 **시험 보고서 인수**에는 같은 실행기에 다른 지식과 도구를 연결한다. 성령의 도구는 입력 보고서의 이름과 통과·실패 건수의 형식을 확인한다. 성자의 이 사례는 `unit` 시험 두 건을 모두 통과해야 인수한다. `integration` 두 건을 통과한 보고서는 유효한 보고서여도 적용 범위가 달라 `HOLD`다. 두 건은 이 사례에 정한 요구값이다. 시험 원본을 다시 실행하는 절차는 포함하지 않는다. [시험 보고서의 판정 선언](../programs/check-report.json)
 

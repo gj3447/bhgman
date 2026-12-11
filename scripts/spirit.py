@@ -14,15 +14,22 @@ from .tool_process import run_tool
 HARNESS_INPUTS = {"compare-output": "json", "find-todos": "text"}
 
 
-def binary(revision):
+# Bootstrap pin: resolving the domain's tool revisions itself requires a graph reader.
+GRAPH_REVISION = "fe67656d6f77e61f6e915bf227c19227637146ca"
+
+
+def binary(revision, *, graph=False, allow_build=True):
     if not REVISION.fullmatch(revision):
         raise ValueError("성령 도구의 Git 판본 형식이 잘못됐습니다.")
     cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
     directory = cache / "bhgman" / "spirit" / platform.machine() / revision
-    directory.mkdir(parents=True, exist_ok=True, mode=0o700)
-    executable = directory / "bhgman-spirit"
+    name = "bhgman-spirit-graph" if graph else "bhgman-spirit"
+    executable = directory / name
     if executable.is_file():
         return executable
+    if not allow_build:
+        return None
+    directory.mkdir(parents=True, exist_ok=True, mode=0o700)
     with (directory / "build.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         if not executable.is_file():
@@ -30,17 +37,43 @@ def binary(revision):
             with tempfile.TemporaryDirectory() as scratch, tempfile.TemporaryDirectory(dir=directory) as install:
                 crate = Path(scratch)
                 (crate / "src").mkdir()
-                for name in ("Cargo.toml", "Cargo.lock", "src/main.rs", "src/recovery.rs"):
-                    (crate / name).write_bytes(git_blob(ROOT, revision, "spirit/" + name))
+                prefix = "spirit/graph/" if graph else "spirit/"
+                files = ["Cargo.toml", "Cargo.lock", "src/main.rs"]
+                if not graph:
+                    files.append("src/recovery.rs")
+                for path in files:
+                    (crate / path).write_bytes(git_blob(ROOT, revision, prefix + path))
                 result = subprocess.run(
                     ["cargo", "install", "--locked", "--quiet", "--no-track", "--path", ".", "--root", install],
-                    cwd=crate, capture_output=True, timeout=300,
+                    cwd=crate, capture_output=True, timeout=1800 if graph else 300,
                     env={**os.environ, "BHGMAN_SPIRIT_BUILD_REVISION": revision},
                 )
                 if result.returncode:
                     raise ValueError("Rust 성령 도구 빌드 실패: " + result.stderr.decode(errors="replace")[-2000:])
                 os.replace(Path(install) / "bin" / executable.name, executable)
     return executable
+
+
+def graph_projection(data_path, query_path, shapes_path=None, *, allow_build=True):
+    """Return None only when the reference engine is needed, never on validation failure."""
+    try:
+        exe = binary(GRAPH_REVISION, graph=True, allow_build=allow_build)
+    except FileNotFoundError as exc:
+        if exc.filename == "cargo":
+            return None  # Existing Python-only installations can still read graphs.
+        raise
+    if exe is None:
+        return None  # A plan can use an existing reader but never triggers a build.
+    args = [exe, data_path, query_path]
+    if shapes_path is not None:
+        args.append(shapes_path)
+    result = subprocess.run(args, capture_output=True, timeout=45,
+                            env={**os.environ, "BHGMAN_SPIRIT_EXPECT_REVISION": GRAPH_REVISION})
+    if result.returncode == 3:
+        return None
+    if result.returncode:
+        raise ValueError((result.stderr or result.stdout).decode(errors="replace").strip())
+    return json.loads(result.stdout)
 
 
 def observe(executable, revision, operation, data):

@@ -72,6 +72,27 @@ class SpiritBuildTests(unittest.TestCase):
                 blobs.assert_not_called()
 
 
+    def test_plan_with_an_empty_cache_can_query_without_installing_the_reader(self):
+        from scripts import spirit
+
+        with tempfile.TemporaryDirectory() as cache, patch.dict(os.environ, XDG_CACHE_HOME=cache):
+            with patch.object(spirit.subprocess, "run") as run:
+                self.assertIsNone(spirit.graph_projection("data", "query", allow_build=False))
+                run.assert_not_called()
+            self.assertEqual(list(Path(cache).iterdir()), [])
+
+    def test_graph_reader_only_requests_fallback_for_an_unsupported_profile(self):
+        from scripts import spirit
+
+        with (patch.object(spirit, "binary", return_value=Path("reader")),
+              patch.object(spirit.subprocess, "run") as run):
+            run.return_value = subprocess.CompletedProcess([], 3, b"", b"")
+            self.assertIsNone(spirit.graph_projection("data", "query", "shapes"))
+            run.return_value = subprocess.CompletedProcess([], 1, b"", b"Conforms: False")
+            with self.assertRaisesRegex(ValueError, "Conforms: False"):
+                spirit.graph_projection("data", "query", "shapes")
+
+
 class TrinitySourceTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -158,7 +179,7 @@ class DomainKnowledgeTests(unittest.TestCase):
     graph = root / "graph/trinity-domain.ttl"
     shapes = root / "graph/trinity-domain.shacl.ttl"
 
-    def test_projected_rows_cannot_reach_a_tool_when_validation_fails(self):
+    def test_reference_projection_cannot_reach_a_tool_when_validation_fails(self):
         from scripts import spirit
 
         query_started = threading.Event()
@@ -175,11 +196,82 @@ class DomainKnowledgeTests(unittest.TestCase):
             self.assertTrue(query_started.wait(5))
             raise ValueError("invalid domain graph")
 
-        with patch.object(domain, "river", side_effect=river), patch.object(spirit, "observe") as observe:
+        with (patch.object(spirit, "graph_projection", return_value=None),
+              patch.object(domain, "river", side_effect=river), patch.object(spirit, "observe") as observe):
             with self.assertRaisesRegex(ValueError, "invalid domain graph"):
                 sources.run_program(sources.PROGRAMS["recover-file"], {}, self.root)
             observe.assert_not_called()
         self.assertEqual(snapshots["shacl"], snapshots["rdf-query"])
+
+    def test_native_rows_match_reference_and_revised_shapes_are_checked(self):
+        from scripts import spirit
+
+        query = self.root / "graph/trinity-domain.rq"
+        expected = domain.river("rdf-query", "--input", self.graph, "--query", query, "--engine", "oxigraph")
+        native = spirit.graph_projection(self.graph, query, self.shapes)
+        if native is None and not shutil.which("cargo"):
+            self.skipTest("native graph reader is not installed")
+        self.assertIsNotNone(native)
+        self.assertEqual(native["variables"], expected["variables"])
+        self.assertCountEqual(native["rows"], expected["rows"])
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "subclasses.ttl"
+            data.write_text(self.graph.read_text().replace("a t:Tool ;", "a t:ConcreteTool ;") +
+                            "\nt:ConcreteTool rdfs:subClassOf t:Intermediate . t:Intermediate rdfs:subClassOf t:Tool .")
+            domain.river("shacl", "--input", data, "--shapes", self.shapes)
+            self.assertCountEqual(spirit.graph_projection(data, query, self.shapes)["rows"], expected["rows"])
+            symlink = Path(tmp) / "link.ttl"
+            symlink.symlink_to(data)
+            with self.assertRaises(ValueError):
+                spirit.graph_projection(symlink, query, self.shapes)
+            revised = Path(tmp) / "changed.ttl"
+            revised.write_text(self.shapes.read_text() +
+                "\nt:Extra a sh:NodeShape ; sh:targetNode person:son ; sh:class t:AbsentClass .\n")
+            self.assertIsNone(spirit.graph_projection(self.graph, query, revised))
+            original = domain.local_file
+            with patch.object(domain, "local_file", side_effect=lambda root, path:
+                              revised if path.endswith("trinity-domain.shacl.ttl") else original(root, path)):
+                with self.assertRaisesRegex(ValueError, "Conforms: False"):
+                    domain.domain_program(sources.PROGRAMS["check-report"])
+
+    @unittest.skipUnless(shutil.which("cargo"), "native graph tests require the Rust toolchain")
+    def test_hash_pattern_terminal_newline_matches_the_reference_without_trimming_the_value(self):
+        digest = "a" * 40
+        prefix = "t:nativeRevision "
+        query = self.root / "graph/trinity-domain.rq"
+        with tempfile.TemporaryDirectory() as tmp:
+            trial = Path(tmp) / "revision.ttl"
+            original = self.graph.read_text()
+            start = original.index('"', original.index(prefix))
+            end = original.index('"', start + 1) + 1
+            for suffix, conforms in [("\n", True), ("\n\n", False), ("\r\n", False), (" ", False)]:
+                with self.subTest(suffix=suffix):
+                    trial.write_text(original[:start] + json.dumps(digest + suffix) + original[end:])
+                    if conforms:
+                        domain.river("shacl", "--input", trial, "--shapes", self.shapes)
+                        result = domain.spirit.graph_projection(trial, query, self.shapes)
+                        self.assertIn(digest + suffix, [row["nativeRevision"]["value"] for row in result["rows"]])
+                    else:
+                        with self.assertRaisesRegex(ValueError, "Conforms: False"):
+                            domain.river("shacl", "--input", trial, "--shapes", self.shapes)
+                        with self.assertRaisesRegex(ValueError, "Conforms: False"):
+                            domain.spirit.graph_projection(trial, query, self.shapes)
+
+    @unittest.skipUnless(shutil.which("cargo"), "native graph tests require the Rust toolchain")
+    def test_native_validation_blocks_effects_even_for_another_programs_violation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            changed = Path(tmp) / "crossed-domains.ttl"
+            changed.write_text(self.graph.read_text().replace(
+                "t:observesDomain <bhgman:domain:document-recovery>",
+                "t:observesDomain <bhgman:domain:test-report>"))
+            original = domain.local_file
+            with (patch.object(domain, "local_file", side_effect=lambda root, path:
+                               changed if path.endswith("trinity-domain.ttl") else original(root, path)),
+                  patch.object(domain, "river", side_effect=AssertionError("unexpected fallback")),
+                  patch.object(domain.spirit, "observe") as observe):
+                with self.assertRaisesRegex(ValueError, "Conforms: False"):
+                    sources.run_program(sources.PROGRAMS["check-report"], {}, self.root)
+                observe.assert_not_called()
 
     def test_query_resolves_role_scope_and_typed_case_criteria(self):
         result, case = domain.domain_program(sources.PROGRAMS['recover-file'])
@@ -206,6 +298,13 @@ class DomainKnowledgeTests(unittest.TestCase):
             ("person:father a t:Person .", 'person:father a t:Person ; t:statement "현장 기준" .'),
             ("a t:Tool ;", 'a t:Tool ; t:criteriaDocument "몰래 둔 기준" ;'),
             ("t:scope ", "t:unregisteredScope "),
+            ('t:scope "두 건으로 정한 unit 시험의 결과를 담은 보고서"', 't:scope ""'),
+            ('t:nativeRevision "', 't:nativeRevision "Z'),
+            ('rdfs:label "문서 복구"', 'rdfs:label ""'),
+            ('t:sha256 "929265', 't:sha256 "G29265'),
+            ('t:path "recovery.py"', 't:path 42'),
+            ('t:module <research:module:56fee77d-e079-445a-806b-63cedc62c701>', 't:module _:anonymous'),
+            ('person:spirit a t:Person .', 'person:spirit a t:Person . t:stranger a t:Person .'),
             ("prov:wasDerivedFrom <bhgman:evidence:file-recovery-observer>", "t:missing <bhgman:evidence:file-recovery-observer>"),
             ("t:observesDomain <bhgman:domain:document-recovery>", "t:observesDomain <bhgman:domain:test-report>"),
         ]
@@ -217,6 +316,9 @@ class DomainKnowledgeTests(unittest.TestCase):
                     trial.write_text(original.replace(old, new, 1))
                     with self.assertRaisesRegex(ValueError, "Conforms: False"):
                         domain.river("shacl", "--input", trial, "--shapes", self.shapes)
+                    if shutil.which("cargo"):
+                        with self.assertRaisesRegex(ValueError, "Conforms: False"):
+                            domain.spirit.graph_projection(trial, self.root / "graph/trinity-domain.rq", self.shapes)
 
     def test_missing_program_cannot_pass_vacuously_and_changed_criteria_fail(self):
         with self.assertRaisesRegex(ValueError, "한 건"):

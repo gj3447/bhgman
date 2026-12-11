@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from . import spirit
 from .check_atlas import ROOT, git_blob, local_file
 from .constitution import validate as validate_constitution
 
@@ -30,12 +31,14 @@ def domain_program(program_uid, root=ROOT):
         snapshot.write_bytes(graph)
         shapes = local_file(root, paths["shapes"])
         query = local_file(root, paths["query"])
-        # Both commands only read. Release the projected rows after SHACL succeeds.
-        with ThreadPoolExecutor(max_workers=1) as executor:
-            projection = executor.submit(river, "rdf-query", "--input", snapshot, "--query", query,
-                                         "--engine", "oxigraph")
-            river("shacl", "--input", snapshot, "--shapes", shapes)
-            result = projection.result()
+        result = spirit.graph_projection(snapshot, query, shapes)
+        if result is None:
+            # Edited queries or shapes retain the reference policy and meta-SHACL check.
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                projection = executor.submit(river, "rdf-query", "--input", snapshot, "--query", query,
+                                             "--engine", "oxigraph")
+                river("shacl", "--input", snapshot, "--shapes", shapes)
+                result = projection.result()
     rows = [row for row in result["rows"] if row["program"]["value"] == program_uid]
     if len(rows) != 1:
         raise ValueError(f"프로그램 {program_uid}에 적용할 지식과 근거 판본 한 건이 필요합니다.")

@@ -29,29 +29,32 @@ def resolve_home(args):
     return module, repo, active
 
 
-def query_rows(repo, revision, paths, query_name):
+def query_rows(repo, revision, paths, query_name, *, build_reader=True):
     with tempfile.TemporaryDirectory() as directory:
         graph = Path(directory) / "evidence.ttl"
         query = Path(directory) / "query.rq"
         graph.write_bytes(git_blob(repo, revision, paths["graph"]))
         query.write_bytes(git_blob(repo, revision, paths[query_name]))
-        result = subprocess.run(
-            ["river-graph", "rdf-query", "--input", str(graph), "--query", str(query), "--engine", "oxigraph"],
-            capture_output=True, text=True, timeout=45,
-        )
-    if result.returncode:
-        raise ValueError("river-graph query failed: " + (result.stderr or result.stdout).strip())
+        projection = spirit.graph_projection(graph, query, allow_build=build_reader)
+        if projection is None:
+            result = subprocess.run(
+                ["river-graph", "rdf-query", "--input", str(graph), "--query", str(query), "--engine", "oxigraph"],
+                capture_output=True, text=True, timeout=45,
+            )
+            if result.returncode:
+                raise ValueError("river-graph query failed: " + (result.stderr or result.stdout).strip())
+            projection = json.loads(result.stdout)
     return [{key: item["value"] for key, item in row.items() if item is not None}
-            for row in json.loads(result.stdout)["rows"]]
+            for row in projection["rows"]]
 
 
-def development_tasks(module, repo):
+def development_tasks(module, repo, *, build_reader=True):
     routes = {}
     selectors = {}
     revision = module.get("development_revision")
     if revision is None:
         return routes, selectors
-    for row in query_rows(repo, revision, module["tool_catalog"], "development_query"):
+    for row in query_rows(repo, revision, module["tool_catalog"], "development_query", build_reader=build_reader):
         key = row["key"]
         properties = {k: row[k] for k in ("task", "operation", "name", "kind", "profile", "description", "verification")}
         route = routes.setdefault(key, {**properties, "key": key, "tools": [], "aliases": [], "commands": []})
@@ -178,7 +181,7 @@ def run_task(argv):
     options.add_argument("--input-file", type=Path, help="UTF-8 input, up to 64 KiB (default: stdin)")
     args = options.parse_args(argv)
     module, repo, _ = resolve_home(args)
-    routes, selectors = development_tasks(module, repo)
+    routes, selectors = development_tasks(module, repo, build_reader=not args.plan)
     key = selectors.get(args.task.strip().casefold())
     if key is None:
         raise ValueError("Unknown task. Available: " + ", ".join(routes))
