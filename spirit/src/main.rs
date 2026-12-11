@@ -1,10 +1,14 @@
+use bstr::ByteSlice;
+use serde_bytes::ByteBuf;
 use serde_json::{json, value::RawValue, Number, Value};
 use std::{
     collections::BTreeMap,
     env,
     error::Error,
+    fs,
     io::{self, IsTerminal, Read},
-    process,
+    os::unix::fs::PermissionsExt,
+    process::{self, Command},
 };
 
 mod recovery;
@@ -39,6 +43,85 @@ fn check_report(input: &[u8]) -> Result<Value> {
     )
 }
 
+fn score_key(bytes: &[u8]) -> &[u8] {
+    // Python str.strip() followed by strip(string.whitespace + string.punctuation).
+    bytes
+        .trim_with(|c| c.is_whitespace() || matches!(c, '\u{1c}'..='\u{1f}'))
+        .trim_with(|c| c.is_ascii_punctuation() || (c.is_ascii() && c.is_whitespace()))
+}
+
+fn compare_output(input: &[u8]) -> Result<Value> {
+    let fields: BTreeMap<String, &RawValue> = serde_json::from_slice(input)?;
+    if fields.len() != 2 {
+        return Err("expected exactly actual and expected".into());
+    }
+    let field = |key| -> Result<ByteBuf> {
+        let raw = fields.get(key).ok_or("missing comparison field")?.get();
+        if !raw.starts_with('"') {
+            return Err("comparison fields must be strings".into());
+        }
+        // Keep distinct JSON-escaped lone surrogates distinguishable, as in the reference scorer.
+        Ok(serde_json::from_str(raw)?)
+    };
+    let matches = score_key(&field("actual")?) == score_key(&field("expected")?);
+    Ok(json!({"matches": matches, "score": if matches { "C" } else { "I" }}))
+}
+
+fn scan_todos(text: &str) -> Value {
+    // The reference reader translates CRLF and CR to LF when ripgrep is unavailable.
+    let text = text.replace("\r\n", "\n").replace('\r', "\n");
+    let matches: Vec<_> = text
+        .split('\n')
+        .enumerate()
+        .filter(|(_, line)| line.contains("TODO"))
+        .map(|(index, line)| json!({"line": index + 1, "text": line}))
+        .collect();
+    json!({"matches": matches})
+}
+
+fn find_todos(input: &[u8]) -> Result<Value> {
+    let text = std::str::from_utf8(input)?;
+    // Directory search preserves ripgrep's binary-file and BOM handling.
+    let dir = tempfile::Builder::new()
+        .permissions(fs::Permissions::from_mode(0o700))
+        .tempdir()?;
+    fs::write(dir.path().join("input.txt"), input)?;
+    let output = match Command::new("rg")
+        .args([
+            "--no-config",
+            "--json",
+            "-F",
+            "--glob",
+            "input.txt",
+            "--",
+            "TODO",
+            ".",
+        ])
+        .current_dir(dir.path())
+        .output()
+    {
+        Ok(output) if matches!(output.status.code(), Some(0 | 1)) => output,
+        Ok(_) => return Ok(scan_todos(text)),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(scan_todos(text)),
+        Err(e) => return Err(e.into()),
+    };
+    let mut matches = Vec::new();
+    for line in std::str::from_utf8(&output.stdout)?.lines() {
+        let event: Value = serde_json::from_str(line)?;
+        if event["type"] == "match" {
+            let data = &event["data"];
+            let number = data["line_number"]
+                .as_u64()
+                .ok_or("missing ripgrep line number")?;
+            let text = data["lines"]["text"]
+                .as_str()
+                .ok_or("missing ripgrep line text")?;
+            matches.push(json!({"line": number, "text": text.trim_end_matches('\n')}));
+        }
+    }
+    Ok(json!({"matches": matches}))
+}
+
 fn run() -> Result<()> {
     let revision = option_env!("BHGMAN_SPIRIT_BUILD_REVISION").unwrap_or("working-tree");
     if let Some(expected) = env::var_os("BHGMAN_SPIRIT_EXPECT_REVISION") {
@@ -57,18 +140,18 @@ fn run() -> Result<()> {
             return Ok(());
         }
         "--help" | "-h" => {
-            println!("bhgman-spirit check-report|recover-file\nRead up to 65536 bytes from stdin and write one JSON observation.");
+            println!("bhgman-spirit check-report|recover-file|compare-output|find-todos\nRead up to 65536 bytes from stdin and write one JSON observation.");
             return Ok(());
         }
         "--after-create" | "--resume" => return recovery::worker(command == "--after-create"),
-        "check-report" | "recover-file" => {}
-        _ => return Err("expected check-report or recover-file (see --help)".into()),
+        "check-report" | "recover-file" | "compare-output" | "find-todos" => {}
+        _ => return Err("unknown operation (see --help)".into()),
     }
     let mut input = Vec::new();
     let stdin = io::stdin();
     if stdin.is_terminal() {
-        if command == "check-report" {
-            return Err("supply a UTF-8 report on stdin".into());
+        if command != "recover-file" {
+            return Err("supply UTF-8 input on stdin".into());
         }
     } else {
         stdin.take(65537).read_to_end(&mut input)?;
@@ -78,6 +161,8 @@ fn run() -> Result<()> {
     }
     let observation = match command.as_str() {
         "check-report" => check_report(&input)?,
+        "compare-output" => compare_output(&input)?,
+        "find-todos" => find_todos(&input)?,
         _ if input.is_empty() => recovery::observe()?,
         _ => return Err("recover-file takes no input".into()),
     };
