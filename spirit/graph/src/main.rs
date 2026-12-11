@@ -60,7 +60,7 @@ const PROFILES: &[(&str, &[&str])] = &[
     ),
     // philosophy
     (
-        "cf4ecb976898ec468288172b5cba321a653e1a2e17f5ff6a7be6c5140da6c24f",
+        "2068775d78f769400542f768e150c8e4546962e3f610b8f1befda88861d30115",
         &["5095328c1743126957fd655b6f432f81ddc02847a46fbae4bc804ac568f6f45c"],
     ),
     // space-boundary

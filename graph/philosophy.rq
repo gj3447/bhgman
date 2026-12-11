@@ -43,4 +43,4 @@ SELECT * WHERE {
     OPTIONAL { ?work ph:version ?version }
   }
 }
-ORDER BY ?topic ?source ?focus ?open ?related ?comparison ?claim ?example
+ORDER BY ?topic ?source ?focus ?open ?related ?comparison ?claim ?example ?model
