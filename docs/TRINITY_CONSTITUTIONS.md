@@ -9,7 +9,7 @@
 헌법이 서로 다르면 비행기맨 기술 헌법 제1조, 그 도메인의 헌법, 위격 헌법(성부·성자·성령)의 순서로 따른다.
 
 1. 비행기맨 기술 헌법 제1조 — CONSTITUTION.md#article-1
-2. 그 도메인의 헌법 — 제조에서는 MOS 헌법 — airobotics-ailab/CHU_MOS 의 mos-constitution(비공개 — 제조 현장 사례가 들어 있다)
+2. 그 도메인의 헌법 — 제조에서는 MOS 헌법 — 제조 도메인 헌법(비공개 저장소)
 3. 위격 헌법 — 성부 · 성자 · 성령 — 이 선언의 persons
 
 (소유자의 말 w-rules-review-answers)
