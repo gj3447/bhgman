@@ -1,0 +1,20 @@
+[package]
+name = "bhgman-spirit-temporal"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+temporalio-client = { version = "=1.4.0", default-features = false }
+temporalio-macros = "=1.4.0"
+temporalio-workflow = "=1.4.0"
+# Compile the SDK's protobuf schemas without requiring a host protoc install.
+temporalio-protos = { version = "=0.13.0", default-features = false, features = ["vendored-protox"] }
+temporalio-sdk = { version = "=1.4.0", default-features = false, features = ["testing"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+
+[profile.release]
+opt-level = 1

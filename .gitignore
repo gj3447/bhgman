@@ -2,3 +2,4 @@ __pycache__/
 *.py[cod]
 /spirit/target/
 /spirit/graph/target/
+/spirit/temporal/target/
