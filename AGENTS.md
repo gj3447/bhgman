@@ -14,7 +14,9 @@ The three person constitutions (성부·성자·성령) and the order between co
 declared in `graph/trinity-constitutions.json`; edit only that declaration, keep every
 article tied to the user's words in `provenance/`, then run
 `python3 scripts/trinity_constitutions.py render` and `check`. The person repositories
-use the generated exports pinned to a commit.
+use the generated exports pinned to a commit, and their `tools/constitution.py sync` pins
+only what is on origin main: push the change here first, then sync each person repository
+(`drift` there reports when its pinned copy is behind).
 
 For technical work on the agent OS, follow [CONSTITUTION.md](CONSTITUTION.md).
 Its articles are AI-written at the user's request; adoption and amendment are

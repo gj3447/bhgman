@@ -22,7 +22,7 @@
 
 ## 비행기맨의 삼위일체
 
-**세 위격 헌법(성부·성자·성령)과 헌법 사이의 순서의 정본은 이 저장소다** — [세 위격 헌법](docs/TRINITY_CONSTITUTIONS.md). 헌법이 서로 다르면 기술 헌법 제1조, MOS 헌법, 위격 헌법의 순서로 따른다. 각 위격의 저장소는 `graph/trinity-constitutions/<위격>.json`을 고정 판으로 가져가 자기 헌법으로 쓴다. 고칠 곳은 `graph/trinity-constitutions.json`이고 `python3 scripts/trinity_constitutions.py render`·`check`로 보기와 내보내기를 다시 만들고 대조한다.
+**세 위격 헌법(성부·성자·성령)과 헌법 사이의 순서의 정본은 이 저장소다** — [세 위격 헌법](docs/TRINITY_CONSTITUTIONS.md). 헌법이 서로 다르면 기술 헌법 제1조, 그 도메인의 헌법(제조에서는 MOS 헌법), 위격 헌법의 순서로 따른다. 각 위격의 저장소는 `graph/trinity-constitutions/<위격>.json`을 고정 판으로 가져가 자기 헌법으로 쓴다. 고칠 곳은 `graph/trinity-constitutions.json`이고 `python3 scripts/trinity_constitutions.py render`·`check`로 보기와 내보내기를 다시 만들고 대조한다.
 
 **비행기맨은 성부·성자·성령의 삼위일체다.** 사용자는 성부를 ‘agent 아키텍쳐’, 성자를 ‘hswm 프로그래밍’, 성령을 ‘mcp cli 도구들’이라고 불렀다. [위격을 명명한 원문](provenance/20261203-trinity-user.txt) · [삼위일체를 명시한 원문](provenance/20261206-trinity-user.txt)
 
