@@ -32,7 +32,7 @@
 
 `python3 cli.py trinity domain recover-file`과 `python3 cli.py trinity domain check-report`로 파일 복구와 시험 보고서 인수의 적용 조건·판정 기준·근거 판본을 비교할 수 있다. 두 사례가 같은 실행 구조를 쓰고, 각 성자 프로그램이 자기 도메인의 관측을 판정한다. [그래프 계약과 실행 예시](docs/RESEARCH_ATLAS.md#trinity-domain)
 
-`python3 cli.py trinity`로 역할과 연구 판본을 조회한다. 원본에 접근할 수 있는 환경에서는 `python3 cli.py trinity build`로 성부 10개·성자 10개·성령 9개 조항과 근거 발화를 담은 로컬 자료집을 만든다. `python3 cli.py trinity run recover-file`은 파일 생성 직후 중단을 재현하고, 재개 시 쓰기 횟수와 마지막 파일 내용을 판정한다. [원문 구축·조회와 실행 방법](docs/RESEARCH_ATLAS.md#trinity-sources)
+`python3 cli.py trinity`로 역할과 연구 판본을 조회한다. 원본에 접근할 수 있는 환경에서는 `python3 cli.py trinity build`로 성부 11개·성자 10개·성령 9개 조항(2026-12-11 판, 정본은 [세 위격 헌법](docs/TRINITY_CONSTITUTIONS.md))과 근거 발화를 담은 로컬 자료집을 만든다. `python3 cli.py trinity run recover-file`은 파일 생성 직후 중단을 재현하고, 재개 시 쓰기 횟수와 마지막 파일 내용을 판정한다. [원문 구축·조회와 실행 방법](docs/RESEARCH_ATLAS.md#trinity-sources)
 
 **자이로센서**와 **자이로 기계**는 같은 비행기맨 장치다. 접합부는 `tool tip description`이다. 판단을 모델에 많이 맡길수록 성자 쪽 토큰 부담을, 도구로 더 많이 탐색하고 계산할수록 성령 쪽 계산량과 탐색 시간을 본다. `python3 cli.py trinity 자이로센서`와 `python3 cli.py trinity 자이로 기계`는 같은 조회를 연다. 실제 로컬 사례의 계측값은 `trinity run`의 `gyro_reading`에 나온다. [자이로의 원리와 측정 범위](docs/RESEARCH_ATLAS.md#gyro)
 
