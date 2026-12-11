@@ -97,6 +97,31 @@ class HarnessCatalogTests(unittest.TestCase):
             self.assertNotIn("implementation", catalog.run_task(["별칭"])["route"])
             reference.assert_called_once()
 
+    def test_workflow_route_requires_temporal_and_uses_its_own_worker(self):
+        revision = "b" * 40
+        module = {"module_uid": "module", "development_revision": "v1", "tool_catalog": {},
+                  "spirit_development": {"reference_revision": "v1", "revision": revision,
+                                         "tasks": ["workflow-metrics"]}}
+        row = dict(task="goal", operation="urn:harness-engineering:op-workflow-metrics", name="워크플로 왕복",
+                   key="workflow-metrics", kind="text", profile="urn:harness-engineering:dev-linux",
+                   description="", verification="probe", tool="Temporal", command="temporal")
+        with (patch.object(catalog, "resolve_home", return_value=(module, ".", None)),
+              patch.object(catalog, "query_rows", return_value=[row]),
+              patch.object(catalog, "read_input", return_value=b"abc"),
+              patch.object(catalog.shutil, "which", return_value=None) as which,
+              patch.object(catalog.spirit, "workflow_binary", return_value="worker") as build,
+              patch.object(catalog.spirit, "observe", return_value={"characters":3, "lines":1}) as observe):
+            self.assertEqual(catalog.run_task(["워크플로 왕복", "--plan"])["state"], "PLANNED")
+            with self.assertRaisesRegex(ValueError, "temporal"):
+                catalog.run_task(["workflow-metrics"])
+            build.assert_not_called()
+            which.return_value = "/tools/temporal"
+            self.assertEqual(catalog.run_task(["워크플로 왕복"])["result"], {"characters":3, "lines":1})
+            observe.assert_called_once_with("worker", revision, "workflow-metrics", b"abc")
+            row["command"] = "other"
+            with self.assertRaisesRegex(ValueError, "registered route"):
+                catalog.run_task(["워크플로 왕복", "--plan"])
+
     def test_stale_reference_pin_cannot_select_native_tools(self):
         atlas = json.loads(catalog.ATLAS.read_bytes())
         nodes = {node["uid"]: node for node in atlas["nodes"]}

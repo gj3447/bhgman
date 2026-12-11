@@ -11,7 +11,10 @@ from .check_atlas import ROOT, REVISION, git_blob
 from .tool_process import run_tool
 
 
-HARNESS_INPUTS = {"check-report": "json", "compare-output": "json", "find-todos": "text", "recover-file": "none"}
+HARNESS_INPUTS = {
+    "check-report": "json", "compare-output": "json", "find-todos": "text",
+    "recover-file": "none", "workflow-metrics": "text",
+}
 
 
 # Bootstrap pin: resolving the domain's tool revisions itself requires a graph reader.
@@ -19,11 +22,19 @@ GRAPH_REVISION = "2151555520a735aaddb324b8631ae3c8d8a65ea4"
 
 
 def binary(revision, *, graph=False, allow_build=True):
+    return _binary(revision, "graph" if graph else "", allow_build)
+
+
+def workflow_binary(revision):
+    return _binary(revision, "temporal", True)
+
+
+def _binary(revision, component, allow_build):
     if not REVISION.fullmatch(revision):
         raise ValueError("성령 도구의 Git 판본 형식이 잘못됐습니다.")
     cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
     directory = cache / "bhgman" / "spirit" / platform.machine() / revision
-    name = "bhgman-spirit-graph" if graph else "bhgman-spirit"
+    name = f"bhgman-spirit-{component}" if component else "bhgman-spirit"
     executable = directory / name
     if executable.is_file():
         return executable
@@ -37,16 +48,19 @@ def binary(revision, *, graph=False, allow_build=True):
             with tempfile.TemporaryDirectory() as scratch, tempfile.TemporaryDirectory(dir=directory) as install:
                 crate = Path(scratch)
                 (crate / "src").mkdir()
-                prefix = "spirit/graph/" if graph else "spirit/"
+                prefix = f"spirit/{component}/" if component else "spirit/"
                 files = ["Cargo.toml", "Cargo.lock", "src/main.rs"]
-                if not graph:
+                if not component:
                     files.append("src/recovery.rs")
                 for path in files:
                     (crate / path).write_bytes(git_blob(ROOT, revision, prefix + path))
+                build_env = {**os.environ, "BHGMAN_SPIRIT_BUILD_REVISION": revision}
+                if component == "temporal":
+                    build_env.setdefault("CARGO_BUILD_JOBS", "2")
                 result = subprocess.run(
                     ["cargo", "install", "--locked", "--quiet", "--no-track", "--path", ".", "--root", install],
-                    cwd=crate, capture_output=True, timeout=1800 if graph else 300,
-                    env={**os.environ, "BHGMAN_SPIRIT_BUILD_REVISION": revision},
+                    cwd=crate, capture_output=True, timeout=2400 if component else 300,
+                    env=build_env,
                 )
                 if result.returncode:
                     raise ValueError("Rust 성령 도구 빌드 실패: " + result.stderr.decode(errors="replace")[-2000:])

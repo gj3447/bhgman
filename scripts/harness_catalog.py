@@ -72,10 +72,11 @@ def development_tasks(module, repo, *, build_reader=True):
     if native:
         for key in native["tasks"]:
             route = routes.get(key)
+            required_commands = ["temporal"] if key == "workflow-metrics" else []
             if (key not in spirit.HARNESS_INPUTS or route is None
                     or route["operation"] != f"urn:harness-engineering:op-{key}"
                     or route["profile"] != "urn:harness-engineering:dev-linux"
-                    or route["kind"] != spirit.HARNESS_INPUTS[key] or route["commands"]):
+                    or route["kind"] != spirit.HARNESS_INPUTS[key] or route["commands"] != required_commands):
                 raise ValueError(f"Rust implementation does not match the registered route: {key}")
             route["implementation"] = {"language": "Rust", "repository": "gj3447/bhgman",
                                        "revision": native["revision"]}
@@ -182,7 +183,7 @@ def run_task(argv):
     options.add_argument("--input-file", type=Path, help="UTF-8 input, up to 64 KiB (default: stdin)")
     args = options.parse_args(argv)
     module, repo, _ = resolve_home(args)
-    routes, selectors = development_tasks(module, repo, build_reader=not args.plan)
+    routes, selectors = development_tasks(module, repo, build_reader=not (args.plan or args.reference))
     key = selectors.get(args.task.strip().casefold())
     if key is None:
         raise ValueError("Unknown task. Available: " + ", ".join(routes))
@@ -196,7 +197,13 @@ def run_task(argv):
     data = read_input(args.input_file, route["kind"])
     if "implementation" in route:
         native_revision = route["implementation"]["revision"]
-        output = spirit.observe(spirit.binary(native_revision), native_revision, key, data)
+        if key == "workflow-metrics":
+            if not shutil.which("temporal"):
+                raise ValueError("Required command missing on PATH: temporal")
+            executable = spirit.workflow_binary(native_revision)
+        else:
+            executable = spirit.binary(native_revision)
+        output = spirit.observe(executable, native_revision, key, data)
     else:
         output = execute(repo, revision, route, data)
     return {**result, "state": "EXECUTED", "result": output}

@@ -92,11 +92,13 @@ printf '%s' '{"actual":"OK","expected":"OK"}' | python3 cli.py harness-run '기�
 printf 'alpha\nbeta' | python3 cli.py harness-run '워크플로 왕복'
 ```
 
-텍스트·JSON 입력은 표준 입력이나 UTF-8 일반 파일로 전달하며 한도는 64 KiB다. `check-report`, `compare-output`, `find-todos`, `recover-file`은 한국어 별칭을 포함해 Rust 성령 CLI를 사용한다. 첫 실행은 Cargo로 고정한 판본을 빌드하고 이후에는 사용자 캐시의 바이너리를 사용한다. `--plan`은 캐시된 그래프 실행기를 사용하고, 캐시가 비었으면 `river-graph`로 조회해 빌드 없이 경로를 보여 준다. 출력의 `revision`은 기준 하네스의 판본이고, `route.implementation.revision`은 실행할 Rust 소스의 판본이다.
+텍스트·JSON 입력은 표준 입력이나 UTF-8 일반 파일로 전달하며 한도는 64 KiB다. 등록된 개발 작업 5종은 한국어 별칭을 포함해 Rust 성령 도구를 기본으로 사용한다. 첫 실행은 Cargo로 고정한 판본을 빌드하고 이후에는 사용자 캐시의 바이너리를 사용한다. `--plan`은 캐시된 그래프 실행기를 사용하고, 캐시가 비었으면 `river-graph`로 조회해 빌드 없이 경로를 보여 준다. 출력의 `revision`은 기준 하네스의 판본이고, `route.implementation.revision`은 실행할 Rust 소스의 판본이다.
 
 - `compare-output`은 Inspect의 고정 채점 규칙을 적용한다. `" OK. "`와 `"OK"`는 일치하고 `"ok"`와 `"OK"`는 다르다. 내부 공백과 ASCII 범위 밖의 문장부호도 구별한다.
 - `find-todos`는 입력 사본에 고정 옵션으로 ripgrep을 직접 실행해 `TODO`가 있는 줄마다 번호와 텍스트를 한 번씩 반환한다. `rg`가 없으면 내장 검색을 쓴다.
-- `--reference`는 같은 작업의 고정 연구 구현을 호출한다. 예를 들어 `harness-run recover-file --reference`는 LangGraph 복구 과정을 재현한다. `workflow-metrics`는 로컬 Temporal 서버와 워커 사이의 실제 왕복을 검증한다.
+- `--reference`는 같은 작업의 고정 연구 구현을 호출한다. 예를 들어 `harness-run recover-file --reference`는 LangGraph 복구 과정을 재현한다. `workflow-metrics`는 PATH에 설치된 `temporal`로 루프백 서버를 시작하고 Rust SDK 워커에 입력을 보낸다. 줄 수와 유니코드 문자 수를 워커에서 받은 뒤 종료한다. 시간 초과나 서버 오류는 실패로 반환한다. Temporal SDK는 [전용 실행 파일](../spirit/temporal/src/main.rs)로 분리되어 이 작업을 처음 쓸 때만 빌드한다.
+
+2026-12-11 같은 호스트에서 `workflow-metrics`와 `workflow-metrics --reference`를 예열한 뒤 같은 입력으로 번갈아 5회씩 실행했다. 서버 시작과 종료를 포함한 전체 명령의 중앙값은 기준 구현 1.029초, Rust 워커 0.349초였다. 빈 입력·유니코드 줄바꿈·64KiB 상한까지 결과가 일치했고, 시험에 사용한 루프백 서버 18개의 종료를 확인했다. 최초 SDK 빌드 시간은 이 측정에서 제외했다.
 
 개발 프로필은 Linux, Python 3.13과 `uv`를 사용한다. 이 머신에서는 설치된 캐시로 오프라인 실행한다. 새 머신은 연구 홈의 등록된 개발 판본에서 `uv run --no-project --python 3.13 --with-requirements dev-requirements.txt python -B test_dev_tasks.py`로 의존성 준비와 검사를 할 수 있다. 최초 파일 복구 실험의 `used_in_study`와 개발 프로필의 실행 판정은 별도로 조회한다.
 
