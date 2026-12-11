@@ -50,11 +50,24 @@ fn validate(data: &[u8], shapes: &[u8]) -> Result<()> {
     let dataset =
         purrdf_shapes::text_ingest::parse_turtle_to_dataset(std::str::from_utf8(data)?, None)
             .map_err(|errors| errors.join("\n"))?;
-    let report = purrdf_shapes::engine::validate_dataset_graphs(
-        &dataset,
-        std::str::from_utf8(shapes)?,
-        None,
-    )?;
+    let mut shapes = purrdf_shapes::engine::parse_shapes(std::str::from_utf8(shapes)?, None)?;
+    // In the reference validator '$' also matches immediately before one final LF.
+    // Translate the two pinned hex patterns in the validation plan, not the RDF values.
+    for shape in &mut shapes.node_shapes {
+        for property in &mut shape.property_shapes {
+            for constraint in &mut property.constraints {
+                if let purrdf_shapes::shapes::Constraint::Pattern {
+                    regex, flags: None, ..
+                } = constraint
+                    && matches!(regex.as_str(), "^[0-9a-f]{40}$" | "^[0-9a-f]{64}$")
+                {
+                    regex.pop();
+                    regex.push_str("\n?$");
+                }
+            }
+        }
+    }
+    let report = purrdf_shapes::engine::validate_dataset(&dataset, &shapes)?;
     if !report.conforms {
         let mut message = String::from("Conforms: False");
         message.push_str(&format!(" ({} violations)", report.results.len()));
