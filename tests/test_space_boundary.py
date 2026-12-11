@@ -1,3 +1,4 @@
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,9 +9,15 @@ from scripts.trinity_domain import river
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@unittest.skipUnless(shutil.which("river-graph"), "requires the installed RDF and SHACL tools")
 class SpaceBoundaryTests(unittest.TestCase):
     def test_sources_and_roles_resolve(self):
-        result = check(ROOT)
+        try:
+            result = check(ROOT)
+        except ValueError as exc:
+            if str(exc).startswith("NOT_HYDRATED: "):
+                self.skipTest("원문이 이 기계에 없다(" + str(exc) + ") — 해시·인용 대조는 원문이 있는 기계에서만 된다")
+            raise
         self.assertEqual(result["develops"], ["bhgman:son", "bhgman:spirit"])
         self.assertEqual(result["mediates"], ["bhgman:network", "bhgman:sexvoid"])
         self.assertEqual(result["research_distinct_from"], "bhgman:airplane-man")

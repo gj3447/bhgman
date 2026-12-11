@@ -1,3 +1,4 @@
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,6 +9,7 @@ from scripts.trinity_domain import river
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@unittest.skipUnless(shutil.which("river-graph"), "requires the installed RDF and SHACL tools")
 class App919Tests(unittest.TestCase):
     def test_name_and_split_policies(self):
         result = check(ROOT)
