@@ -33,7 +33,9 @@ def local_file(root, value):
     if rel.is_absolute() or ".." in rel.parts or str(rel) in {"", "."}:
         fail("unsafe path: " + str(value))
     path = root.joinpath(*rel.parts)
-    if not path.is_file() or path.is_symlink():
+    if path.is_symlink():
+        fail("symlinked source refused: " + value)
+    if not path.is_file():
         fail("missing file: " + value)
     return path
 
@@ -43,7 +45,14 @@ def load(path=DECLARATION):
 
 
 def validate(root, data):
-    """원문 지문과 인용, 조항의 모양, 위격 셋, 바닥의 근거, 순서를 본다. 틀리면 ValueError."""
+    """원문 지문과 인용, 조항의 모양, 위격 셋, 바닥의 근거, 순서를 본다. 틀리면 ValueError — 칸이 빠진 모양도 ValueError 로 알린다."""
+    try:
+        return _validate(root, data)
+    except (KeyError, TypeError, AttributeError, StopIteration) as exc:
+        raise ValueError(f"declaration structure invalid: {type(exc).__name__} {exc}") from exc
+
+
+def _validate(root, data):
     if data.get("schema") != "bhgman-trinity-constitutions/1" or data.get("authority") != "SECONDARY_AI":
         fail("schema or authorship boundary invalid")
     words = {}
@@ -91,7 +100,9 @@ def validate(root, data):
             where = f"{person['key']} {article.get('id')}"
             if set(article) != ARTICLE_KEYS:
                 fail(f"{where}: article keys differ")
-            if article["id"] in seen or article["id"] == trinity["id"]:
+            if article["id"] == trinity["id"]:
+                fail(f"{where}: reuses the trinity article id — the export adds it")
+            if article["id"] in seen:
                 fail(f"{where}: duplicate article id")
             seen.add(article["id"])
             if article["layer"] not in LAYER_KO or not article["text"].strip():
