@@ -86,6 +86,16 @@ def harness_home(nodes, edges, query):
         if not REVISION.fullmatch(home["development_revision"]):
             fail("invalid development release revision")
         expected["development_query"] = "graph/dev-tasks.rq"
+    if "spirit_development" in home:
+        native = home["spirit_development"]
+        if (not isinstance(native, dict) or set(native) != {"reference_revision", "revision", "tasks"}
+                or "development_revision" not in home or native["reference_revision"] != home["development_revision"]
+                or not isinstance(native["revision"], str) or not REVISION.fullmatch(native["revision"])):
+            fail("invalid Spirit implementation or reference revision")
+        tasks = native["tasks"]
+        if (not isinstance(tasks, list) or not tasks or not all(isinstance(key, str) and key for key in tasks)
+                or len(set(tasks)) != len(tasks)):
+            fail("invalid Spirit task selection")
     if home.get("tool_catalog") != expected:
         fail("invalid harness tool catalog paths")
     return home

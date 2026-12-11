@@ -990,6 +990,11 @@
       "manifest_revision": "bf5d7da7971201b7a8565e2a8e48da72e451a488",
       "manifest_sha256": "e55a415640c48c7b514948658c9dd3c9b73cb9fdd53ddc4db9a9ca4c54e03081",
       "development_revision": "2a535780434cb60a4c0af8f5f2c89063fdeed843",
+      "spirit_development": {
+        "reference_revision": "2a535780434cb60a4c0af8f5f2c89063fdeed843",
+        "revision": "5ce1cb6c987941bf3038331929790c22936c3fa3",
+        "tasks": ["compare-output", "find-todos"]
+      },
       "python_distributions": {
         "urn:harness-engineering:LangGraph": "langgraph",
         "urn:harness-engineering:SqliteSaver": "langgraph-checkpoint-sqlite",

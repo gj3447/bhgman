@@ -8,6 +8,10 @@ import subprocess
 import tempfile
 
 from .check_atlas import ROOT, REVISION, git_blob
+from .tool_process import run_tool
+
+
+HARNESS_INPUTS = {"compare-output": "json", "find-todos": "text"}
 
 
 def binary(revision):
@@ -40,10 +44,10 @@ def binary(revision):
 
 
 def observe(executable, revision, operation, data):
-    if operation not in {"check-report", "recover-file"}:
+    if operation not in HARNESS_INPUTS and operation not in {"check-report", "recover-file"}:
         raise ValueError("등록되지 않은 Rust 성령 도구입니다.")
-    process = subprocess.run(
-        [executable, operation], input=data, capture_output=True, timeout=90,
+    process = run_tool(
+        [executable, operation], data,
         env={**os.environ, "BHGMAN_SPIRIT_EXPECT_REVISION": revision},
     )
     if process.returncode:

@@ -2,14 +2,14 @@
 import argparse
 from datetime import datetime, timezone
 import json
-import os
 from pathlib import Path
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
 
+from . import spirit
+from .tool_process import run_tool
 from .check_atlas import ATLAS, HARNESS_CQ, ROOT, git_blob, harness_home, verify_research_home
 
 
@@ -65,6 +65,17 @@ def development_tasks(module, repo):
                 raise ValueError(f"Ambiguous task selector: {name}")
     if not routes:
         raise ValueError("No development tasks registered")
+    native = module.get("spirit_development")
+    if native:
+        for key in native["tasks"]:
+            route = routes.get(key)
+            if (key not in spirit.HARNESS_INPUTS or route is None
+                    or route["operation"] != f"urn:harness-engineering:op-{key}"
+                    or route["profile"] != "urn:harness-engineering:dev-linux"
+                    or route["kind"] != spirit.HARNESS_INPUTS[key] or route["commands"]):
+                raise ValueError(f"Rust implementation does not match the registered route: {key}")
+            route["implementation"] = {"language": "Rust", "repository": "gj3447/bhgman",
+                                       "revision": native["revision"]}
     return routes, selectors
 
 
@@ -153,21 +164,11 @@ def execute(repo, revision, route, data):
             (Path(directory) / name).write_bytes(git_blob(repo, revision, name))
         cmd = ["uv", "run", "--offline", "--no-project", "--python", "3.13", "--with-requirements",
                "dev-requirements.txt", "python", "-B", "dev_tasks.py", route["key"]]
-        proc = subprocess.Popen(cmd, cwd=directory, start_new_session=True, stdin=subprocess.PIPE,
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        try:
-            out, err = proc.communicate(data, timeout=90)
-        except (subprocess.TimeoutExpired, KeyboardInterrupt):
-            try:
-                os.killpg(proc.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            proc.communicate()
-            raise
+        proc = run_tool(cmd, data, cwd=directory)
     if proc.returncode:
-        message = err.decode("utf-8", errors="replace").strip()[-4000:]
+        message = proc.stderr.decode("utf-8", errors="replace").strip()[-4000:]
         raise ValueError(f"{route['key']} failed: {message}")
-    return json.loads(out)
+    return json.loads(proc.stdout)
 
 
 def run_task(argv):
@@ -187,4 +188,9 @@ def run_task(argv):
     if args.plan:
         return {**result, "state": "PLANNED"}
     data = read_input(args.input_file, route["kind"])
-    return {**result, "state": "EXECUTED", "result": execute(repo, revision, route, data)}
+    if "implementation" in route:
+        native_revision = route["implementation"]["revision"]
+        output = spirit.observe(spirit.binary(native_revision), native_revision, key, data)
+    else:
+        output = execute(repo, revision, route, data)
+    return {**result, "state": "EXECUTED", "result": output}

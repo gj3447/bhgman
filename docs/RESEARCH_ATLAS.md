@@ -92,7 +92,11 @@ printf '%s' '{"actual":"OK","expected":"OK"}' | python3 cli.py harness-run '기�
 printf 'alpha\nbeta' | python3 cli.py harness-run '워크플로 왕복'
 ```
 
-텍스트·JSON 입력은 표준 입력이나 UTF-8 일반 파일로 전달하며 한도는 64 KiB다. 복구는 고정 사례를 재현한다. TODO 검색은 입력 사본, 보고서 검증은 Pydantic AI TestModel, 점수 비교는 Inspect AI의 exact 스코어러를 사용한다. 워크플로 왕복은 로컬 `temporal` CLI로 임시 루프백 서버와 워커를 실행한 뒤 종료한다.
+텍스트·JSON 입력은 표준 입력이나 UTF-8 일반 파일로 전달하며 한도는 64 KiB다. `compare-output`과 `find-todos`는 한국어 별칭을 포함해 Rust 성령 CLI를 사용한다. 첫 실행은 Cargo로 고정한 판본을 빌드하고 이후에는 사용자 캐시의 바이너리를 사용한다. `--plan`은 빌드 없이 경로를 보여 준다. 출력의 `revision`은 기준 하네스의 판본이고, `route.implementation.revision`은 실행할 Rust 소스의 판본이다.
+
+- `compare-output`은 Inspect의 고정 채점 규칙을 적용한다. `" OK. "`와 `"OK"`는 일치하고 `"ok"`와 `"OK"`는 다르다. 내부 공백과 ASCII 범위 밖의 문장부호도 구별한다.
+- `find-todos`는 입력 사본에 고정 옵션으로 ripgrep을 직접 실행해 `TODO`가 있는 줄마다 번호와 텍스트를 한 번씩 반환한다. `rg`가 없으면 내장 검색을 쓴다.
+- `harness-run`의 파일 복구와 보고서 검증은 각각 기존 복구 하네스와 Pydantic AI TestModel을 사용한다. 워크플로 왕복은 로컬 Temporal 서버와 워커를 호출한다.
 
 개발 프로필은 Linux, Python 3.13과 `uv`를 사용한다. 이 머신에서는 설치된 캐시로 오프라인 실행한다. 새 머신은 연구 홈의 등록된 개발 판본에서 `uv run --no-project --python 3.13 --with-requirements dev-requirements.txt python -B test_dev_tasks.py`로 의존성 준비와 검사를 할 수 있다. 최초 파일 복구 실험의 `used_in_study`와 개발 프로필의 실행 판정은 별도로 조회한다.
 
