@@ -46,6 +46,24 @@
    "name": "성부",
    "home": "airobotics-ailab/CHU_FATHER",
    "one_line": "**성부는 에이전트의 일을 실행하는 순수 OS다.** 어느 도메인에든 그대로 적용되는 추상 지능 영역의 아키텍처만 가지며, 도메인 지식은 갖지 않는다.",
+   "words": [
+    "w-father-abstract",
+    "w-repos",
+    "w-constitution",
+    "w-indwelling",
+    "w-identity",
+    "w-auto",
+    "w-pure-os",
+    "w-pure",
+    "w-self-solve",
+    "w-general-tools",
+    "w-method-sources",
+    "w-common-skills",
+    "w-proper-father",
+    "w-fine-tune",
+    "w-rules-review-answers",
+    "w-bhgman-home"
+   ],
    "articles": [
     {
      "id": "f-no-domain",
@@ -147,6 +165,17 @@
    "name": "성자",
    "home": "airobotics-ailab/CHU_SON",
    "one_line": "**성자는 판단의 두뇌이며 에이전트 OS 위에서 도는 프로그램이다.** 무엇을 어떤 근거로 판단할지, 언제 진행하고 보류하고 재개할지를 선언하며, 보편지식과 적용 범위가 있는 도메인 지식을 담는다.",
+   "words": [
+    "w-father-abstract",
+    "w-repos",
+    "w-constitution",
+    "w-indwelling",
+    "w-identity",
+    "w-method-sources",
+    "w-brain-controller-monitor",
+    "w-rules-review-answers",
+    "w-bhgman-home"
+   ],
    "articles": [
     {
      "id": "f-program",
@@ -244,6 +273,18 @@
    "name": "성령",
    "home": "airobotics-ailab/CHU_SPIRIT",
    "one_line": "**성령은 현실에 닿는 커넥터와 도구이며 콘트롤러와 모니터를 맡는다.** 알고리즘, AI 모델, 시뮬레이터와 장비·업무 시스템을 에이전트가 CLI·MCP로 부르는 도구로 제공한다.",
+   "words": [
+    "w-father-abstract",
+    "w-repos",
+    "w-constitution",
+    "w-indwelling",
+    "w-identity",
+    "w-method-sources",
+    "w-brain-controller-monitor",
+    "w-contract-graph",
+    "w-rules-review-answers",
+    "w-bhgman-home"
+   ],
    "articles": [
     {
      "id": "f-connector",

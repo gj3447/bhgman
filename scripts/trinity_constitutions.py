@@ -85,6 +85,7 @@ def validate(root, data):
     for person in data["persons"]:
         if not person["one_line"].strip() or not person["owns"] or not person["excludes"]:
             fail(f"{person['key']}: one_line, owns and excludes are required")
+        cited(f"{person['key']} words", person["words"], True)
         seen = set()
         for article in person["articles"]:
             where = f"{person['key']} {article.get('id')}"
@@ -127,7 +128,7 @@ def export(data, key):
     words = {w["id"]: w for w in data["words"]}
     person = next(p for p in data["persons"] if p["key"] == key)
     articles = [pointer(data, person)] + person["articles"]
-    used = {wid for a in articles for wid in a["words"]}
+    used = {wid for a in articles for wid in a["words"]} | set(person["words"])
     return {"schema": "bhgman-trinity-constitution-export/1", "key": key, "person": person["name"], "canonical": CANON,
             "one_line": person["one_line"], "articles": articles,
             "owner_words": [{"id": w["id"], "said_on": w["said_on"], "text": w["text"]}

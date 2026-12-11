@@ -37,7 +37,9 @@ class TrinityConstitutions(unittest.TestCase):
             self.assertNotIn("f-precedence", ids)
             self.assertNotIn("d-three-together", ids)
             self.assertIn(tc.CANON, out["articles"][0]["text"])
-            self.assertEqual({w["id"] for w in out["owner_words"]}, {w for a in out["articles"] for w in a["words"]})
+            person = next(p for p in self.good["persons"] if p["key"] == key)
+            self.assertEqual({w["id"] for w in out["owner_words"]},
+                             {w for a in out["articles"] for w in a["words"]} | set(person["words"]))
             self.assertEqual(len(out["peers"]), 2)
 
     def test_counterexamples_are_refused(self):
@@ -58,6 +60,7 @@ class TrinityConstitutions(unittest.TestCase):
             "an acknowledged floor that does not exist": lambda d: d["unsourced_floors"].append(
                 {"person": "son", "id": "f-none", "note": "없는 조항"}),
             "no request from the user": lambda d: d.update(request=[]),
+            "a person keeping a word that does not exist": lambda d: d["persons"][1]["words"].append("w-none"),
         }
         for name, change in cases.items():
             with self.subTest(name):
