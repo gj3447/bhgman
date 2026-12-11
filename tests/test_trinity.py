@@ -273,6 +273,23 @@ class DomainKnowledgeTests(unittest.TestCase):
                     sources.run_program(sources.PROGRAMS["check-report"], {}, self.root)
                 observe.assert_not_called()
 
+    @unittest.skipUnless(shutil.which("cargo"), "requires the native graph reader")
+    def test_all_shipped_query_and_shape_pairs_are_registered(self):
+        graph = self.root / "graph"
+        for query in sorted(graph.glob("*.rq")):
+            with self.subTest(profile=query.stem):
+                data = query.with_suffix(".ttl")
+                if not data.exists():
+                    data = graph / "bhg-native.ttl"  # development data is an owner overlay
+                self.assertIsNotNone(domain.spirit.graph_projection(data, query))
+                try:
+                    projection = domain.spirit.graph_projection(data, query, query.with_suffix(".shacl.ttl"))
+                except ValueError as exc:
+                    # Some standalone data files need their declared role or owner overlay.
+                    self.assertIn("Conforms: False", str(exc))
+                else:
+                    self.assertIsNotNone(projection)
+
     def test_query_resolves_role_scope_and_typed_case_criteria(self):
         result, case = domain.domain_program(sources.PROGRAMS['recover-file'])
         knowledge = result["knowledge"]

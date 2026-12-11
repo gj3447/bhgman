@@ -178,6 +178,7 @@ def run_task(argv):
     options = parser("harness-run")
     options.add_argument("task", help="registered task key, Korean name or alias")
     options.add_argument("--plan", action="store_true", help="show the selected task without executing it")
+    options.add_argument("--reference", action="store_true", help="run the pinned research implementation of this task")
     options.add_argument("--input-file", type=Path, help="UTF-8 input, up to 64 KiB (default: stdin)")
     args = options.parse_args(argv)
     module, repo, _ = resolve_home(args)
@@ -185,7 +186,9 @@ def run_task(argv):
     key = selectors.get(args.task.strip().casefold())
     if key is None:
         raise ValueError("Unknown task. Available: " + ", ".join(routes))
-    route = routes[key]
+    route = routes[key].copy()
+    if args.reference:
+        route.pop("implementation", None)
     revision = module["development_revision"]
     result = {"module_uid": module["module_uid"], "revision": revision, "route": route}
     if args.plan:

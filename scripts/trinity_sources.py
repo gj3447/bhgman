@@ -202,6 +202,7 @@ def main(argv):
     view = research.add_mutually_exclusive_group()
     view.add_argument("--next", action="store_true", help="선행 조건이 충족된 미완료 시험")
     view.add_argument("--sources", action="store_true", help="논문·공개 구현·명세와 적용 한계")
+    actions.add_parser("altitude-work", help="고도 작업 기록의 제약을 검증하고 근거 행을 조회한다")
     domain = actions.add_parser("domain", help="도메인 지식의 소유·적용 조건·판정 기준·근거 판본을 검증하고 조회한다")
     domain.add_argument("case", choices=PROGRAMS, nargs="?", default="recover-file")
     build_parser = actions.add_parser("build", help="고정 원문 세 판을 가져와 비공개 로컬 자료집을 구축한다")
@@ -227,6 +228,10 @@ def main(argv):
     if args.action == "readiness":
         from .agent_os_research import readiness
         return readiness(next_only=args.next, sources_only=args.sources)
+    if args.action == "altitude-work":
+        from .trinity_domain import project_graph
+        graph = ROOT / "graph"
+        return project_graph(graph / "altitude-work.ttl", graph / "altitude-work.rq", graph / "altitude-work.shacl.ttl")
     if args.action == "domain":
         contract, _ = domain_program(PROGRAMS[args.case])
         return contract

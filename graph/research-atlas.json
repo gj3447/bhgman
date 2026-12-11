@@ -993,7 +993,7 @@
       "spirit_development": {
         "reference_revision": "2a535780434cb60a4c0af8f5f2c89063fdeed843",
         "revision": "5ce1cb6c987941bf3038331929790c22936c3fa3",
-        "tasks": ["compare-output", "find-todos"]
+        "tasks": ["check-report", "compare-output", "find-todos", "recover-file"]
       },
       "python_distributions": {
         "urn:harness-engineering:LangGraph": "langgraph",

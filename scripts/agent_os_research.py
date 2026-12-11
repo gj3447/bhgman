@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 
 from .check_atlas import REVISION, ROOT, SHA256, git_blob
-from .trinity_domain import river
+from .trinity_domain import project_graph, validate_graph
 
 
 def role_graph(root, revision, digest):
@@ -28,14 +28,14 @@ def readiness(*, next_only=False, sources_only=False):
     with tempfile.TemporaryDirectory() as directory:
         snapshot = Path(directory) / "research.ttl"
         snapshot.write_bytes(research)
-        result = river("rdf-query", "--input", snapshot, "--query", graph / "agent-os-research.rq", "--engine", "oxigraph")
+        result = project_graph(snapshot, graph / "agent-os-research.rq")
         if not result["rows"]:
             raise ValueError("연구 프로필의 인수 항목과 근거를 조회할 수 없습니다.")
         rows = [{key: term["value"] for key, term in terms.items() if term is not None} for terms in result["rows"]]
         profile = rows[0]
         roles = role_graph(ROOT, profile["baseline"], profile["roleGraphDigest"])
         snapshot.write_bytes(roles + b"\n" + research)
-        river("shacl", "--input", snapshot, "--shapes", graph / "agent-os-research.shacl.ttl")
+        validate_graph(snapshot, graph / "agent-os-research.shacl.ttl")
     gates, sources = {}, {}
     for row in rows:
         gate = gates.setdefault(row["gate"], {

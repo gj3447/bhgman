@@ -10,7 +10,6 @@ import time
 
 from .check_atlas import ROOT, local_file
 from .bhg_native import owner_graph, select_rows
-from .trinity_domain import river
 
 
 def observed_direction(*, model_tokens, tool_cpu_ms, search_wall_ms):
@@ -101,9 +100,8 @@ def gyro(program=None, *, detail=False, budget=None, search=None, owner_nodes=No
         shapes = Path(directory) / "shapes.ttl"
         for path, suffix in ((snapshot, ".ttl"), (shapes, ".shacl.ttl")):
             path.write_bytes(b"\n".join((graph / (stem + suffix)).read_bytes() for stem in ("trinity-domain", "gyro")))
-        river("shacl", "--input", snapshot, "--shapes", shapes)
         query = graph / "gyro.rq"
-        rows = select_rows(snapshot, query)
+        rows = select_rows(snapshot, query, shapes)
         profile = rows[0]
         pin = {"study": profile["study"], "module": profile["module"], "revision": profile["studyRevision"],
                "digest": profile["studyDigest"]}
@@ -111,8 +109,7 @@ def gyro(program=None, *, detail=False, budget=None, search=None, owner_nodes=No
             raise ValueError("공개 그래프에 소유 기능 목록이 포함됐습니다.")
         if owner_nodes is not None:
             snapshot.write_bytes(snapshot.read_bytes() + b"\n" + owner_graph(pin, owner_nodes))
-            river("shacl", "--input", snapshot, "--shapes", shapes)
-            rows = select_rows(snapshot, query)
+            rows = select_rows(snapshot, query, shapes)
     cards, gates, knowledge, risks = {}, {}, {}, {}
     aliases, drivers = set(), {}
     inventory = []

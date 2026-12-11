@@ -3,7 +3,7 @@ import hashlib
 from pathlib import Path
 
 from .check_atlas import ROOT
-from .trinity_domain import river
+from .trinity_domain import project_graph
 
 GRAPH = "graph/app-919.ttl"
 SHAPES = "graph/app-919.shacl.ttl"
@@ -27,8 +27,7 @@ def check(root=ROOT):
     text = source.read_text(encoding="utf-8")
     if "앱 이름은 919" not in text or "919 베이스 소리" not in text:
         raise ValueError("사용자 발화에 앱 이름이나 구호가 없습니다.")
-    river("shacl", "--input", root / GRAPH, "--shapes", root / SHAPES)
-    result = river("rdf-query", "--input", root / GRAPH, "--query", root / QUERY, "--engine", "oxigraph")
+    result = project_graph(root / GRAPH, root / QUERY, root / SHAPES)
     rows = [{key: value(term) for key, term in row.items()} for row in result["rows"]]
     names = [row["value"] for row in rows if row["kind"] == "name"]
     phrases = [row["value"] for row in rows if row["kind"] == "phrase"]

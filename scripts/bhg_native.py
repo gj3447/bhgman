@@ -5,7 +5,7 @@ import re
 import tempfile
 
 from .check_atlas import ROOT, git_blob, local_file, verify_research_home
-from .trinity_domain import river
+from .trinity_domain import project_graph
 
 
 def owner_graph(profile, nodes):
@@ -23,16 +23,15 @@ def owner_graph(profile, nodes):
     return blocks[0].encode("utf-8")
 
 
-def select_rows(snapshot, query):
-    result = river("rdf-query", "--input", snapshot, "--query", query, "--engine", "oxigraph")
+def select_rows(snapshot, query, shapes=None):
+    result = project_graph(snapshot, query, shapes)
     if not result["rows"]:
         raise ValueError(f"{query.name} 질의에 대응하는 BHG native 근거가 없습니다.")
     return [{key: term["value"] for key, term in row.items() if term is not None} for row in result["rows"]]
 
 
 def rows(graph, snapshot):
-    river("shacl", "--input", snapshot, "--shapes", graph / "bhg-native.shacl.ttl")
-    return select_rows(snapshot, graph / "bhg-native.rq")
+    return select_rows(snapshot, graph / "bhg-native.rq", graph / "bhg-native.shacl.ttl")
 
 
 def development_snapshot(graph, snapshot, nodes, owner):
@@ -52,8 +51,7 @@ def development_snapshot(graph, snapshot, nodes, owner):
     shapes = snapshot.with_name("combined-shapes.ttl")
     shapes.write_bytes((graph / "bhg-native.shacl.ttl").read_bytes() + b"\n" +
                        (graph / "mos-development.shacl.ttl").read_bytes())
-    river("shacl", "--input", snapshot, "--shapes", shapes)
-    evidence = select_rows(snapshot, query)
+    evidence = select_rows(snapshot, query, shapes)
     first = evidence[0]
     result["board"] = {key: first[key] for key in ("workKey", "cardStatus", "proposedAction", "divisionState",
                                                     "boardBasis", "lastDecision", "programDigest", "parentDigest", "divisionDigest")}

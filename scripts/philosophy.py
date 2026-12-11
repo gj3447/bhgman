@@ -9,7 +9,7 @@ import tempfile
 from urllib.parse import quote
 
 from .check_atlas import ROOT, git_blob
-from .trinity_domain import river
+from .trinity_domain import project_graph
 
 
 def source_record(root, revision, row, originals):
@@ -51,8 +51,7 @@ def read_map(topic=None, root=ROOT):
     with tempfile.TemporaryDirectory() as directory:
         snapshot = Path(directory) / "philosophy.ttl"
         snapshot.write_bytes((graph / snapshot.name).read_bytes())
-        river("shacl", "--input", snapshot, "--shapes", graph / "philosophy.shacl.ttl")
-        result = river("rdf-query", "--input", snapshot, "--query", graph / "philosophy.rq", "--engine", "oxigraph")
+        result = project_graph(snapshot, graph / "philosophy.rq", graph / "philosophy.shacl.ttl")
     rows = [{k: term["value"] for k, term in row.items() if term} for row in result["rows"]]
     if not rows:
         raise ValueError("철학 그래프에 조회할 주제가 없습니다.")

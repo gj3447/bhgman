@@ -85,6 +85,9 @@ class HarnessCatalogTests(unittest.TestCase):
             self.assertEqual(result["result"], {"matches": True})
             observe.assert_called_once_with("exe", revision, "compare-output", b"data")
             reference.assert_not_called()
+            self.assertNotIn("implementation", catalog.run_task(["별칭", "--reference"])["route"])
+            reference.assert_called_once()
+            reference.reset_mock()
             row["operation"] = "wrong operation"
             with self.assertRaisesRegex(ValueError, "registered route"):
                 catalog.run_task(["별칭"])

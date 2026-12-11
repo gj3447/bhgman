@@ -6,7 +6,8 @@ import sys
 import tempfile
 import unittest
 
-from scripts.philosophy import ROOT, read_map, river, source_record
+from scripts.philosophy import ROOT, read_map, source_record
+from scripts.trinity_domain import river
 
 
 @unittest.skipUnless(shutil.which("river-graph"), "requires river-graph")
@@ -16,6 +17,10 @@ class PhilosophyGraph(unittest.TestCase):
         out = subprocess.check_output([sys.executable, "cli.py", "philosophy"], cwd=ROOT)
         cls.report = json.loads(out)
         cls.facets = {f["uid"].rsplit(":", 1)[1]: f for f in cls.report["topics"]}
+
+    def test_technical_links_have_a_stable_tiebreak(self):
+        for topic in self.facets.values():
+            self.assertEqual(topic["technical_records"], sorted(topic["technical_records"]))
 
     def test_provenance_preserves_qualified_roles_and_competing_readings(self):
         self.assertEqual(self.report["authority"], "SECONDARY_AI")

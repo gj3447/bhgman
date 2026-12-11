@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from scripts.trinity_domain import validate_graph
 from scripts import bhg_native as native
 
 
@@ -143,4 +144,4 @@ class NativeGraph(unittest.TestCase):
                     self.assertIn(old, records)
                     path.write_text(public + original + records.replace(old, new, 1))
                     with self.assertRaisesRegex(ValueError, "Conforms: False"):
-                        native.river("shacl", "--input", path, "--shapes", self.graph / "mos-development.shacl.ttl")
+                        validate_graph(path, self.graph / "mos-development.shacl.ttl")

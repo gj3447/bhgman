@@ -11,11 +11,11 @@ from .check_atlas import ROOT, REVISION, git_blob
 from .tool_process import run_tool
 
 
-HARNESS_INPUTS = {"compare-output": "json", "find-todos": "text"}
+HARNESS_INPUTS = {"check-report": "json", "compare-output": "json", "find-todos": "text", "recover-file": "none"}
 
 
 # Bootstrap pin: resolving the domain's tool revisions itself requires a graph reader.
-GRAPH_REVISION = "fe67656d6f77e61f6e915bf227c19227637146ca"
+GRAPH_REVISION = "2151555520a735aaddb324b8631ae3c8d8a65ea4"
 
 
 def binary(revision, *, graph=False, allow_build=True):
@@ -64,9 +64,14 @@ def graph_projection(data_path, query_path, shapes_path=None, *, allow_build=Tru
         raise
     if exe is None:
         return None  # A plan can use an existing reader but never triggers a build.
-    args = [exe, data_path, query_path]
-    if shapes_path is not None:
-        args.append(shapes_path)
+    if query_path is None:
+        if shapes_path is None:
+            raise ValueError("A validation-only graph request needs shapes")
+        args = [exe, "--validate", data_path, shapes_path]
+    else:
+        args = [exe, data_path, query_path]
+        if shapes_path is not None:
+            args.append(shapes_path)
     result = subprocess.run(args, capture_output=True, timeout=45,
                             env={**os.environ, "BHGMAN_SPIRIT_EXPECT_REVISION": GRAPH_REVISION})
     if result.returncode == 3:
@@ -77,7 +82,7 @@ def graph_projection(data_path, query_path, shapes_path=None, *, allow_build=Tru
 
 
 def observe(executable, revision, operation, data):
-    if operation not in HARNESS_INPUTS and operation not in {"check-report", "recover-file"}:
+    if operation not in HARNESS_INPUTS:
         raise ValueError("등록되지 않은 Rust 성령 도구입니다.")
     process = run_tool(
         [executable, operation], data,

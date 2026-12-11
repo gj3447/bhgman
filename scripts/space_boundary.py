@@ -3,7 +3,7 @@ import hashlib
 from pathlib import Path
 
 from .check_atlas import ROOT
-from .trinity_domain import river
+from .trinity_domain import project_graph
 
 GRAPH = "graph/space-boundary.ttl"
 SHAPES = "graph/space-boundary.shacl.ttl"
@@ -20,8 +20,7 @@ def value(term):
 def check(root=ROOT):
     root = Path(root)
     graph = (root / GRAPH).read_bytes()
-    river("shacl", "--input", root / GRAPH, "--shapes", root / SHAPES)
-    result = river("rdf-query", "--input", root / GRAPH, "--query", root / QUERY, "--engine", "oxigraph")
+    result = project_graph(root / GRAPH, root / QUERY, root / SHAPES)
     rows = [{key: value(term) for key, term in row.items()} for row in result["rows"]]
     developed = sorted(row["verbatim"] for row in rows if row["kind"] == "develops")
     if developed != sorted((SON, SPIRIT)) or any(row["object"] != PERSONA for row in rows if row["kind"] == "develops"):

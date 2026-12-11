@@ -19,6 +19,24 @@ def river(*args):
     return json.loads(proc.stdout)
 
 
+def project_graph(data, query, shapes=None):
+    result = spirit.graph_projection(data, query, shapes)
+    if result is not None:
+        return result
+    args = ("rdf-query", "--input", data, "--query", query, "--engine", "oxigraph")
+    if shapes is None:
+        return river(*args)
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        projection = executor.submit(river, *args)
+        river("shacl", "--input", data, "--shapes", shapes)
+        return projection.result()
+
+
+def validate_graph(data, shapes):
+    result = spirit.graph_projection(data, None, shapes)
+    return river("shacl", "--input", data, "--shapes", shapes) if result is None else result
+
+
 def domain_program(program_uid, root=ROOT):
     declaration = json.loads((root / "graph/constitution.json").read_bytes())
     articles, sources = validate_constitution(root, declaration)
@@ -31,14 +49,7 @@ def domain_program(program_uid, root=ROOT):
         snapshot.write_bytes(graph)
         shapes = local_file(root, paths["shapes"])
         query = local_file(root, paths["query"])
-        result = spirit.graph_projection(snapshot, query, shapes)
-        if result is None:
-            # Edited queries or shapes retain the reference policy and meta-SHACL check.
-            with ThreadPoolExecutor(max_workers=1) as executor:
-                projection = executor.submit(river, "rdf-query", "--input", snapshot, "--query", query,
-                                             "--engine", "oxigraph")
-                river("shacl", "--input", snapshot, "--shapes", shapes)
-                result = projection.result()
+        result = project_graph(snapshot, query, shapes)
     rows = [row for row in result["rows"] if row["program"]["value"] == program_uid]
     if len(rows) != 1:
         raise ValueError(f"프로그램 {program_uid}에 적용할 지식과 근거 판본 한 건이 필요합니다.")

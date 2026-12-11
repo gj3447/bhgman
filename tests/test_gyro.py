@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from scripts.trinity_domain import validate_graph
 from scripts import gyro, trinity_sources
 
 
@@ -117,4 +118,4 @@ class GyroGraph(unittest.TestCase):
                     self.assertIn(old, original)
                     path.write_text(base + "\n" + original.replace(old, new, 1))
                     with self.assertRaisesRegex(ValueError, "Conforms: False"):
-                        gyro.river("shacl", "--input", path, "--shapes", graph / "gyro.shacl.ttl")
+                        validate_graph(path, graph / "gyro.shacl.ttl")

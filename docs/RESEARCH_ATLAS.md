@@ -92,11 +92,11 @@ printf '%s' '{"actual":"OK","expected":"OK"}' | python3 cli.py harness-run '기�
 printf 'alpha\nbeta' | python3 cli.py harness-run '워크플로 왕복'
 ```
 
-텍스트·JSON 입력은 표준 입력이나 UTF-8 일반 파일로 전달하며 한도는 64 KiB다. `compare-output`과 `find-todos`는 한국어 별칭을 포함해 Rust 성령 CLI를 사용한다. 첫 실행은 Cargo로 고정한 판본을 빌드하고 이후에는 사용자 캐시의 바이너리를 사용한다. `--plan`은 캐시된 그래프 실행기를 사용하고, 캐시가 비었으면 `river-graph`로 조회해 빌드 없이 경로를 보여 준다. 출력의 `revision`은 기준 하네스의 판본이고, `route.implementation.revision`은 실행할 Rust 소스의 판본이다.
+텍스트·JSON 입력은 표준 입력이나 UTF-8 일반 파일로 전달하며 한도는 64 KiB다. `check-report`, `compare-output`, `find-todos`, `recover-file`은 한국어 별칭을 포함해 Rust 성령 CLI를 사용한다. 첫 실행은 Cargo로 고정한 판본을 빌드하고 이후에는 사용자 캐시의 바이너리를 사용한다. `--plan`은 캐시된 그래프 실행기를 사용하고, 캐시가 비었으면 `river-graph`로 조회해 빌드 없이 경로를 보여 준다. 출력의 `revision`은 기준 하네스의 판본이고, `route.implementation.revision`은 실행할 Rust 소스의 판본이다.
 
 - `compare-output`은 Inspect의 고정 채점 규칙을 적용한다. `" OK. "`와 `"OK"`는 일치하고 `"ok"`와 `"OK"`는 다르다. 내부 공백과 ASCII 범위 밖의 문장부호도 구별한다.
 - `find-todos`는 입력 사본에 고정 옵션으로 ripgrep을 직접 실행해 `TODO`가 있는 줄마다 번호와 텍스트를 한 번씩 반환한다. `rg`가 없으면 내장 검색을 쓴다.
-- `harness-run`의 파일 복구와 보고서 검증은 각각 기존 복구 하네스와 Pydantic AI TestModel을 사용한다. 워크플로 왕복은 로컬 Temporal 서버와 워커를 호출한다.
+- `--reference`는 같은 작업의 고정 연구 구현을 호출한다. 예를 들어 `harness-run recover-file --reference`는 LangGraph 복구 과정을 재현한다. `workflow-metrics`는 로컬 Temporal 서버와 워커 사이의 실제 왕복을 검증한다.
 
 개발 프로필은 Linux, Python 3.13과 `uv`를 사용한다. 이 머신에서는 설치된 캐시로 오프라인 실행한다. 새 머신은 연구 홈의 등록된 개발 판본에서 `uv run --no-project --python 3.13 --with-requirements dev-requirements.txt python -B test_dev_tasks.py`로 의존성 준비와 검사를 할 수 있다. 최초 파일 복구 실험의 `used_in_study`와 개발 프로필의 실행 판정은 별도로 조회한다.
 
@@ -352,8 +352,7 @@ python3 cli.py trinity run recover-file
 아래 질의는 항목별 출처·상태·선행 항목을 반환한다. 연구 항목의 `module`과 `registeredDocument`는 소유 모듈과 등록 원문을, `registeredHash`는 그 원문의 SHA-256을 가리킨다. `predictionSource`가 있는 실험에서는 판독·측정 전 예측으로 돌아갈 수 있다. 선행 항목이 여러 개면 각각 한 행으로 나온다.
 
 ```sh
-river-graph rdf-query --engine oxigraph --input graph/altitude-work.ttl --query graph/altitude-work.rq
-river-graph shacl --input graph/altitude-work.ttl --shapes graph/altitude-work.shacl.ttl
+python3 cli.py trinity altitude-work
 python3 -m unittest discover -s tests -p test_altitude_work.py
 ```
 
@@ -398,7 +397,7 @@ river-graph shacl --input graph/trinity-domain.ttl --shapes graph/trinity-domain
 river-graph rdf-query --input graph/trinity-domain.ttl --query graph/trinity-domain.rq --engine oxigraph
 ```
 
-[RDF 원본](../graph/trinity-domain.ttl)은 프로그램에서 실행자·판정자·관측자·도구·도메인 지식을 따라가게 한다. 지식 레코드에는 소유 위격, 적용 도메인, 지식이 성립하는 조건, 근거가 된 Git 판본과 판정 선언의 해시가 있다. 판정 선언의 `scope_fields`는 `accept_if` 중 적용 범위를 결정하는 필드를 가리킨다. `domain`과 `trinity run`은 같은 그래프 바이트를 [Rust 그래프 실행 파일](../spirit/graph/src/main.rs)에 전달한다. 등록된 도메인 제약은 PurRDF로 검증하고, 성공한 경우에만 Oxigraph로 프로그램을 조회한다. 도구 판본을 읽는 그래프 실행기 자체의 판본은 [부트스트랩 설정](../scripts/spirit.py)의 `GRAPH_REVISION`에 고정돼 있다. 첫 빌드에는 Rust 1.96 이상과 Cargo가 필요하며 이후에는 캐시의 바이너리를 사용한다. Cargo와 캐시가 모두 없는 기존 Python 설치에서는 `river-graph`를 쓴다. 질의 또는 제약 파일의 SHA-256이 검토한 판본과 다르면 기존 `river-graph` 경로에서 질의 정책과 meta-SHACL까지 검사한다. Rust의 검증 실패는 호출 오류로 반환한다. 실제 `run`에서는 위격별 비공개 원문과 등록 도구의 Git 바이트까지 대조한다. [SHACL 제약](../graph/trinity-domain.shacl.ttl) · [SPARQL 질의](../graph/trinity-domain.rq)
+[RDF 원본](../graph/trinity-domain.ttl)은 프로그램에서 실행자·판정자·관측자·도구·도메인 지식을 따라가게 한다. 지식 레코드에는 소유 위격, 적용 도메인, 지식이 성립하는 조건, 근거가 된 Git 판본과 판정 선언의 해시가 있다. 판정 선언의 `scope_fields`는 `accept_if` 중 적용 범위를 결정하는 필드를 가리킨다. `domain`과 `trinity run`은 같은 그래프 바이트를 [Rust 그래프 실행 파일](../spirit/graph/src/main.rs)에 전달한다. 등록된 도메인 제약은 PurRDF로 검증하고, 성공한 경우에만 Oxigraph로 프로그램을 조회한다. 도구 판본을 읽는 그래프 실행기 자체의 판본은 [부트스트랩 설정](../scripts/spirit.py)의 `GRAPH_REVISION`에 고정돼 있다. 첫 빌드에는 Rust 1.96 이상과 Cargo가 필요하며 이후에는 캐시의 바이너리를 사용한다. Cargo와 캐시가 모두 없는 기존 Python 설치에서는 `river-graph`를 쓴다. 준비도·자이로·BHG native·고도 작업·철학·919·스페이스걸과 소유 자료를 합친 MOS 조회도 같은 실행기를 사용한다. 철학의 기술 자료 링크는 기존 정렬 조건이 같을 때 URI 순으로 표시한다. 질의 또는 제약 파일의 SHA-256이 검토한 판본과 다르면 기존 `river-graph` 경로에서 질의 정책과 meta-SHACL까지 검사한다. Rust의 검증 실패는 호출 오류로 반환한다. 실제 `run`에서는 위격별 비공개 원문과 등록 도구의 Git 바이트까지 대조한다. [SHACL 제약](../graph/trinity-domain.shacl.ttl) · [SPARQL 질의](../graph/trinity-domain.rq)
 
 | 입력 또는 관측 | 복구 사례에서 내리는 결정 |
 |---|---|
@@ -412,13 +411,15 @@ river-graph rdf-query --input graph/trinity-domain.ttl --query graph/trinity-dom
 
 **본체의 성령 도구는 Rust를 우선한다.** 현재 `trinity run`에 등록된 `check-report`와 `recover-file`은 [같은 Linux 실행 파일](../spirit/src/main.rs)의 두 명령이다. 보고서 도구는 이름과 건수를 검증해 반환한다. 복구 도구는 전용 폴더에 보류 중인 작업을 기록하고 파일 생성 직후 작업 프로세스를 종료한다. 새 프로세스가 그 기록으로 재개하면 모니터가 Linux 파일 이벤트에서 단계별 쓰기 횟수를 세고 최종 바이트를 읽는다. 합격 여부는 성자의 판정 선언에서 정한다.
 
-작업 트리에서 성령 도구만 실행하려면 `cargo run --release --locked --manifest-path spirit/Cargo.toml -- recover-file`을 사용한다. `trinity run`의 첫 호출에는 Cargo와 잠긴 의존성이 필요하다. 실행기는 도구의 `nativeRevision`에 있는 Git 원문으로 release 바이너리를 빌드한 뒤 사용자 캐시에 보관한다. 다음 호출은 해당 판본의 바이너리를 재사용한다. 출력의 `tool_revision`은 실행한 Rust 판본이고 `domain_contract.evidence`는 비교 기준인 연구 하네스의 원문이다. `gyro_reading.spirit`에서 도구 준비 시간과 실제 실행 시간을 각각 읽을 수 있다. 같은 입력으로 기존 하네스를 실행하려면 `python3 cli.py harness-run check-report` 또는 `python3 cli.py harness-run recover-file`을 쓴다. 기존 복구 하네스는 LangGraph·SQLite를 사용하고 Rust판은 이 고정 사례의 보류 작업을 파일로 보존한다.
+작업 트리에서 성령 도구만 실행하려면 `cargo run --release --locked --manifest-path spirit/Cargo.toml -- recover-file`을 사용한다. `trinity run`의 첫 호출에는 Cargo와 잠긴 의존성이 필요하다. 실행기는 도구의 `nativeRevision`에 있는 Git 원문으로 release 바이너리를 빌드한 뒤 사용자 캐시에 보관한다. 다음 호출은 해당 판본의 바이너리를 재사용한다. 출력의 `tool_revision`은 실행한 Rust 판본이고 `domain_contract.evidence`는 비교 기준인 연구 하네스의 원문이다. `gyro_reading.spirit`에서 도구 준비 시간과 실제 실행 시간을 각각 읽을 수 있다. 같은 입력으로 기존 하네스를 실행하려면 `python3 cli.py harness-run check-report --reference` 또는 `python3 cli.py harness-run recover-file --reference`을 쓴다. 기존 복구 하네스는 LangGraph·SQLite를 사용하고 Rust판은 이 고정 사례의 보류 작업을 파일로 보존한다.
 
 2026-12-10 같은 Linux 호스트에서 [전환 전 판본](https://github.com/gj3447/bhgman/commit/6b7a2c8aef86a0c55f559c1234f010643c7aaa0d)과 [측정한 Rust 구현](https://github.com/gj3447/bhgman/tree/a589c00fb6b18e18043c66df9c4e1327dd35df19/spirit)의 `trinity run`을 같은 입력으로 번갈아 5회씩 실행했다. 최초 빌드 후 전체 명령의 중앙값은 보고서 검사에서 3.97초에서 1.37초로, 파일 복구에서 6.38초에서 1.37초로 줄었다. 두 경로의 관측과 판정이 일치했다. 이 수치에는 기존 Python 하네스와 의존성의 시작 비용, 복구 체크포인트 구현 차이가 포함된다.
 
 2026-12-11에는 같은 Rust 바이너리로 그래프 검증·조회의 실행 순서만 바꿨다. 같은 Linux 호스트에서 예열 후 직렬과 병렬을 번갈아 7회씩 실행한 중앙값은 보고서 검사가 1.292초에서 0.988초로, 파일 복구가 1.304초에서 0.999초로 줄었다. CLI와 자식 프로세스의 합산 CPU 시간은 각각 1.220초에서 1.252초, 1.235초에서 1.257초였다.
 
 2026-12-11 등록부와 도메인 검증을 Rust로 옮긴 후 [직전 기본 경로](https://github.com/gj3447/bhgman/commit/a8827295db6768ed8c2f1b4002cb1a2cced496f4)와 예열 후 5회씩 번갈아 실행했다. 전체 CLI 시간의 중앙값은 `harness-run compare-output`이 465ms에서 93ms로, `trinity run check-report`가 1,072ms에서 132ms로 줄었다. 등록부의 두 질의는 각각 7개 행의 값과 순서가 같았다. 도메인 그래프의 트리플 삭제, 객체 타입 교체, 상속, 빈 값, 해시 끝의 개행 등 204개 입력에서 27개는 조회 결과가 일치했고 177개는 양쪽 모두 거부했다. [그래프 실행 판본](https://github.com/gj3447/bhgman/tree/fe67656d6f77e61f6e915bf227c19227637146ca/spirit/graph) · [도메인 회귀 시험](../tests/test_trinity.py)
+
+같은 날 나머지 조회에 Rust 실행기를 연결하고 [직전 판본](https://github.com/gj3447/bhgman/commit/061360d0f7711ac917a465f96d555af3ed25b665)과 예열 후 5회씩 번갈아 실행했다. 전체 CLI 시간의 중앙값은 자이로의 보고서 도구 조회가 1,592ms에서 80ms로, 준비도 조회가 1,350ms에서 94ms로 줄었다. 공개 및 소유 자료를 포함한 370개 그래프 변형에서 두 검증기 모두 62개를 수용하고 308개를 거부했다.
 
 **시험 보고서 인수**에는 같은 실행기에 다른 지식과 도구를 연결한다. 성령의 도구는 입력 보고서의 이름과 통과·실패 건수의 형식을 확인한다. 성자의 이 사례는 `unit` 시험 두 건을 모두 통과해야 인수한다. `integration` 두 건을 통과한 보고서는 유효한 보고서여도 적용 범위가 달라 `HOLD`다. 두 건은 이 사례에 정한 요구값이다. 시험 원본을 다시 실행하는 절차는 포함하지 않는다. [시험 보고서의 판정 선언](../programs/check-report.json)
 
