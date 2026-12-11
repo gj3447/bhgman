@@ -1,4 +1,5 @@
 """Resolve a program's constitutional roles and its scoped, versioned domain knowledge."""
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import math
@@ -27,8 +28,14 @@ def domain_program(program_uid, root=ROOT):
     with tempfile.TemporaryDirectory() as directory:
         snapshot = Path(directory) / "program.ttl"
         snapshot.write_bytes(graph)
-        river("shacl", "--input", snapshot, "--shapes", local_file(root, paths["shapes"]))
-        result = river("rdf-query", "--input", snapshot, "--query", local_file(root, paths["query"]), "--engine", "oxigraph")
+        shapes = local_file(root, paths["shapes"])
+        query = local_file(root, paths["query"])
+        # Both commands only read. Release the projected rows after SHACL succeeds.
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            projection = executor.submit(river, "rdf-query", "--input", snapshot, "--query", query,
+                                         "--engine", "oxigraph")
+            river("shacl", "--input", snapshot, "--shapes", shapes)
+            result = projection.result()
     rows = [row for row in result["rows"] if row["program"]["value"] == program_uid]
     if len(rows) != 1:
         raise ValueError(f"프로그램 {program_uid}에 적용할 지식과 근거 판본 한 건이 필요합니다.")

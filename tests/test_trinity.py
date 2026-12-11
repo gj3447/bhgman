@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -156,6 +157,29 @@ class DomainKnowledgeTests(unittest.TestCase):
     root = Path(__file__).resolve().parents[1]
     graph = root / "graph/trinity-domain.ttl"
     shapes = root / "graph/trinity-domain.shacl.ttl"
+
+    def test_projected_rows_cannot_reach_a_tool_when_validation_fails(self):
+        from scripts import spirit
+
+        query_started = threading.Event()
+        validator_started = threading.Event()
+        snapshots = {}
+
+        def river(command, flag, snapshot, *args):
+            snapshots[command] = (snapshot, snapshot.read_bytes())
+            if command == "rdf-query":
+                query_started.set()
+                self.assertTrue(validator_started.wait(5))
+                return {"rows": []}
+            validator_started.set()
+            self.assertTrue(query_started.wait(5))
+            raise ValueError("invalid domain graph")
+
+        with patch.object(domain, "river", side_effect=river), patch.object(spirit, "observe") as observe:
+            with self.assertRaisesRegex(ValueError, "invalid domain graph"):
+                sources.run_program(sources.PROGRAMS["recover-file"], {}, self.root)
+            observe.assert_not_called()
+        self.assertEqual(snapshots["shacl"], snapshots["rdf-query"])
 
     def test_query_resolves_role_scope_and_typed_case_criteria(self):
         result, case = domain.domain_program(sources.PROGRAMS['recover-file'])
