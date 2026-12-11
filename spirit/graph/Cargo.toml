@@ -1,0 +1,16 @@
+[package]
+name = "bhgman-spirit-graph"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+publish = false
+
+[dependencies]
+oxigraph = { version = "=0.5.13", default-features = false }
+purrdf-shapes = "=2.0.2"
+serde_json = "1"
+rustix = { version = "1", features = ["fs"] }
+sha2 = "0.10"
+
+[profile.release]
+opt-level = 1
